@@ -783,7 +783,18 @@ self.onmessage = async (event) => {
     if (!pyodide) {
       await initRuntime();
     }
-    if (!pyodide) return;
+    if (!pyodide) {
+      self.postMessage({
+        type: "TRACE_RESULTS",
+        result: {
+          steps: [],
+          error: "Không thể khởi tạo trình chạy Python (kiểm tra kết nối mạng và thử lại).",
+          totalStdout: "",
+          limitReached: false,
+        },
+      });
+      return;
+    }
 
     self.postMessage({
       type: "STATUS",

@@ -35,6 +35,8 @@ export function usePyodide() {
   const traceResolverRef = useRef<
     ((result: TraceExecutionResult) => void) | null
   >(null);
+  const traceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const unmountedRef = useRef<boolean>(false);
   const [engineState, setEngineState] =
     useState<PyodideEngineState>("initializing");
   const [statusMessage, setStatusMessage] = useState<string>(
@@ -65,6 +67,7 @@ export function usePyodide() {
   }, []);
 
   const spawnWorker = useCallback(() => {
+    if (unmountedRef.current) return;
     if (workerRef.current) {
       workerRef.current.terminate();
     }
@@ -189,18 +192,55 @@ export function usePyodide() {
       setEngineState("error");
       setStatusMessage("WORKER RUNTIME ERROR");
       appendLog("stderr", `Worker Error: ${err.message}`);
+      if (testSessionRef.current) {
+        const prev = testSessionRef.current;
+        testSessionRef.current = null;
+        prev.cancel();
+      }
+      if (traceTimerRef.current) {
+        clearTimeout(traceTimerRef.current);
+        traceTimerRef.current = null;
+      }
+      if (traceResolverRef.current) {
+        const resolveTrace = traceResolverRef.current;
+        traceResolverRef.current = null;
+        resolveTrace({
+          steps: [],
+          error: `Worker Error: ${err.message}`,
+          totalStdout: "",
+          limitReached: false,
+        });
+      }
     };
   }, [appendLog]);
 
   useEffect(() => {
+    unmountedRef.current = false;
     spawnWorker();
     return () => {
+      unmountedRef.current = true;
+      if (testSessionRef.current) {
+        const prev = testSessionRef.current;
+        testSessionRef.current = null;
+        prev.cancel();
+      }
+      if (traceTimerRef.current) {
+        clearTimeout(traceTimerRef.current);
+        traceTimerRef.current = null;
+      }
+      traceResolverRef.current = null;
       workerRef.current?.terminate();
+      workerRef.current = null;
     };
   }, [spawnWorker]);
 
   const runCode = useCallback(
     (code: string) => {
+      if (testSessionRef.current) {
+        const prev = testSessionRef.current;
+        testSessionRef.current = null;
+        prev.cancel();
+      }
       if (!workerRef.current) {
         spawnWorker();
       }
@@ -433,11 +473,28 @@ export function usePyodide() {
       setStatusMessage("TRACING VARIABLE EXECUTION...");
 
       return new Promise((resolve) => {
+        if (traceTimerRef.current) {
+          clearTimeout(traceTimerRef.current);
+          traceTimerRef.current = null;
+        }
+        if (traceResolverRef.current) {
+          const prevResolve = traceResolverRef.current;
+          traceResolverRef.current = null;
+          prevResolve({
+            steps: [],
+            error: "Cancelled by a newer trace request.",
+            totalStdout: "",
+            limitReached: false,
+          });
+        }
+
         const timer = setTimeout(() => {
+          traceTimerRef.current = null;
           if (traceResolverRef.current) {
+            const curResolve = traceResolverRef.current;
             traceResolverRef.current = null;
             killWorker("✕ Chạy từng bước quá thời gian. Đã dừng và khởi động lại runtime.");
-            resolve({
+            curResolve({
               steps: [],
               error:
                 "TimeoutError: Tracing exceeded 10,000ms limit (Infinite loop detected).",
@@ -446,9 +503,13 @@ export function usePyodide() {
             });
           }
         }, TRACE_TIMEOUT_MS);
+        traceTimerRef.current = timer;
 
         traceResolverRef.current = (result) => {
-          clearTimeout(timer);
+          if (traceTimerRef.current === timer) {
+            clearTimeout(timer);
+            traceTimerRef.current = null;
+          }
           resolve(result);
         };
 

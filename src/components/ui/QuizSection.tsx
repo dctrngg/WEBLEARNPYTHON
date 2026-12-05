@@ -14,15 +14,12 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
   const { t } = useLanguage();
   const questions: QuizQuestion[] = getQuizzesByLessonId(lessonId);
 
-  // Student answer state: questionId -> selectedIndex
+  // Student answer state: questionId -> selectedIndex (instant feedback per question)
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
-  // Submitted state
-  const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
 
   // Reset when lessonId changes
   useEffect(() => {
     setSelectedAnswers({});
-    setIsSubmitted(false);
   }, [lessonId]);
 
   if (questions.length === 0) {
@@ -37,11 +34,16 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
   }
 
   const handleSelectOption = (qId: string, optIdx: number) => {
-    if (isSubmitted) return; // Locked once submitted
+    // Lock a question once the student has answered it and seen the correct answer
+    if (selectedAnswers[qId] !== undefined) return;
     setSelectedAnswers((prev) => ({
       ...prev,
       [qId]: optIdx,
     }));
+  };
+
+  const handleResetQuiz = () => {
+    setSelectedAnswers({});
   };
 
   const unansweredQuestions = questions.filter(
@@ -50,16 +52,6 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
   const totalAnswered = questions.length - unansweredQuestions.length;
   const isAllAnswered = unansweredQuestions.length === 0;
 
-  const handleGradeQuiz = () => {
-    if (!isAllAnswered) return;
-    setIsSubmitted(true);
-  };
-
-  const handleResetQuiz = () => {
-    setSelectedAnswers({});
-    setIsSubmitted(false);
-  };
-
   const scrollToQuestion = (idx: number) => {
     const el = document.getElementById(`quiz-question-${idx}`);
     if (el) {
@@ -67,12 +59,16 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
     }
   };
 
-  // Calculate score
+  // Live score calculation
   const correctCount = questions.filter(
     (q) => selectedAnswers[q.id] === q.correctIndex
   ).length;
+  const wrongCount = totalAnswered - correctCount;
 
-  const score10 = questions.length > 0 ? ((correctCount / questions.length) * 10).toFixed(1) : "0";
+  const score10 =
+    questions.length > 0
+      ? ((correctCount / questions.length) * 10).toFixed(1)
+      : "0";
   const progressPercent = Math.round((totalAnswered / questions.length) * 100);
 
   return (
@@ -92,104 +88,91 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
             </h3>
             <p className="text-xs text-secondary font-mono mt-0.5">
               {t(
-                `Bắt buộc hoàn thành tất cả ${questions.length} câu hỏi theo SGK Tin học 10 trước khi nộp bài.`,
-                `Must complete all ${questions.length} questions from Grade 10 CS textbook before submitting.`
+                `Chọn đáp án từng câu để xem kết quả đúng/sai và giải thích ngay lập tức (${questions.length} câu).`,
+                `Select an answer on each question for instant feedback and explanation (${questions.length} questions).`
               )}
             </p>
           </div>
         </div>
 
-        {/* Action Controls & Progress */}
+        {/* Live Progress & Controls */}
         <div className="flex flex-wrap items-center gap-2 font-mono text-xs sm:text-sm">
-          {!isSubmitted && (
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-canvas border border-grid text-xs">
-              <span className="text-secondary font-semibold">
-                {t("Tiến độ:", "Progress:")}
-              </span>
-              <strong className={isAllAnswered ? "text-success" : "text-brand"}>
-                {totalAnswered}/{questions.length} {t("câu", "questions")}
-              </strong>
-              <div className="w-16 h-2 bg-subtle border border-grid overflow-hidden">
-                <div
-                  className={`h-full transition-all duration-300 ${
-                    isAllAnswered ? "bg-success" : "bg-brand"
-                  }`}
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
+          <div className="flex items-center gap-2 px-3 py-1.5 bg-canvas border border-grid text-xs">
+            <span className="text-secondary font-semibold">
+              {t("Tiến độ:", "Progress:")}
+            </span>
+            <strong className={isAllAnswered ? "text-success" : "text-brand"}>
+              {totalAnswered}/{questions.length}
+            </strong>
+            {totalAnswered > 0 && (
+              <>
+                <span className="text-grid-strong">|</span>
+                <span className="text-emerald-500 font-bold">
+                  ✓ {correctCount}
+                </span>
+                {wrongCount > 0 && (
+                  <span className="text-rose-500 font-bold">
+                    ✕ {wrongCount}
+                  </span>
+                )}
+              </>
+            )}
+            <div className="w-16 h-2 bg-subtle border border-grid overflow-hidden">
+              <div
+                className={`h-full transition-all duration-300 ${
+                  isAllAnswered ? "bg-success" : "bg-brand"
+                }`}
+                style={{ width: `${progressPercent}%` }}
+              />
             </div>
-          )}
+          </div>
 
-          {isSubmitted ? (
+          {totalAnswered > 0 && (
             <button
               onClick={handleResetQuiz}
               className="neo-btn px-4 py-1.5 bg-surface text-primary hover:text-brand font-semibold transition-colors"
             >
               ↻ {t("Làm lại toàn bộ", "Retry all")}
             </button>
-          ) : (
-            <button
-              onClick={handleGradeQuiz}
-              disabled={!isAllAnswered}
-              className={`neo-btn px-4 py-1.5 font-bold transition-all ${
-                isAllAnswered
-                  ? "bg-brand text-white hover:opacity-95 cursor-pointer"
-                  : "bg-subtle text-muted cursor-not-allowed opacity-60"
-              }`}
-              title={
-                !isAllAnswered
-                  ? t(
-                      `Bạn phải làm đủ ${questions.length}/${questions.length} câu mới được nộp bài (Còn thiếu ${unansweredQuestions.length} câu)`,
-                      `Must answer all ${questions.length} questions before submitting (${unansweredQuestions.length} remaining)`
-                    )
-                  : t("Nộp bài và xem điểm số", "Submit and view score")
-              }
-            >
-              {isAllAnswered
-                ? `[✓ ${t("Nộp bài & Xem đáp án", "Submit & View Answers")}]`
-                : `[🔒 ${t("Cần làm đủ", "Answer all")} ${totalAnswered}/${questions.length}]`}
-            </button>
           )}
         </div>
       </div>
 
-      {/* Unanswered reminder banner when still in progress */}
-      {!isSubmitted && !isAllAnswered && unansweredQuestions.length > 0 && (
+      {/* Unanswered quick-jump banner when almost done */}
+      {totalAnswered > 0 && !isAllAnswered && unansweredQuestions.length <= 8 && (
         <div className="px-4 py-2.5 bg-brand/5 border-b border-brand/20 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
           <span className="text-secondary flex items-center gap-1.5">
-            <span className="text-brand font-bold">ℹ {t("Lưu ý:", "NOTE:")}</span>
+            <span className="text-brand font-bold">ℹ {t("Còn lại:", "Remaining:")}</span>
             <span>
               {t(
-                `Bài kiểm tra yêu cầu hoàn thành đủ 100% câu hỏi. Bạn còn thiếu ${unansweredQuestions.length} câu chưa chọn.`,
-                `100% completion required. You have ${unansweredQuestions.length} unanswered questions remaining.`
+                `Còn ${unansweredQuestions.length} câu chưa trả lời.`,
+                `${unansweredQuestions.length} unanswered questions remaining.`
               )}
             </span>
           </span>
 
-          {unansweredQuestions.length <= 8 && (
-            <div className="flex items-center gap-1.5">
-              <span className="text-muted text-[11px]">{t("Nhảy tới:", "Jump to:")}</span>
-              {unansweredQuestions.map((uq) => {
-                const qNum = questions.findIndex((x) => x.id === uq.id) + 1;
-                return (
-                  <button
-                    key={uq.id}
-                    onClick={() => scrollToQuestion(qNum)}
-                    className="px-1.5 py-0.5 bg-canvas border border-brand/40 text-brand font-bold hover:bg-brand hover:text-white transition-colors text-[11px]"
-                  >
-                    C{qNum}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          <div className="flex items-center gap-1.5">
+            <span className="text-muted text-[11px]">{t("Nhảy tới:", "Jump to:")}</span>
+            {unansweredQuestions.map((uq) => {
+              const qNum = questions.findIndex((x) => x.id === uq.id) + 1;
+              return (
+                <button
+                  key={uq.id}
+                  onClick={() => scrollToQuestion(qNum)}
+                  className="px-1.5 py-0.5 bg-canvas border border-brand/40 text-brand font-bold hover:bg-brand hover:text-white transition-colors text-[11px]"
+                >
+                  C{qNum}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 
-      {/* Result score banner when submitted */}
-      {isSubmitted && (
+      {/* Summary score banner automatically shown when all questions are answered */}
+      {isAllAnswered && (
         <div className="p-4 bg-subtle border-b border-grid flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span
               className={`text-sm font-bold ${
                 correctCount === questions.length
@@ -198,25 +181,33 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
               }`}
             >
               {correctCount === questions.length
-                ? "🎉 XUẤT SẮC! BẠN ĐÃ TRẢ LỜI ĐÚNG TẤT CẢ!"
-                : `KẾT QUẢ ĐẠT: ${correctCount}/${questions.length} CÂU ĐÚNG`}
+                ? t(
+                    "🎉 XUẤT SẮC! BẠN ĐÃ TRẢ LỜI ĐÚNG TẤT CẢ!",
+                    "🎉 EXCELLENT! ALL ANSWERS CORRECT!"
+                  )
+                : t(
+                    `HOÀN THÀNH: ${correctCount}/${questions.length} CÂU ĐÚNG`,
+                    `COMPLETED: ${correctCount}/${questions.length} CORRECT`
+                  )}
             </span>
             <span className="text-grid-strong">|</span>
             <span className="text-secondary">
-              Điểm:{" "}
-              <strong className="text-emerald-500 text-sm">
-                {score10}/10
-              </strong>
+              {t("Điểm:", "Score:")}{" "}
+              <strong className="text-emerald-500 text-sm">{score10}/10</strong>
             </span>
             <span className="text-grid-strong">|</span>
             <span className="text-secondary">
-              Tỷ lệ: <strong>{Math.round((correctCount / questions.length) * 100)}%</strong>
+              {t("Tỷ lệ:", "Accuracy:")}{" "}
+              <strong>{Math.round((correctCount / questions.length) * 100)}%</strong>
             </span>
           </div>
 
-          <span className="text-muted text-[11px]">
-            Xem giải thích chi tiết dưới từng câu hỏi bên dưới.
-          </span>
+          <button
+            onClick={handleResetQuiz}
+            className="px-3 py-1 bg-surface border border-grid text-primary hover:border-brand hover:text-brand font-semibold transition-colors"
+          >
+            ↻ {t("Làm lại", "Retry")}
+          </button>
         </div>
       )}
 
@@ -225,7 +216,7 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
         {questions.map((q, qIndex) => {
           const selected = selectedAnswers[q.id];
           const isAnswered = selected !== undefined;
-          const isCorrect = selected === q.correctIndex;
+          const isCorrect = isAnswered && selected === q.correctIndex;
 
           return (
             <div
@@ -233,8 +224,10 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
               id={`quiz-question-${qIndex + 1}`}
               className={`p-4 bg-canvas transition-all space-y-3 font-mono text-xs ${
                 isAnswered
-                  ? "neo-box-sm"
-                  : "neo-box-sm border-brand/50 ring-1 ring-brand/30"
+                  ? isCorrect
+                    ? "neo-box-sm border-emerald-500/40"
+                    : "neo-box-sm border-rose-500/40"
+                  : "neo-box-sm border-grid"
               }`}
             >
               {/* Question title */}
@@ -242,21 +235,29 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
                 <div className="flex items-start gap-2.5">
                   <span
                     className={`px-2.5 py-1 border font-bold text-xs sm:text-sm shrink-0 ${
-                      isAnswered
-                        ? "bg-subtle border-grid text-primary"
-                        : "bg-brand/10 border-brand/40 text-brand"
+                      !isAnswered
+                        ? "bg-brand/10 border-brand/40 text-brand"
+                        : isCorrect
+                        ? "bg-emerald-500/15 border-emerald-500/50 text-emerald-500"
+                        : "bg-rose-500/15 border-rose-500/50 text-rose-500"
                     }`}
                   >
                     Câu {qIndex + 1}
                   </span>
-                  <span className="text-primary font-bold text-base sm:text-[17px] leading-relaxed">
+                  <span className="text-primary font-bold text-base sm:text-[17px] leading-relaxed whitespace-pre-line">
                     {q.question}
                   </span>
                 </div>
 
-                {isAnswered && !isSubmitted && (
-                  <span className="text-success text-xs font-semibold shrink-0">
-                    ✓ Đã chọn
+                {isAnswered && (
+                  <span
+                    className={`text-xs font-bold shrink-0 ${
+                      isCorrect ? "text-emerald-500" : "text-rose-500"
+                    }`}
+                  >
+                    {isCorrect
+                      ? t("✓ Chính xác", "✓ Correct")
+                      : t("✕ Chưa đúng", "✕ Incorrect")}
                   </span>
                 )}
               </div>
@@ -269,58 +270,65 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
                   const isThisCorrect = q.correctIndex === optIdx;
 
                   let optClass =
-                    "border-grid bg-surface text-secondary hover:border-brand hover:text-primary";
+                    "border-grid bg-surface text-secondary hover:border-brand hover:text-primary cursor-pointer";
 
-                  if (isSubmitted) {
+                  if (isAnswered) {
                     if (isThisCorrect) {
                       optClass =
-                        "border-emerald-500 bg-emerald-500/10 text-emerald-400 font-bold";
+                        "border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold cursor-default";
                     } else if (isThisSelected && !isCorrect) {
                       optClass =
-                        "border-brand bg-brand/10 text-brand font-semibold line-through";
+                        "border-rose-500 bg-rose-500/10 text-rose-600 dark:text-rose-400 font-semibold line-through cursor-default";
                     } else {
-                      optClass = "border-grid bg-surface/40 text-muted";
+                      optClass =
+                        "border-grid bg-surface/40 text-muted opacity-70 cursor-default";
                     }
-                  } else if (isThisSelected) {
-                    optClass = "border-brand bg-brand/15 text-brand font-bold";
                   }
 
                   return (
                     <button
                       key={optIdx}
                       type="button"
-                      disabled={isSubmitted}
+                      disabled={isAnswered}
                       onClick={() => handleSelectOption(q.id, optIdx)}
                       className={`p-3.5 border text-left flex items-start gap-2.5 text-sm sm:text-base transition-colors ${optClass}`}
                     >
                       <span className="font-bold shrink-0">[{letter}]</span>
-                      <span className="leading-relaxed">{optText}</span>
+                      <span className="leading-relaxed flex-1">{optText}</span>
+                      {isAnswered && isThisCorrect && (
+                        <span className="font-bold shrink-0 text-emerald-500">✓</span>
+                      )}
+                      {isAnswered && isThisSelected && !isCorrect && (
+                        <span className="font-bold shrink-0 text-rose-500">✕</span>
+                      )}
                     </button>
                   );
                 })}
               </div>
 
-              {/* Explanation & Solution Feedback */}
-              {isSubmitted && (
+              {/* Instant Explanation & Solution Feedback */}
+              {isAnswered && (
                 <div
                   className={`mt-2.5 p-3.5 border text-xs sm:text-sm leading-relaxed ${
                     isCorrect
-                      ? "border-emerald-500/40 bg-emerald-500/5 text-emerald-400"
-                      : "border-brand/40 bg-brand/5 text-secondary"
+                      ? "border-emerald-500/40 bg-emerald-500/5 text-primary"
+                      : "border-rose-500/40 bg-rose-500/5 text-primary"
                   }`}
                 >
-                  <div className="font-bold flex items-center gap-1.5 mb-1.5 text-sm">
-                    <span>{isCorrect ? "✓ ĐÚNG:" : "✕ CHƯA ĐÚNG:"}</span>
-                    <span>
-                      Đáp án chính xác là{" "}
-                      <strong className="text-emerald-400 underline">
+                  <div className="font-bold flex flex-wrap items-center gap-1.5 mb-1.5 text-sm">
+                    <span className={isCorrect ? "text-emerald-500" : "text-rose-500"}>
+                      {isCorrect ? t("✓ ĐÚNG:", "✓ CORRECT:") : t("✕ CHƯA ĐÚNG:", "✕ INCORRECT:")}
+                    </span>
+                    <span className="text-secondary font-normal">
+                      {t("Đáp án chính xác là", "The correct answer is")}{" "}
+                      <strong className="text-emerald-600 dark:text-emerald-400 underline">
                         {String.fromCharCode(65 + q.correctIndex)}.{" "}
                         {q.options[q.correctIndex]}
                       </strong>
                     </span>
                   </div>
                   {q.explanation && (
-                    <p className="text-zinc-300">💡 {q.explanation}</p>
+                    <p className="text-secondary">💡 {q.explanation}</p>
                   )}
                 </div>
               )}
@@ -331,36 +339,31 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
 
       {/* Footer bar */}
       <div className="p-3.5 bg-subtle border-t border-grid font-mono text-xs text-secondary flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span>
-            {t("Tiến độ:", "Progress:")}{" "}
+            {t("Đã trả lời:", "Answered:")}{" "}
             <strong className={isAllAnswered ? "text-success" : "text-brand"}>
               {totalAnswered}
             </strong>
             /{questions.length} {t("câu", "questions")}
           </span>
-          {!isAllAnswered && (
-            <span className="text-muted text-[11px]">
-              ({t("Còn thiếu", "Remaining")}: {unansweredQuestions.length} {t("câu", "questions")})
-            </span>
+          {totalAnswered > 0 && (
+            <>
+              <span className="text-grid-strong">|</span>
+              <span>
+                {t("Đúng:", "Correct:")}{" "}
+                <strong className="text-emerald-500">{correctCount}</strong>
+              </span>
+              <span className="text-grid-strong">|</span>
+              <span>
+                {t("Điểm tạm tính:", "Current score:")}{" "}
+                <strong className="text-primary">{score10}/10</strong>
+              </span>
+            </>
           )}
         </div>
 
-        {!isSubmitted ? (
-          <button
-            onClick={handleGradeQuiz}
-            disabled={!isAllAnswered}
-            className={`px-4 py-2 font-bold transition-all ${
-              isAllAnswered
-                ? "bg-brand text-white hover:opacity-95 cursor-pointer ring-1 ring-brand"
-                : "bg-subtle text-muted border border-grid cursor-not-allowed opacity-60"
-            }`}
-          >
-            {isAllAnswered
-              ? `[✓ ${t("Chấm điểm trắc nghiệm", "Grade Quiz")}]`
-              : `[🔒 ${t("Cần làm đủ", "Complete all")} ${totalAnswered}/${questions.length} ${t("câu để nộp", "questions to submit")}]`}
-          </button>
-        ) : (
+        {totalAnswered > 0 && (
           <button
             onClick={handleResetQuiz}
             className="px-4 py-1.5 bg-surface border border-grid text-primary hover:border-brand hover:text-brand font-semibold transition-colors"

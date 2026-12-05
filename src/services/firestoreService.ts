@@ -3,15 +3,18 @@ import {
   doc,
   getDoc,
   getDocs,
+  getDocsFromServer,
   setDoc,
   deleteDoc,
   query,
   where,
-  orderBy,
   writeBatch,
   onSnapshot,
   updateDoc,
   deleteField,
+  Query,
+  DocumentData,
+  QueryDocumentSnapshot,
 } from "firebase/firestore";
 import { db, isFirebaseConfigured } from "../firebase/config";
 import { Assignment, Submission, UserProfile } from "../types/ide";
@@ -24,10 +27,64 @@ import {
 } from "./seedData";
 
 const LS_USERS_KEY = "chroma_py_users_v9";
-const LS_ASSIGNMENTS_KEY = "chroma_py_assignments_v15_145";
+const LS_ASSIGNMENTS_KEY = "chroma_py_assignments_v16_145";
 const LS_SUBMISSIONS_KEY = "chroma_py_submissions_v11";
-const LS_ASSIGNMENTS_CACHED_AT_KEY = "chroma_py_asgn_cache_time_v15";
-const ASSIGNMENTS_CACHE_TTL_MS = 15 * 60 * 1000; // 15 phút cache trình duyệt để tối ưu lượt đọc Firestore
+const LS_ASSIGNMENTS_CACHED_AT_KEY = "chroma_py_asgn_cache_time_v16";
+// Cache 12 giờ ở localStorage giúp giảm >95% lượt đọc Firestore khi hàng trăm học sinh vào cùng lúc
+const ASSIGNMENTS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+
+/**
+ * Đọc trực tiếp từ Firestore Server khi forceServer = true (tránh bị dính IndexedDB cache cũ),
+ * tự động fallback sang getDocs() khi mất mạng.
+ */
+async function fetchDocs(
+  q: Query<DocumentData>,
+  forceServer: boolean = false
+) {
+  if (forceServer) {
+    try {
+      return await getDocsFromServer(q);
+    } catch (err) {
+      console.warn("[Firestore] getDocsFromServer failed, fallback to cache:", err);
+    }
+  }
+  return await getDocs(q);
+}
+
+function normalizeUserDoc(d: QueryDocumentSnapshot<DocumentData>): UserProfile {
+  const data = d.data() as Partial<UserProfile>;
+  return {
+    ...(data as UserProfile),
+    uid: data.uid || d.id,
+  };
+}
+
+function normalizeSubmissionDoc(
+  d: QueryDocumentSnapshot<DocumentData>
+): Submission {
+  const data = d.data() as Partial<Submission>;
+  const id = data.id || d.id;
+  let userId = data.userId || "";
+  let assignmentId = data.assignmentId || "";
+  if ((!userId || !assignmentId) && id.includes("_asgn_")) {
+    const idx = id.indexOf("_asgn_");
+    userId = userId || id.slice(0, idx);
+    assignmentId = assignmentId || id.slice(idx + 1);
+  }
+  return {
+    ...(data as Submission),
+    id,
+    userId,
+    assignmentId,
+    updatedAt: data.updatedAt || "",
+  };
+}
+
+function sortSubmissionsDesc(list: Submission[]): Submission[] {
+  return [...list].sort((a, b) =>
+    (b.updatedAt || "").localeCompare(a.updatedAt || "")
+  );
+}
 
 /**
  * Firestore từ chối mọi trường có giá trị `undefined` (lỗi invalid-argument),
@@ -71,8 +128,10 @@ function ensureLocalSeed() {
     "chroma_py_assignments_v12",
     "chroma_py_assignments_v13",
     "chroma_py_assignments_v14_145",
+    "chroma_py_assignments_v15_145",
     "chroma_py_asgn_cache_time",
     "chroma_py_asgn_cache_time_v14",
+    "chroma_py_asgn_cache_time_v15",
   ].forEach((k) => {
     try {
       localStorage.removeItem(k);
@@ -122,7 +181,15 @@ export async function seedCloudFirestoreData(): Promise<{
   }
 
   try {
-    const batch = writeBatch(db);
+    let batch = writeBatch(db);
+    let ops = 0;
+    const flush = async () => {
+      if (ops > 0) {
+        await batch.commit();
+        batch = writeBatch(db!);
+        ops = 0;
+      }
+    };
 
     for (const user of INITIAL_USERS) {
       // Không ghi đè tài khoản đã tồn tại (tránh reset mật khẩu giáo viên đã đổi)
@@ -132,18 +199,23 @@ export async function seedCloudFirestoreData(): Promise<{
       const { password, ...rest } = user;
       const passwordHash = password ? await hashPassword(user.uid, password) : undefined;
       batch.set(doc(db, "users", user.uid), stripUndefined({ ...rest, passwordHash }), { merge: true });
+      if (++ops >= 450) await flush();
     }
 
     for (const asgn of INITIAL_ASSIGNMENTS) {
       // deleted: false — khôi phục cả các bài mẫu đã bị xoá mềm
-      batch.set(doc(db, "assignments", asgn.id), { ...asgn, deleted: false }, { merge: true });
+      batch.set(doc(db, "assignments", asgn.id), stripUndefined({ ...asgn, deleted: false }), { merge: true });
+      if (++ops >= 450) await flush();
     }
 
     for (const sub of INITIAL_SUBMISSIONS) {
-      batch.set(doc(db, "submissions", sub.id), sub, { merge: true });
+      batch.set(doc(db, "submissions", sub.id), stripUndefined(sub), { merge: true });
+      if (++ops >= 450) await flush();
     }
 
-    await batch.commit();
+    await flush();
+    writeLocalList(LS_ASSIGNMENTS_KEY, INITIAL_ASSIGNMENTS);
+    localStorage.setItem(LS_ASSIGNMENTS_CACHED_AT_KEY, Date.now().toString());
     return {
       success: true,
       count: INITIAL_ASSIGNMENTS.length,
@@ -272,15 +344,18 @@ export async function findUserByUsername(
   );
 }
 
-export async function getAllUsers(): Promise<UserProfile[]> {
+export async function getAllUsers(forceServer: boolean = false): Promise<UserProfile[]> {
   if (isFirebaseConfigured && db) {
     try {
-      const snap = await getDocs(collection(db, "users"));
+      const snap = await fetchDocs(collection(db, "users"), forceServer);
       if (!snap.empty) {
-        return snap.docs.map((d) => d.data() as UserProfile);
+        const users = snap.docs.map(normalizeUserDoc);
+        writeLocalList(LS_USERS_KEY, users);
+        return users;
       } else {
         const seeded = await seedCloudFirestoreData();
         if (seeded.success) {
+          writeLocalList(LS_USERS_KEY, INITIAL_USERS);
           return INITIAL_USERS;
         }
       }
@@ -296,26 +371,71 @@ export async function getAllUsers(): Promise<UserProfile[]> {
 // --- ASSIGNMENTS COLLECTION (docId = auto-generated or custom slug) ---
 
 /**
- * Hợp nhất danh sách bài từ nguồn (Firestore/localStorage) với bài mẫu trong mã nguồn.
- * Bài mẫu chỉ được bổ sung khi CHƯA từng tồn tại (kể cả dạng bia mộ đã xoá).
+ * Hợp nhất danh sách bài từ nguồn (Firestore/localStorage) với bài mẫu trong mã nguồn:
+ * - Bổ sung bài mẫu CHƯA từng tồn tại (kể cả dạng bia mộ đã xoá).
+ * - Tự động cập nhật bài mẫu đã có (chưa bị xoá mềm) nếu mã nguồn có seedRevision mới hơn.
  */
 function mergeWithSeed(list: Assignment[]): {
   all: Assignment[];
-  missing: Assignment[];
+  toSync: Assignment[];
 } {
-  const existingIds = new Set(list.map((a) => a.id));
+  const seedMap = new Map(INITIAL_ASSIGNMENTS.map((a) => [a.id, a]));
+  const existingIds = new Set<string>();
+  const toSync: Assignment[] = [];
+
+  const updatedList = list.map((item) => {
+    existingIds.add(item.id);
+    const seed = seedMap.get(item.id);
+    if (
+      seed &&
+      !item.deleted &&
+      (seed.seedRevision || 0) > (item.seedRevision || 0)
+    ) {
+      const upgraded: Assignment = { ...seed, deleted: false };
+      toSync.push(upgraded);
+      return upgraded;
+    }
+    return item;
+  });
+
   const missing = INITIAL_ASSIGNMENTS.filter((a) => !existingIds.has(a.id));
-  return { all: missing.length > 0 ? [...list, ...missing] : list, missing };
+  if (missing.length > 0) {
+    toSync.push(...missing);
+  }
+
+  return { all: missing.length > 0 ? [...updatedList, ...missing] : updatedList, toSync };
 }
 
 function activeSorted(list: Assignment[]): Assignment[] {
   return sortAssignmentsByCurriculum(list.filter(isActiveAssignment));
 }
 
-export async function getAssignments(forceRefresh: boolean = false): Promise<Assignment[]> {
+async function syncSeedUpdatesToCloud(toSync: Assignment[]) {
+  if (!db || toSync.length === 0) return;
+  try {
+    let batch = writeBatch(db);
+    let ops = 0;
+    for (const asgn of toSync) {
+      batch.set(doc(db, "assignments", asgn.id), stripUndefined({ ...asgn, deleted: false }), { merge: true });
+      if (++ops >= 450) {
+        await batch.commit();
+        batch = writeBatch(db);
+        ops = 0;
+      }
+    }
+    if (ops > 0) await batch.commit();
+  } catch (syncErr) {
+    console.warn("[Firestore] Lỗi tự động đồng bộ bài tập mới lên Cloud:", syncErr);
+  }
+}
+
+export async function getAssignments(
+  forceRefresh: boolean = false,
+  allowCloudSeedSync: boolean = false
+): Promise<Assignment[]> {
   ensureLocalSeed();
 
-  // 1. Cache cục bộ (TTL: 15 phút) để tiết kiệm lượt đọc Firestore cho học sinh
+  // 1. Cache cục bộ (TTL: 12 giờ) để tiết kiệm tối đa lượt đọc Firestore cho học sinh
   if (!forceRefresh) {
     const cachedAt = parseInt(
       localStorage.getItem(LS_ASSIGNMENTS_CACHED_AT_KEY) || "0",
@@ -323,42 +443,39 @@ export async function getAssignments(forceRefresh: boolean = false): Promise<Ass
     );
     if (cachedAt && Date.now() - cachedAt < ASSIGNMENTS_CACHE_TTL_MS) {
       const cached = readLocalList<Assignment>(LS_ASSIGNMENTS_KEY);
-      if (cached.length > 0) return activeSorted(cached);
+      if (cached.length > 0) {
+        const { all, toSync } = mergeWithSeed(cached);
+        if (toSync.length > 0) {
+          writeLocalList(LS_ASSIGNMENTS_KEY, all);
+          if (allowCloudSeedSync && isFirebaseConfigured && db) {
+            void syncSeedUpdatesToCloud(toSync);
+          }
+        }
+        return activeSorted(all);
+      }
     }
   }
 
-  // 2. Chỉ gửi request lên Cloud Firestore khi hết hạn cache hoặc forceRefresh = true
+  // 2. Gửi request lên Cloud Firestore (dùng getDocsFromServer khi forceRefresh)
   if (isFirebaseConfigured && db) {
     try {
-      const snap = await getDocs(collection(db, "assignments"));
+      const snap = await fetchDocs(collection(db, "assignments"), forceRefresh);
       if (!snap.empty) {
         const rawList = snap.docs.map((d) => ({
           ...(d.data() as Assignment),
           id: d.id,
         }));
-        const { all, missing } = mergeWithSeed(rawList);
+        const { all, toSync } = mergeWithSeed(rawList);
 
-        if (missing.length > 0) {
-          // Đồng bộ các bài mẫu mới (chưa từng có trên Cloud) trong nền
-          const firestore = db;
-          (async () => {
-            try {
-              const batch = writeBatch(firestore);
-              for (const asgn of missing) {
-                batch.set(doc(firestore, "assignments", asgn.id), asgn, { merge: true });
-              }
-              await batch.commit();
-            } catch (syncErr) {
-              console.warn("[Firestore] Lỗi tự động đồng bộ bài tập mới lên Cloud:", syncErr);
-            }
-          })();
+        if (allowCloudSeedSync && toSync.length > 0) {
+          void syncSeedUpdatesToCloud(toSync);
         }
 
         writeLocalList(LS_ASSIGNMENTS_KEY, all);
         localStorage.setItem(LS_ASSIGNMENTS_CACHED_AT_KEY, Date.now().toString());
         return activeSorted(all);
       }
-      // Cloud trống: tự seed bài tập Tin học 10 ở lần kết nối đầu tiên
+      // Cloud trống: chỉ tự seed ở lần kết nối đầu tiên
       const seeded = await seedCloudFirestoreData();
       if (seeded.success) {
         localStorage.setItem(LS_ASSIGNMENTS_CACHED_AT_KEY, Date.now().toString());
@@ -375,6 +492,7 @@ export async function getAssignments(forceRefresh: boolean = false): Promise<Ass
 export async function syncAssignmentsFromCloud(): Promise<{
   success: boolean;
   count: number;
+  assignments?: Assignment[];
   error?: string;
 }> {
   if (!isFirebaseConfigured || !db) {
@@ -386,22 +504,86 @@ export async function syncAssignmentsFromCloud(): Promise<{
   }
 
   try {
-    const snap = await getDocs(collection(db, "assignments"));
+    const snap = await fetchDocs(collection(db, "assignments"), true);
     const rawList = snap.docs.map((d) => ({
       ...(d.data() as Assignment),
       id: d.id,
     }));
-    const { all } = mergeWithSeed(rawList);
+    const { all, toSync } = mergeWithSeed(rawList);
+    if (toSync.length > 0) {
+      await syncSeedUpdatesToCloud(toSync);
+    }
     writeLocalList(LS_ASSIGNMENTS_KEY, all);
     localStorage.setItem(LS_ASSIGNMENTS_CACHED_AT_KEY, Date.now().toString());
+    const active = activeSorted(all);
     return {
       success: true,
-      count: all.filter(isActiveAssignment).length,
+      count: active.length,
+      assignments: active,
     };
   } catch (err: any) {
     return {
       success: false,
       count: 0,
+      error: err?.message || String(err),
+    };
+  }
+}
+
+/**
+ * Đồng bộ đầy đủ cả 3 bảng (assignments, users, submissions) trực tiếp từ Firestore Server
+ * và trả về dữ liệu để tránh double-fetch.
+ */
+export async function syncAllFromCloud(): Promise<{
+  success: boolean;
+  assignmentsCount: number;
+  usersCount: number;
+  submissionsCount: number;
+  assignments?: Assignment[];
+  users?: UserProfile[];
+  submissions?: Submission[];
+  error?: string;
+}> {
+  if (!isFirebaseConfigured || !db) {
+    return {
+      success: false,
+      assignmentsCount: 0,
+      usersCount: 0,
+      submissionsCount: 0,
+      error: "Chưa cấu hình khóa kết nối Firebase.",
+    };
+  }
+
+  try {
+    const [asgnRes, users, submissions] = await Promise.all([
+      syncAssignmentsFromCloud(),
+      getAllUsers(true),
+      getAllSubmissions(true),
+    ]);
+    if (!asgnRes.success) {
+      return {
+        success: false,
+        assignmentsCount: 0,
+        usersCount: users.length,
+        submissionsCount: submissions.length,
+        error: asgnRes.error,
+      };
+    }
+    return {
+      success: true,
+      assignmentsCount: asgnRes.count,
+      usersCount: users.length,
+      submissionsCount: submissions.length,
+      assignments: asgnRes.assignments,
+      users,
+      submissions,
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      assignmentsCount: 0,
+      usersCount: 0,
+      submissionsCount: 0,
       error: err?.message || String(err),
     };
   }
@@ -563,7 +745,9 @@ export async function getSubmission(
   return list.find((s) => s.id === docId) || null;
 }
 
-export async function saveSubmission(submission: Submission): Promise<Submission> {
+export async function saveSubmission(
+  submission: Submission
+): Promise<Submission & { _cloudSyncFailed?: boolean }> {
   const docId = `${submission.userId}_${submission.assignmentId}`;
   const payload: Submission = stripUndefined({
     ...submission,
@@ -571,10 +755,12 @@ export async function saveSubmission(submission: Submission): Promise<Submission
     updatedAt: new Date().toISOString(),
   });
 
+  let cloudSyncFailed = false;
   if (isFirebaseConfigured && db) {
     try {
       await setDoc(doc(db, "submissions", docId), stripUndefined(payload), { merge: true });
     } catch (err) {
+      cloudSyncFailed = true;
       console.warn("[Firestore] Fallback to local submission write:", err);
     }
   }
@@ -593,24 +779,33 @@ export async function saveSubmission(submission: Submission): Promise<Submission
     list.unshift(merged);
   }
   writeLocalList(LS_SUBMISSIONS_KEY, list);
-  return merged;
+  return cloudSyncFailed ? { ...merged, _cloudSyncFailed: true } : merged;
 }
 
-export async function getAllSubmissions(): Promise<Submission[]> {
+export async function getAllSubmissions(
+  forceServer: boolean = false
+): Promise<Submission[]> {
   if (isFirebaseConfigured && db) {
     try {
-      const snap = await getDocs(collection(db, "submissions"));
-      return snap.docs.map((d) => d.data() as Submission);
+      const snap = await fetchDocs(collection(db, "submissions"), forceServer);
+      const list = sortSubmissionsDesc(snap.docs.map(normalizeSubmissionDoc));
+      writeLocalList(LS_SUBMISSIONS_KEY, list);
+      return list;
     } catch (err) {
       console.warn("[Firestore] Fallback to local submissions list:", err);
     }
   }
 
   ensureLocalSeed();
-  return JSON.parse(localStorage.getItem(LS_SUBMISSIONS_KEY) || "[]");
+  return sortSubmissionsDesc(
+    readLocalList<Submission>(LS_SUBMISSIONS_KEY)
+  );
 }
 
-export async function getUserSubmissions(userId: string): Promise<Submission[]> {
+export async function getUserSubmissions(
+  userId: string,
+  forceServer: boolean = true
+): Promise<Submission[]> {
   if (isFirebaseConfigured && db) {
     try {
       // Query có filter userId giúp chỉ đọc đúng bài nộp của học sinh, không đọc toàn trường
@@ -618,11 +813,15 @@ export async function getUserSubmissions(userId: string): Promise<Submission[]> 
         collection(db, "submissions"),
         where("userId", "==", userId)
       );
-      const snap = await getDocs(q);
-      if (!snap.empty) {
-        return snap.docs.map((d) => d.data() as Submission);
-      }
-      return [];
+      const snap = await fetchDocs(q, forceServer);
+      const remoteSubs = sortSubmissionsDesc(snap.docs.map(normalizeSubmissionDoc));
+
+      // Mirror bài nộp của học sinh này vào localStorage để đồng nhất với Cloud
+      const localOthers = readLocalList<Submission>(LS_SUBMISSIONS_KEY).filter(
+        (s) => s.userId !== userId
+      );
+      writeLocalList(LS_SUBMISSIONS_KEY, [...remoteSubs, ...localOthers]);
+      return remoteSubs;
     } catch (err) {
       console.warn("[Firestore] Query user submissions error, fallback to local:", err);
     }
@@ -636,27 +835,25 @@ export async function getUserSubmissions(userId: string): Promise<Submission[]> 
 }
 
 /**
- * Real-time listener for Submissions in Projector & Classroom Live Mode
+ * Real-time listener for Submissions in Projector & Classroom Live Mode.
+ * Không dùng orderBy("updatedAt") trên Firestore query để tránh bị loại bỏ các doc thiếu updatedAt.
  */
 export function subscribeToSubmissions(
   callback: (submissions: Submission[]) => void
 ): () => void {
   if (isFirebaseConfigured && db) {
     try {
-      const q = query(
-        collection(db, "submissions"),
-        orderBy("updatedAt", "desc")
-      );
       return onSnapshot(
-        q,
+        collection(db, "submissions"),
         (snapshot) => {
-          const list: Submission[] = [];
-          snapshot.forEach((d) => list.push(d.data() as Submission));
+          const list = sortSubmissionsDesc(
+            snapshot.docs.map(normalizeSubmissionDoc)
+          );
           callback(list);
         },
         (err) => {
           console.warn("[Firestore] Live subscription error:", err);
-          getAllSubmissions().then(callback);
+          getAllSubmissions(true).then(callback);
         }
       );
     } catch (err) {

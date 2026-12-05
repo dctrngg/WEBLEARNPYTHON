@@ -72,6 +72,7 @@ export const INITIAL_USERS: UserProfile[] = [
 export const INITIAL_ASSIGNMENTS: Assignment[] = [
 {
     "id": "asgn_16_1",
+    "seedRevision": 2,
     "lessonId": "bai_16",
     "glyph": "●",
     "title": "Bài 16.1: Tính tiền lãi gửi tiết kiệm ngân hàng của bạn An (Luyện tập Bài 16)",
@@ -90,6 +91,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
   },
   {
     "id": "asgn_16_2",
+    "seedRevision": 2,
     "lessonId": "bai_16",
     "glyph": "●",
     "title": "Bài 16.2: Ước tính chi phí điện năng tiêu thụ của máy điều hòa (Luyện tập Bài 16)",
@@ -108,6 +110,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
   },
   {
     "id": "asgn_16_3",
+    "seedRevision": 2,
     "lessonId": "bai_16",
     "glyph": "●",
     "title": "Bài 16.3: Chia phần quà từ thiện cho học sinh vùng cao (Luyện tập Bài 16)",
@@ -126,6 +129,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
   },
   {
     "id": "asgn_16_4",
+    "seedRevision": 2,
     "lessonId": "bai_16",
     "glyph": "●",
     "title": "Bài 16.4: Tính thời gian tải tệp bài giảng qua mạng cáp quang (Luyện tập Bài 16)",
@@ -144,6 +148,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
   },
   {
     "id": "asgn_16_5",
+    "seedRevision": 2,
     "lessonId": "bai_16",
     "glyph": "●",
     "title": "Bài 16.5: Tính diện tích phủ sóng bộ phát Wi-Fi thư viện (Luyện tập Bài 16)",
@@ -162,6 +167,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
   },
   {
     "id": "asgn_17_1",
+    "seedRevision": 2,
     "lessonId": "bai_17",
     "glyph": "●",
     "title": "Bài 17.1: Cập nhật điểm thưởng thẻ thành viên siêu thị (Luyện tập Bài 17)",
@@ -180,6 +186,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
   },
   {
     "id": "asgn_17_2",
+    "seedRevision": 2,
     "lessonId": "bai_17",
     "glyph": "●",
     "title": "Bài 17.2: Tính chỉ số khối cơ thể BMI tại phòng y tế trường (Luyện tập Bài 17)",
@@ -198,6 +205,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
   },
   {
     "id": "asgn_17_3",
+    "seedRevision": 2,
     "lessonId": "bai_17",
     "glyph": "●",
     "title": "Bài 17.3: Hoán đổi vị trí hai thùng hàng trong kho tự động (Luyện tập Bài 17)",
@@ -216,6 +224,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
   },
   {
     "id": "asgn_17_4",
+    "seedRevision": 2,
     "lessonId": "bai_17",
     "glyph": "●",
     "title": "Bài 17.4: Quy đổi chi phí du học từ USD sang VNĐ (Luyện tập Bài 17)",
@@ -234,6 +243,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
   },
   {
     "id": "asgn_17_5",
+    "seedRevision": 2,
     "lessonId": "bai_17",
     "glyph": "●",
     "title": "Bài 17.5: Tính tổng thanh toán đơn đặt đồ ăn trực tuyến (Luyện tập Bài 17)",

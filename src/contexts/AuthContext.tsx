@@ -76,12 +76,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       if (savedSession) {
         try {
           const parsed = JSON.parse(savedSession) as UserProfile;
-          const latest = await getUserProfile(parsed.uid);
-          const profile = toSessionProfile(latest || parsed);
-          // Dọn phiên cũ có thể còn chứa mật khẩu dạng rõ
-          localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(profile));
-          if (mounted) {
-            setUser(profile);
+          if (!parsed?.uid) {
+            localStorage.removeItem(LOCAL_SESSION_KEY);
+            if (mounted) setUser(null);
+          } else {
+            const latest = await getUserProfile(parsed.uid);
+            if (!latest) {
+              // Tài khoản không tồn tại hoặc đã bị xóa -> không tin tưởng localStorage giả mạo
+              localStorage.removeItem(LOCAL_SESSION_KEY);
+              if (mounted) setUser(null);
+            } else {
+              const profile = toSessionProfile(latest);
+              localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(profile));
+              if (mounted) {
+                setUser(profile);
+              }
+            }
           }
         } catch {
           if (mounted) setUser(null);

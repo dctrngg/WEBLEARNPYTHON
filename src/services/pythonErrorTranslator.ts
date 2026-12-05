@@ -21,10 +21,20 @@ export function parseAndTranslatePythonError(
 ): TranslatedError | null {
   if (!rawStderr || typeof rawStderr !== "string") return null;
 
-  // 1. Extract line number (e.g. File "<exec>", line 4, or line 4, in <module>)
-  const lineMatch =
-    rawStderr.match(/line (\d+)/i) || rawStderr.match(/dòng (\d+)/i);
-  const lineNumber = lineMatch ? parseInt(lineMatch[1], 10) : null;
+  // 1. Extract line number: prefer the LAST frame inside <solution.py> / <exec>
+  const solutionMatches = Array.from(
+    rawStderr.matchAll(/File\s+"<(?:solution\.py|exec|string)>",\s*line\s+(\d+)/gi)
+  );
+  const allLineMatches = Array.from(
+    rawStderr.matchAll(/(?:line|dòng)\s+(\d+)/gi)
+  );
+  const pickedMatch =
+    solutionMatches.length > 0
+      ? solutionMatches[solutionMatches.length - 1]
+      : allLineMatches.length > 0
+      ? allLineMatches[allLineMatches.length - 1]
+      : null;
+  const lineNumber = pickedMatch ? parseInt(pickedMatch[1], 10) : null;
 
   // Extract snippet from user code if line number is found
   let lineSnippet: string | undefined = undefined;
@@ -79,8 +89,9 @@ export function parseAndTranslatePythonError(
 
   // --- SYNTAX ERROR ---
   if (rawStderr.includes("SyntaxError")) {
-    if (rawStderr.includes("expected ':'") || rawStderr.includes("invalid syntax") && lineSnippet && (lineSnippet.startsWith("if ") || lineSnippet.startsWith("for ") || lineSnippet.startsWith("while ") || lineSnippet.startsWith("def ") || lineSnippet.startsWith("elif ") || lineSnippet.startsWith("else"))) {
-      if (!lineSnippet || !lineSnippet.endsWith(":")) {
+    const codePart = lineSnippet ? lineSnippet.split("#")[0].trim() : "";
+    if (rawStderr.includes("expected ':'") || rawStderr.includes("invalid syntax") && codePart && (codePart.startsWith("if ") || codePart.startsWith("for ") || codePart.startsWith("while ") || codePart.startsWith("def ") || codePart.startsWith("elif ") || codePart.startsWith("else"))) {
+      if (!codePart || !codePart.endsWith(":")) {
         return {
           originalError: rawStderr,
           errorType: "SyntaxError",

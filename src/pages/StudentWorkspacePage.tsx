@@ -12,7 +12,6 @@ import { useLanguage } from "../contexts/LanguageContext";
 import { usePyodide } from "../hooks/usePyodide";
 import {
   getAssignments,
-  getSubmission,
   getUserSubmissions,
   saveSubmission,
 } from "../services/firestoreService";
@@ -193,6 +192,15 @@ export const StudentWorkspacePage: React.FC = () => {
   const lastSyncedHashRef = useRef<string>("");
   const codeRef = useRef<string>(code);
   codeRef.current = code;
+  const lastStdoutRef = useRef<string>(lastStdoutText);
+  lastStdoutRef.current = lastStdoutText;
+  const tRef = useRef(t);
+  tRef.current = t;
+  const selectedAssignmentIdRef = useRef<string | undefined>(selectedAssignment?.id);
+  selectedAssignmentIdRef.current = selectedAssignment?.id;
+  const userSubmissionsMapRef = useRef<Record<string, Submission>>(userSubmissionsMap);
+  userSubmissionsMapRef.current = userSubmissionsMap;
+  const lastPasteToastRef = useRef<number>(0);
 
   // Cleanup Monaco editor listeners on unmount
   useEffect(() => {
@@ -218,13 +226,13 @@ export const StudentWorkspacePage: React.FC = () => {
     }
   }, [theme]);
 
-  // Load assignments and student submissions on mount
+  // Load assignments and student submissions ONCE per user (not on every assignment switch!)
   useEffect(() => {
     let mounted = true;
     async function loadWorkspaceData() {
       const [asgnList, subsList] = await Promise.all([
         getAssignments(),
-        user ? getUserSubmissions(user.uid) : Promise.resolve([]),
+        user ? getUserSubmissions(user.uid, true) : Promise.resolve([]),
       ]);
       if (!mounted) return;
 
@@ -233,6 +241,7 @@ export const StudentWorkspacePage: React.FC = () => {
       subsList.forEach((s) => {
         map[s.assignmentId] = s;
       });
+      userSubmissionsMapRef.current = map;
       setUserSubmissionsMap(map);
 
       if (asgnList.length > 0) {
@@ -245,92 +254,93 @@ export const StudentWorkspacePage: React.FC = () => {
     return () => {
       mounted = false;
     };
-  }, [assignmentId, user]);
+  }, [user]);
 
-  // Load saved submission, starter code, or newest local draft when assignment changes
+  // Sync selectedAssignment when URL assignmentId changes (zero Firestore reads)
   useEffect(() => {
-    let active = true;
-    async function loadAssignmentCode() {
-      if (!selectedAssignment) return;
-      isInitialLoadRef.current = true;
-      setTestResults(null);
+    if (assignments.length === 0 || !assignmentId) return;
+    if (selectedAssignment?.id === assignmentId) return;
+    const found = assignments.find((a) => a.id === assignmentId);
+    if (found) {
+      setSelectedAssignment(found);
+    }
+  }, [assignmentId, assignments, selectedAssignment?.id]);
 
-      // 1. Inspect local draft in localStorage first
-      const draftKey = user
-        ? `chroma_draft_${user.uid}_${selectedAssignment.id}`
-        : `chroma_draft_anon_${selectedAssignment.id}`;
-      let localDraft: { code: string; updatedAt: number } | null = null;
-      try {
-        const raw = localStorage.getItem(draftKey);
-        if (raw) localDraft = JSON.parse(raw);
-      } catch {}
+  // Load saved submission (from memory map), starter code, or newest local draft when assignment changes
+  useEffect(() => {
+    if (!selectedAssignment) return;
+    isInitialLoadRef.current = true;
+    setTestResults(null);
+    let initTimer: ReturnType<typeof setTimeout> | null = null;
 
-      // 2. Fetch submission from Cloud Firestore
-      if (user) {
-        const existingSub = await getSubmission(
-          user.uid,
-          selectedAssignment.id
-        );
-        if (!active) return;
-        if (existingSub) {
-          const cloudTime = new Date(existingSub.updatedAt).getTime();
-          // If local draft is newer than cloud by at least 1s, restore draft
-          if (
-            localDraft &&
-            localDraft.updatedAt > cloudTime + 1000 &&
-            localDraft.code !== existingSub.code
-          ) {
-            setCode(localDraft.code);
-            setSubmissionStatus(existingSub.status);
-            lastSyncedHashRef.current = computeCodeHash(existingSub.code);
-            setSyncBadge(
-              t("● Đã khôi phục bản nháp cục bộ", "● Local draft restored")
-            );
-          } else {
-            setCode(existingSub.code);
-            setSubmissionStatus(existingSub.status);
-            lastSyncedHashRef.current = computeCodeHash(existingSub.code);
-            const timeStr = new Date(existingSub.updatedAt)
-              .toTimeString()
-              .split(" ")[0];
-            setSyncBadge(t(`✓ ĐÃ LƯU LÚC ${timeStr}`, `✓ SYNCED ${timeStr}`));
-          }
-          setTimeout(() => {
-            isInitialLoadRef.current = false;
-          }, 150);
-          return;
-        }
-      }
+    const tr = tRef.current;
+    const draftKey = user
+      ? `chroma_draft_${user.uid}_${selectedAssignment.id}`
+      : `chroma_draft_anon_${selectedAssignment.id}`;
+    let localDraft: { code: string; updatedAt: number } | null = null;
+    try {
+      const raw = localStorage.getItem(draftKey);
+      if (raw) localDraft = JSON.parse(raw);
+    } catch {}
 
-      if (!active) return;
-      // 3. Fallback for new assignment: check local draft or use starterCode
-      if (localDraft && localDraft.code) {
+    const existingSub = user
+      ? userSubmissionsMapRef.current[selectedAssignment.id]
+      : undefined;
+
+    if (existingSub) {
+      const cloudTime = existingSub.updatedAt
+        ? new Date(existingSub.updatedAt).getTime()
+        : 0;
+      if (
+        localDraft &&
+        localDraft.updatedAt > cloudTime + 1000 &&
+        localDraft.code !== existingSub.code
+      ) {
         setCode(localDraft.code);
-        setSubmissionStatus("in_progress");
-        lastSyncedHashRef.current = computeCodeHash(
-          selectedAssignment.starterCode
-        );
+        setSubmissionStatus(existingSub.status);
+        lastSyncedHashRef.current = computeCodeHash(existingSub.code);
         setSyncBadge(
-          t("● Đã khôi phục bản nháp cục bộ", "● Local draft restored")
+          tr("● Đã khôi phục bản nháp cục bộ", "● Local draft restored")
         );
       } else {
-        setCode(selectedAssignment.starterCode);
-        setSubmissionStatus("in_progress");
-        lastSyncedHashRef.current = computeCodeHash(
-          selectedAssignment.starterCode
+        setCode(existingSub.code);
+        setSubmissionStatus(existingSub.status);
+        lastSyncedHashRef.current = computeCodeHash(existingSub.code);
+        const timeStr = existingSub.updatedAt
+          ? new Date(existingSub.updatedAt).toTimeString().split(" ")[0]
+          : "";
+        setSyncBadge(
+          timeStr
+            ? tr(`✓ ĐÃ LƯU LÚC ${timeStr}`, `✓ SYNCED ${timeStr}`)
+            : tr("✓ ĐÃ ĐỒNG BỘ", "✓ SYNCED")
         );
-        setSyncBadge(t("● Đang dùng code mẫu", "● Starter template"));
       }
-      setTimeout(() => {
-        isInitialLoadRef.current = false;
-      }, 150);
+    } else if (localDraft && localDraft.code) {
+      setCode(localDraft.code);
+      setSubmissionStatus("in_progress");
+      lastSyncedHashRef.current = computeCodeHash(
+        selectedAssignment.starterCode
+      );
+      setSyncBadge(
+        tr("● Đã khôi phục bản nháp cục bộ", "● Local draft restored")
+      );
+    } else {
+      setCode(selectedAssignment.starterCode);
+      setSubmissionStatus("in_progress");
+      lastSyncedHashRef.current = computeCodeHash(
+        selectedAssignment.starterCode
+      );
+      setSyncBadge(tr("● Đang dùng code mẫu", "● Starter template"));
     }
 
-    loadAssignmentCode();
+    initTimer = setTimeout(() => {
+      isInitialLoadRef.current = false;
+    }, 150);
+
     return () => {
-      active = false;
+      if (initTimer) clearTimeout(initTimer);
     };
-  }, [selectedAssignment, user, setTestResults, t]);
+  }, [selectedAssignment?.id, user?.uid, setTestResults]);
 
   // Persist code helper (synchronizes to Firestore & updates lastSyncedHash)
   const persistCodeToCloud = useCallback(
@@ -338,39 +348,62 @@ export const StudentWorkspacePage: React.FC = () => {
       codeToSave: string,
       overrideStatus?: SubmissionStatus,
       passedCount?: number,
-      totalCount?: number
+      totalCount?: number,
+      targetAssignment?: Assignment
     ) => {
-      if (!user || !selectedAssignment) return;
+      const asgn = targetAssignment || selectedAssignment;
+      if (!user || !asgn) return;
+      const tr = tRef.current;
       const targetHash = computeCodeHash(codeToSave);
-      setSyncBadge(t("◐ Đang lưu bài...", "◐ Saving..."));
+      setSyncBadge(tr("◐ Đang lưu bài...", "◐ Saving..."));
       const nextStatus = overrideStatus || submissionStatus;
       const saved = await saveSubmission({
-        id: `${user.uid}_${selectedAssignment.id}`,
+        id: `${user.uid}_${asgn.id}`,
         userId: user.uid,
         userDisplayName: user.displayName,
-        userClassName: user.className || "10A1",
+        userClassName: user.className || "Lớp khác",
         userEmail: user.email,
-        assignmentId: selectedAssignment.id,
+        assignmentId: asgn.id,
         code: codeToSave,
         status: nextStatus,
-        lastExecutedOutput: lastStdoutText,
+        lastExecutedOutput: lastStdoutRef.current,
         passedCount,
         totalCount,
         updatedAt: new Date().toISOString(),
       });
-      lastSyncedHashRef.current = targetHash;
-      setSubmissionStatus(nextStatus);
-      setUserSubmissionsMap((prev) => ({
-        ...prev,
-        [selectedAssignment.id]: saved,
-      }));
-      const stamp = new Date().toTimeString().split(" ")[0];
-      setSyncBadge(t(`✓ ĐÃ ĐỒNG BỘ ${stamp}`, `✓ SYNCED ${stamp}`));
+
+      const isStillSameAsgn = selectedAssignmentIdRef.current === asgn.id;
+      if (isStillSameAsgn) {
+        if (!saved._cloudSyncFailed) {
+          lastSyncedHashRef.current = targetHash;
+        }
+        setSubmissionStatus(nextStatus);
+      }
+
+      setUserSubmissionsMap((prev) => {
+        const next = { ...prev, [asgn.id]: saved };
+        userSubmissionsMapRef.current = next;
+        return next;
+      });
+
+      if (isStillSameAsgn) {
+        if (saved._cloudSyncFailed) {
+          setSyncBadge(
+            tr(
+              "⚠ Lưu cục bộ (chưa đồng bộ Cloud)",
+              "⚠ Saved locally (Cloud sync failed)"
+            )
+          );
+        } else {
+          const stamp = new Date().toTimeString().split(" ")[0];
+          setSyncBadge(tr(`✓ ĐÃ ĐỒNG BỘ ${stamp}`, `✓ SYNCED ${stamp}`));
+        }
+      }
     },
-    [user, selectedAssignment, submissionStatus, lastStdoutText, t]
+    [user, selectedAssignment, submissionStatus]
   );
 
-  // Auto-Save: Instant LocalStorage Draft + 25-second Debounced Cloud Sync with Hash Verification
+  // Auto-Save: Instant LocalStorage Draft (free) + 3-minute Debounced Cloud Sync (saves Firebase quota!)
   useEffect(() => {
     if (isInitialLoadRef.current || !selectedAssignment || !user) return;
 
@@ -389,11 +422,12 @@ export const StudentWorkspacePage: React.FC = () => {
       return;
     }
 
-    // Step C: Mark modified and debounce Cloud Sync for 25 seconds
+    // Step C: Mark modified locally and debounce Cloud Sync for 3 minutes (180s)
+    const tr = tRef.current;
     setSyncBadge(
-      t(
-        "● Đã lưu bản nháp (đồng bộ đám mây sau 25s)",
-        "● Draft saved (sync in 25s)"
+      tr(
+        "● Đã lưu nháp trên máy (bấm Lưu hoặc Nộp để đẩy lên Cloud)",
+        "● Saved locally (click Save or Submit to sync)"
       )
     );
 
@@ -405,16 +439,16 @@ export const StudentWorkspacePage: React.FC = () => {
       if (computeCodeHash(codeRef.current) !== lastSyncedHashRef.current) {
         persistCodeToCloud(codeRef.current);
       }
-    }, 25000);
+    }, 180000);
 
     return () => {
       if (autoSaveTimerRef.current) {
         clearTimeout(autoSaveTimerRef.current);
       }
     };
-  }, [code, selectedAssignment, user, persistCodeToCloud, t]);
+  }, [code, selectedAssignment, user, persistCodeToCloud]);
 
-  // Flush cloud sync immediately when user switches tabs (blur) or navigates away (beforeunload)
+  // Flush cloud sync only when leaving page (removed blur flush to avoid quota spikes when switching tabs)
   useEffect(() => {
     const handleFlushSync = () => {
       const cur = codeRef.current;
@@ -425,11 +459,8 @@ export const StudentWorkspacePage: React.FC = () => {
     };
 
     window.addEventListener("beforeunload", handleFlushSync);
-    window.addEventListener("blur", handleFlushSync);
-
     return () => {
       window.removeEventListener("beforeunload", handleFlushSync);
-      window.removeEventListener("blur", handleFlushSync);
     };
   }, [user, selectedAssignment, persistCodeToCloud]);
 
@@ -457,19 +488,22 @@ export const StudentWorkspacePage: React.FC = () => {
     }
   };
 
-  // Automatically parse and translate errors when new stderr is produced
+  // Automatically parse and translate errors when new real stderr traceback is produced
   useEffect(() => {
-    const stderrEntries = consoleLogs.filter((l) => l.type === "stderr");
-    if (stderrEntries.length > 0) {
-      const lastStderr = stderrEntries[stderrEntries.length - 1].text;
-      if (!lastStderr.includes("SIGKILL") && !lastStderr.includes("Process exited")) {
-        const translated = parseAndTranslatePythonError(lastStderr, code);
-        setTranslatedError(translated);
-      }
+    const realStderrEntries = consoleLogs.filter(
+      (l) =>
+        l.type === "stderr" &&
+        !l.text.includes("SIGKILL") &&
+        !l.text.includes("Process exited")
+    );
+    if (realStderrEntries.length > 0) {
+      const lastStderr = realStderrEntries[realStderrEntries.length - 1].text;
+      const translated = parseAndTranslatePythonError(lastStderr, codeRef.current);
+      setTranslatedError(translated);
     } else {
       setTranslatedError(null);
     }
-  }, [consoleLogs, code]);
+  }, [consoleLogs]);
 
   // Monaco line decoration for active step in Tracer
   useEffect(() => {
@@ -543,7 +577,8 @@ export const StudentWorkspacePage: React.FC = () => {
 
   const handleInitiateTrace = () => {
     if (code.includes("input(")) {
-      const defaultInput = selectedAssignment?.testCases[0]?.input || "";
+      const firstPublic = selectedAssignment?.testCases.find((tc) => !tc.isHidden);
+      const defaultInput = firstPublic?.input || "";
       setTraceInputValue(defaultInput);
       setTraceInputModalOpen(true);
     } else {
@@ -668,10 +703,12 @@ export const StudentWorkspacePage: React.FC = () => {
       );
       return;
     }
+    const targetAsgn = selectedAssignment;
+    const submittedCode = code;
     setIsGrading(true);
     setActiveBottomTab("TEST_CASES");
 
-    const results = await runTests(code, selectedAssignment.testCases);
+    const results = await runTests(submittedCode, targetAsgn.testCases);
     setIsGrading(false);
 
     // Bị dừng giữa chừng (nút STOP) → không ghi nhận kết quả 0 điểm
@@ -685,7 +722,13 @@ export const StudentWorkspacePage: React.FC = () => {
     const allPassed = totalCount > 0 && passedCount === totalCount;
     const finalStatus: SubmissionStatus = allPassed ? "passed" : "failed";
 
-    await persistCodeToCloud(code, finalStatus, passedCount, totalCount);
+    await persistCodeToCloud(
+      submittedCode,
+      finalStatus,
+      passedCount,
+      totalCount,
+      targetAsgn
+    );
   };
 
   const handleStdinSubmit = (e: React.FormEvent) => {
@@ -813,6 +856,16 @@ export const StudentWorkspacePage: React.FC = () => {
     editorCleanupRef.current?.();
     const disposables: { dispose: () => void }[] = [];
 
+    const notifyAntiPasteBlocked = () => {
+      const now = Date.now();
+      if (now - lastPasteToastRef.current < 800) return;
+      lastPasteToastRef.current = now;
+      pushToast(
+        "⚠️ Chống gian lận: Tính năng Dán / Kéo-thả code bị vô hiệu hóa! Học sinh hãy tự gõ code để rèn luyện kỹ năng lập trình.",
+        "warn"
+      );
+    };
+
     // Anti-Cheat: Chặn phím tắt Dán (Ctrl+V / Cmd+V / Shift+Insert) vào Code Editor
     disposables.push(
       editor.onKeyDown((e: any) => {
@@ -823,33 +876,35 @@ export const StudentWorkspacePage: React.FC = () => {
         if (isPaste) {
           e.preventDefault();
           e.stopPropagation();
-          pushToast(
-            "⚠️ Chống gian lận: Tính năng Dán (Paste) bị vô hiệu hóa! Học sinh hãy tự gõ code để rèn luyện kỹ năng lập trình.",
-            "warn"
-          );
+          notifyAntiPasteBlocked();
         }
       })
     );
 
-    // Chặn sự kiện dán chuột (Right-click Paste / Middle click / Clipboard Paste) trên DOM của Editor
+    // Chặn sự kiện dán chuột (Right-click Paste / Clipboard Paste) và kéo-thả (Drag & Drop) trên DOM của Editor
     const domNode = editor.getDomNode();
     const handleDomPaste = (e: Event) => {
       if (!antiPasteRef.current) return;
       e.preventDefault();
       e.stopPropagation();
-      pushToast(
-        "⚠️ Chống gian lận: Tính năng Dán (Paste) bị vô hiệu hóa! Học sinh hãy tự gõ code để rèn luyện kỹ năng lập trình.",
-        "warn"
-      );
+      notifyAntiPasteBlocked();
+    };
+    const handleDomDrop = (e: Event) => {
+      if (!antiPasteRef.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      notifyAntiPasteBlocked();
     };
     if (domNode) {
       domNode.addEventListener("paste", handleDomPaste, true);
+      domNode.addEventListener("drop", handleDomDrop, true);
     }
 
     editorCleanupRef.current = () => {
       disposables.forEach((d) => d.dispose());
       if (domNode) {
         domNode.removeEventListener("paste", handleDomPaste, true);
+        domNode.removeEventListener("drop", handleDomDrop, true);
       }
     };
 
@@ -859,10 +914,7 @@ export const StudentWorkspacePage: React.FC = () => {
         editor.trigger("keyboard", "editor.action.clipboardPasteAction", null);
         return;
       }
-      pushToast(
-        "⚠️ Chống gian lận: Tính năng Dán (Paste) bị vô hiệu hóa! Học sinh hãy tự gõ code để rèn luyện kỹ năng lập trình.",
-        "warn"
-      );
+      notifyAntiPasteBlocked();
     });
 
     // Add Ctrl+Enter / Cmd+Enter shortcut to run code (always uses latest handler)
@@ -919,7 +971,6 @@ export const StudentWorkspacePage: React.FC = () => {
       {/* 2. Main Full-Viewport 3-Pane Split Layout */}
       <div className="flex-1 min-h-0 overflow-hidden bg-grid">
         <PanelGroup
-          key={isLeftPaneOpen ? "with-left" : "without-left"}
           direction="horizontal"
           className="h-full w-full"
         >
@@ -927,6 +978,8 @@ export const StudentWorkspacePage: React.FC = () => {
           {isLeftPaneOpen && (
             <>
               <Panel
+                id="problem-pane"
+                order={1}
                 defaultSize={50}
                 minSize={20}
                 className="bg-surface flex flex-col h-full min-w-0"
@@ -1216,7 +1269,7 @@ export const StudentWorkspacePage: React.FC = () => {
       )}
 
       {/* CENTER + RIGHT/BOTTOM PANES: Monaco Editor & Interactive Terminal */}
-      <Panel defaultSize={isLeftPaneOpen ? 50 : 100} minSize={25} className="min-w-0">
+      <Panel id="editor-pane" order={2} defaultSize={50} minSize={25} className="min-w-0">
         <PanelGroup direction="vertical" className="h-full w-full">
               {/* CENTER PANE: Monaco Code Editor */}
               <Panel
@@ -2181,13 +2234,13 @@ export const StudentWorkspacePage: React.FC = () => {
                 className="w-full bg-subtle border border-grid p-2.5 font-mono text-xs text-primary focus:outline-none focus:border-amber-500"
               />
 
-              {selectedAssignment?.testCases?.[0] && (
+              {publicTestCases[0] && (
                 <div className="flex items-center justify-between text-[11px]">
                   <span className="text-muted">Gợi ý từ Test Case 1:</span>
                   <button
                     type="button"
                     onClick={() =>
-                      setTraceInputValue(selectedAssignment.testCases[0].input || "")
+                      setTraceInputValue(publicTestCases[0].input || "")
                     }
                     className="text-amber-500 hover:underline font-mono"
                   >

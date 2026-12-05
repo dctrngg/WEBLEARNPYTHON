@@ -40,20 +40,27 @@ export const ProjectorPage: React.FC = () => {
     return () => unsubscribe();
   }, []);
 
-  // Timer interval
+  // Timer interval (do not recreate interval every second)
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | null = null;
-    if (isTimerRunning && timerSeconds > 0) {
-      interval = setInterval(() => {
-        setTimerSeconds((prev) => (prev > 0 ? prev - 1 : 0));
-      }, 1000);
-    } else if (timerSeconds === 0) {
-      setIsTimerRunning(false);
-    }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [isTimerRunning, timerSeconds]);
+    if (!isTimerRunning) return;
+    const interval = setInterval(() => {
+      setTimerSeconds((prev) => {
+        if (prev <= 1) {
+          setIsTimerRunning(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [isTimerRunning]);
+
+  // Keep fullscreen state in sync when user exits with Esc / F11
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
 
   // Fullscreen toggle handler
   const handleToggleFullscreen = () => {
@@ -461,8 +468,12 @@ export const ProjectorPage: React.FC = () => {
                         }`}
                       >
                         {isPassed
-                          ? `✓ ĐẠT ${sub.passedCount}/${sub.totalCount}`
-                          : `◐ ${sub.passedCount}/${sub.totalCount} TEST`}
+                          ? typeof sub.totalCount === "number" && sub.totalCount > 0
+                            ? `✓ ĐẠT ${sub.passedCount ?? sub.totalCount}/${sub.totalCount}`
+                            : "✓ ĐẠT"
+                          : typeof sub.totalCount === "number" && sub.totalCount > 0
+                          ? `◐ ${sub.passedCount ?? 0}/${sub.totalCount} TEST`
+                          : "◐ ĐANG LÀM"}
                       </span>
 
                       <button
@@ -595,8 +606,14 @@ export const ProjectorPage: React.FC = () => {
                   }`}
                 >
                   {spotlightSubmission.status === "passed"
-                    ? `✓ ĐẠT ${spotlightSubmission.passedCount}/${spotlightSubmission.totalCount}`
-                    : `◐ ${spotlightSubmission.passedCount}/${spotlightSubmission.totalCount} TEST`}
+                    ? typeof spotlightSubmission.totalCount === "number" &&
+                      spotlightSubmission.totalCount > 0
+                      ? `✓ ĐẠT ${spotlightSubmission.passedCount ?? spotlightSubmission.totalCount}/${spotlightSubmission.totalCount}`
+                      : "✓ ĐẠT"
+                    : typeof spotlightSubmission.totalCount === "number" &&
+                      spotlightSubmission.totalCount > 0
+                    ? `◐ ${spotlightSubmission.passedCount ?? 0}/${spotlightSubmission.totalCount} TEST`
+                    : "◐ ĐANG LÀM"}
                 </span>
 
                 <button

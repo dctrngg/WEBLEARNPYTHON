@@ -168,11 +168,11 @@ export function isLineMatch(expLine: string, actLine: string): boolean {
     if (isTokenEqual(lastETok, aCore[0])) return true;
   }
 
-  // Both lines end with the same numerical value / calculation result
+  // Both lines end with the same numerical value / calculation result (require actual digits!)
   if (eCore.length > 0 && aCore.length > 0) {
     const lastE = eCore[eCore.length - 1];
     const lastA = aCore[aCore.length - 1];
-    if (isTokenEqual(lastE, lastA)) {
+    if (/\d/.test(lastE) && /\d/.test(lastA) && isTokenEqual(lastE, lastA)) {
       const eNum = Number(lastE.replace(/[^0-9.-]/g, ""));
       const aNum = Number(lastA.replace(/[^0-9.-]/g, ""));
       if (!isNaN(eNum) && !isNaN(aNum) && Math.abs(eNum - aNum) < 1e-3) {
@@ -232,7 +232,12 @@ export function isOutputMatch(expectedRaw: string, actualRaw: string): boolean {
     if (expLines.every((l, i) => isLineMatch(l, actLines[i]))) return true;
   }
 
-  // 4. Value extraction comparison (tolerates different Vietnamese label wording)
+  // 4. Value extraction comparison (require matching line count & numbers)
+  const extractNumbers = (str: string) =>
+    (str.match(/-?\d+(?:\.\d+)?/g) || []).map((n) => Number(n));
+  const sameNumbers = (a: number[], b: number[]) =>
+    a.length === b.length && a.every((n, i) => Math.abs(n - b[i]) < 1e-3);
+
   const extractCoreValues = (lines: string[]) => {
     const vals: string[] = [];
     for (const line of lines) {
@@ -246,11 +251,17 @@ export function isOutputMatch(expectedRaw: string, actualRaw: string): boolean {
     return vals;
   };
 
-  const expValues = extractCoreValues(expLines);
-  const actValues = extractCoreValues(actLines);
-
-  if (expValues.length > 0 && expValues.length === actValues.length) {
-    if (expValues.every((ev, i) => isTokenEqual(ev, actValues[i]))) return true;
+  if (expLines.length === actLines.length && expLines.length > 0) {
+    const expValues = extractCoreValues(expLines);
+    const actValues = extractCoreValues(actLines);
+    if (
+      expValues.length > 0 &&
+      expValues.length === actValues.length &&
+      expValues.every((ev, i) => isTokenEqual(ev, actValues[i])) &&
+      sameNumbers(extractNumbers(normExpected), extractNumbers(normActual))
+    ) {
+      return true;
+    }
   }
 
   return false;

@@ -33,6 +33,8 @@ export interface Assignment {
   testCases: TestCase[];
   createdBy: string;
   createdAt: string;
+  /** Phiên bản bài mẫu trong mã nguồn để tự động cập nhật bài chuẩn lên Cloud */
+  seedRevision?: number;
   /** Xoá mềm: bài đã bị giáo viên xoá, giữ lại để không bị seed khôi phục */
   deleted?: boolean;
   deletedAt?: string;

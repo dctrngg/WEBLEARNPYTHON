@@ -80,8 +80,8 @@
       "Thông báo lỗi cú pháp",
       "Tạo được chương trình đích"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Chương trình dịch chỉ phát hiện và thông báo lỗi cú pháp, không thể phát hiện lỗi ngữ nghĩa (logic)."
   },
   {
     "id": "quiz_16_7",
@@ -108,8 +108,8 @@
       "Ngôn ngữ lập trình bậc cao",
       "Ngôn ngữ tự nhiên"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Ngôn ngữ lập trình bậc cao gần với ngôn ngữ tự nhiên, dễ đọc hiểu và không phụ thuộc vào loại máy tính."
   },
   {
     "id": "quiz_16_9",
@@ -136,8 +136,8 @@
       "Ở chế độ soạn thảo chương trình thì gõ nhiều lệnh trong 1 tệp và thực hiện chạy một lần.",
       "Ở chế độ soạn thảo chương trình để thấy kết quả của biểu thức ta chỉ cần gõ biểu thức."
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Ở chế độ soạn thảo chương trình, muốn hiển thị kết quả ra màn hình phải dùng lệnh print(...)."
   },
   {
     "id": "quiz_16_11",
@@ -150,8 +150,8 @@
       "Để giải bài toán bằng máy tính, cần viết chương trình mô tả thuật toán giải bài toán.",
       "Một bài toán có thể có nhiều thuật toán để giải."
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Người dùng máy tính chỉ cần biết sử dụng phần mềm, không bắt buộc phải biết lập trình."
   },
   {
     "id": "quiz_16_12",
@@ -164,8 +164,8 @@
       "Kiểu dữ liệu đa dạng, thuận tiện cho mô tả thuật toán.",
       "Máy tính có thể hiểu và thực hiện trực tiếp được."
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Máy tính chỉ hiểu trực tiếp ngôn ngữ máy; chương trình viết bằng ngôn ngữ bậc cao cần chương trình dịch."
   },
   {
     "id": "quiz_16_13",
@@ -178,8 +178,8 @@
       "Chuyển đổi chương trình được viết bằng NNLT bậc cao sang ngôn ngữ máy.",
       "Dịch chương trình đích sang ngôn ngữ máy cho máy tính hiểu và thực hiện được."
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Chương trình dịch chuyển đổi chương trình nguồn (ngôn ngữ bậc cao) sang ngôn ngữ máy."
   },
   {
     "id": "quiz_16_14",
@@ -192,8 +192,8 @@
       "Dịch toàn bộ chương trình",
       "Chạy chương trình"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Biên dịch (Compiler) dịch toàn bộ chương trình nguồn sang ngôn ngữ máy trước khi thực hiện."
   },
   {
     "id": "quiz_16_15",
@@ -206,8 +206,8 @@
       "Ngôn ngữ Python.",
       "Ngôn ngữ Pascal."
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Môi trường lập trình Python có 2 chế độ: gõ lệnh trực tiếp và soạn thảo chương trình."
   },
   {
     "id": "quiz_16_16",
@@ -220,8 +220,8 @@
       "Python",
       "Java"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Assembly là hợp ngữ (ngôn ngữ bậc thấp), không phải ngôn ngữ lập trình bậc cao."
   },
   {
     "id": "quiz_16_17",
@@ -248,8 +248,8 @@
       "Từ trái sang phải",
       "(+, -), (*, /)"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Trong Python, phép nhân và chia (*, /) được ưu tiên thực hiện trước phép cộng và trừ (+, -)."
   },
   {
     "id": "quiz_16_19",
@@ -262,8 +262,8 @@
       "*",
       "Không có lỗi"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Không thể viết hai toán tử + và * liên tiếp nhau; trình thông dịch Python báo lỗi cú pháp tại dấu *."
   },
   {
     "id": "quiz_16_20",
@@ -290,8 +290,8 @@
       "Python có các lệnh phức tạp nên không phổ biến trong giáo dục.",
       "Python có các câu lệnh khá gần ngôn ngữ tự nhiên."
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Python có cú pháp đơn giản, dễ học và rất phổ biến trong giáo dục."
   },
   {
     "id": "quiz_16_22",
@@ -304,8 +304,8 @@
       "Chế độ gõ lệnh trực tiếp thích hợp cho việc tính toán và kiểm tra nhanh các lệnh",
       "Chế độ gõ lệnh trực tiếp có con trỏ soạn thảo"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Chế độ gõ lệnh trực tiếp có dấu nhắc >>>, thích hợp để tính toán và kiểm tra nhanh các câu lệnh."
   },
   {
     "id": "quiz_16_23",
@@ -316,10 +316,10 @@
       "Cặp dấu nháy đơn",
       "Cặp ba dấu nháy kép",
       "Cặp dấu nháy kép.",
-      "Không thể thực hiện được Câu25: Cho biết các khẳng định nào sau đây là ĐÚNG ?"
+      "Không thể thực hiện được"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Cặp ba dấu nháy kép \"\"\"...\"\"\" (hoặc ba dấu nháy đơn) cho phép viết xâu trên nhiều dòng."
   },
   {
     "id": "quiz_16_24",
@@ -332,8 +332,8 @@
       "Chú thích bắt buộc phải có trong chương trình",
       "Chú thích trên một dòng bắt đầu bằng cặp 3 dấu ngoặc đơn"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Chú thích giúp lập trình viên hiểu rõ hơn về chương trình và bị trình thông dịch bỏ qua khi chạy."
   },
   {
     "id": "quiz_16_25",
@@ -343,11 +343,11 @@
     "options": [
       "379",
       "3 7 9",
-      "3, 7, 9",
+      "3,7,9",
       "3 – 7 – 9"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Tham số sep=',' quy định kí tự phân cách giữa các giá trị in ra là dấu phẩy (không có dấu cách)."
   },
   {
     "id": "quiz_17_26",
@@ -402,8 +402,8 @@
       "Biểu thức logic",
       "Biểu thức số học"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Biểu thức kết hợp các phép so sánh bằng toán tử and là biểu thức logic."
   },
   {
     "id": "quiz_17_30",
@@ -416,8 +416,8 @@
       "<, >, <=, >=, !=, ==",
       "and, or, not"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Các phép toán quan hệ (so sánh) trong Python gồm: <, >, <=, >=, !=, ==."
   },
   {
     "id": "quiz_17_31",
@@ -444,8 +444,8 @@
       "(n % 2 == 0) and (n > 0)",
       "(n % 2 == 0) and (n // 2 != 0)"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Số dương chẵn phải thỏa mãn đồng thời chia hết cho 2 (n % 2 == 0) và lớn hơn 0 (n > 0)."
   },
   {
     "id": "quiz_17_33",
@@ -458,8 +458,8 @@
       "x=5>=6",
       "8+5=x"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Vế trái của câu lệnh gán phải là tên biến, không thể là biểu thức 8+5."
   },
   {
     "id": "quiz_17_34",
@@ -472,8 +472,8 @@
       "Dấu #",
       "Dấu &"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Trong Python, chú thích trên một dòng bắt đầu bằng kí tự #."
   },
   {
     "id": "quiz_17_35",
@@ -486,8 +486,8 @@
       "/",
       "%"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Toán tử % dùng để thực hiện phép chia lấy phần dư trong Python."
   },
   {
     "id": "quiz_17_36",
@@ -500,8 +500,8 @@
       "Chia lấy phần dư",
       "Làm tròn số"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Toán tử // dùng để thực hiện phép chia lấy phần nguyên trong Python."
   },
   {
     "id": "quiz_17_37",
@@ -528,8 +528,8 @@
       "5ABC",
       "AbC"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Tên biến trong Python không được bắt đầu bằng chữ số (5ABC là tên sai quy tắc)."
   },
   {
     "id": "quiz_17_39",
@@ -556,22 +556,22 @@
       "Tên đặc biệt",
       "Từ khóa"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Các từ continue, elif, else, not, try, while... là các từ khóa (keywords) của Python."
   },
   {
     "id": "quiz_17_41",
     "lessonId": "bai_17",
     "lessonNum": 17,
-    "question": "Trường hợp n ào sau đây không phải lệnh gán trong python?",
+    "question": "Trường hợp nào sau đây không phải lệnh gán trong Python?",
     "options": [
       "cd = 50",
       "a = a * 2",
       "a = 10",
       "a + b = 100"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Vế trái lệnh gán phải là tên biến, không thể là biểu thức a + b."
   },
   {
     "id": "quiz_17_42",
@@ -584,8 +584,8 @@
       "S:=2(R)*pi",
       "S:=R2*pi"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Python dùng dấu = cho phép gán (không dùng := như Pascal): S=R*R*pi."
   },
   {
     "id": "quiz_17_43",
@@ -626,8 +626,8 @@
       "math.sqrt(25)%4",
       "math.sqrt(25)//5"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "math.sqrt(25) = 5.0 nên math.sqrt(25)/4 = 1.25 (khác 1); các biểu thức còn lại đều cho kết quả bằng 1."
   },
   {
     "id": "quiz_17_46",
@@ -640,8 +640,8 @@
       "include",
       "attach"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Python sử dụng từ khóa import để khai báo thư viện."
   },
   {
     "id": "quiz_17_47",
@@ -654,8 +654,8 @@
       "16",
       "2"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "20 // 5 = 4, căn bậc hai math.sqrt(4) cho kết quả là 2.0 (giá trị bằng 2)."
   },
   {
     "id": "quiz_17_48",
@@ -682,8 +682,8 @@
       "tam&12",
       "Bai_1"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Bai_1 hợp lệ; các tên còn lại sai vì chứa dấu cách, bắt đầu bằng số hoặc chứa kí tự đặc biệt &."
   },
   {
     "id": "quiz_17_50",
@@ -696,36 +696,22 @@
       "Tam – giac",
       "Baitap01"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Baitap01 hợp lệ; các tên còn lại bắt đầu bằng chữ số hoặc chứa kí tự không được phép."
   },
   {
     "id": "quiz_17_51",
     "lessonId": "bai_17",
     "lessonNum": 17,
-    "question": "Với a, b là hai biết kiểu số nguyên thì câu lệnh nào sau đây SAI?",
+    "question": "Với a, b là hai biến kiểu số nguyên, câu lệnh nào SAI trong Python?",
     "options": [
       "x =a+b",
       "x =a==b",
       "x =a!=b",
       "x = a=>b"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_17_52",
-    "lessonId": "bai_17",
-    "lessonNum": 17,
-    "question": "Trong NNLT Python, cho đoạn chương trình sau: Sau khi thực hiện đoạn chương trình trên, giá trị của a và b là:",
-    "options": [
-      "a = 1, b = 2",
-      "a = 2, b = 1",
-      "a = 1, b = 1",
-      "a = 2, b = 2"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Phép so sánh lớn hơn hoặc bằng trong Python viết là >=, viết => gây lỗi cú pháp."
   },
   {
     "id": "quiz_17_53",
@@ -736,10 +722,10 @@
       "x = \"\"",
       "y = [\"so\" , 15, 7.8]",
       "a,b = 25,6,7",
-      "x,y,z = 3.9, \"tong\", 42 Bài 29. Giá trị của biến x, y sau khi thực hiện đoạn chương trình sau là gì?"
+      "x,y,z = 3.9, \"tong\", 42"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Gán đồng thời 2 biến a, b nhưng vế phải có tới 3 giá trị (25, 6, 7) nên không hợp lệ (ValueError)."
   },
   {
     "id": "quiz_18_54",
@@ -780,8 +766,8 @@
       "14 == 10+2",
       "'12=10+2 '"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "'12=10+2 ' nằm trong dấu nháy đơn nên có kiểu xâu kí tự (str), không phải kiểu bool."
   },
   {
     "id": "quiz_18_57",
@@ -808,8 +794,8 @@
       "Type",
       "type"
     ],
-    "correctIndex": 2,
-    "explanation": "Hàm type() dùng để kiểm tra kiểu dữ liệu của một giá trị hoặc biến."
+    "correctIndex": 3,
+    "explanation": "Python phân biệt chữ hoa/thường; hàm kiểm tra kiểu dữ liệu viết thường là type()."
   },
   {
     "id": "quiz_18_59",
@@ -820,10 +806,10 @@
       "string",
       "bool",
       "float",
-      "str Nhập từ bàn phím số giây ss Xuất ngay, gio, phut, giay ra màn hình Tính ngay, gio, phut, giay Sơ đồ khối Nhập từ bàn phím 3 cạnh tam giác a, b, c Xuất P và S ra màn hình P = a + b + c S = √ 풑 ( 풑−풂 )( 풑−풃 ) (풑−풄) Sơ đồ khối"
+      "str"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Trong Python, kiểu dữ liệu xâu kí tự có tên là str."
   },
   {
     "id": "quiz_18_60",
@@ -836,8 +822,8 @@
       "float",
       "str"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "5.6 là số thực nên thuộc kiểu dữ liệu float."
   },
   {
     "id": "quiz_18_61",
@@ -864,8 +850,8 @@
       "Kiểu kí tự",
       "Kiểu logic"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Hàm float(5) chuyển số nguyên 5 thành số thực 5.0 (kiểu thực)."
   },
   {
     "id": "quiz_18_63",
@@ -906,8 +892,8 @@
       "float",
       "int"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Độ dài 3 cạnh tam giác nói chung có thể là số thập phân nên dùng kiểu float."
   },
   {
     "id": "quiz_18_66",
@@ -920,8 +906,8 @@
       "int",
       "str"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Tổng số học sinh của một lớp là số nguyên nên dùng kiểu int."
   },
   {
     "id": "quiz_18_67",
@@ -931,11 +917,11 @@
     "options": [
       "10",
       "2*x",
-      "`55`",
+      "55",
       "Thông báo câu lệnh sai."
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Hàm input() trả về xâu \"5\", nên 2 * \"5\" lặp xâu 2 lần cho ra kết quả 55."
   },
   {
     "id": "quiz_18_68",
@@ -948,8 +934,8 @@
       "c = int(3.5)",
       "d = -5.0"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "int(3.5) trả về số nguyên 3 (kiểu int), không phải số thực (float)."
   },
   {
     "id": "quiz_18_69",
@@ -962,8 +948,8 @@
       "n=int(‘Nhập số nguyên n: ’)",
       "n:=int(input(‘Nhập số nguyên n: ’))"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Dùng input() để đọc dữ liệu từ bàn phím rồi bọc trong int(...) để chuyển sang số nguyên."
   },
   {
     "id": "quiz_18_70",
@@ -976,8 +962,8 @@
       "74",
       "25"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "N = (5 + 3)**2 + 10 = 8**2 + 10 = 64 + 10 = 74."
   },
   {
     "id": "quiz_18_71",
@@ -1004,8 +990,8 @@
       "input (Xin chao)",
       "input ('Xin chao')"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Xâu kí tự trong lệnh print() phải được đặt trong cặp dấu nháy: print (\"Xin chao\")."
   },
   {
     "id": "quiz_18_73",
@@ -1018,8 +1004,8 @@
       "5",
       "6"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "a = 1, b = 1, c = 1, d = 2 nên a + b + c + d = 5."
   },
   {
     "id": "quiz_18_74",
@@ -1032,8 +1018,8 @@
       "n=float(input(‘Nhập 1 số thực:’))",
       "float(input(‘Nhập số thực n:’))"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Dùng float(input(...)) để nhập và chuyển đổi dữ liệu sang kiểu số thực."
   },
   {
     "id": "quiz_18_75",
@@ -1046,8 +1032,8 @@
       "False",
       "None"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Biểu thức so sánh 3 >= 3 là đúng nên lệnh print(3 >= 3) in ra True."
   },
   {
     "id": "quiz_18_76",
@@ -1060,8 +1046,8 @@
       "import_math",
       "import math"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Để khai báo sử dụng thư viện toán học trong Python ta viết: import math."
   },
   {
     "id": "quiz_18_77",
@@ -1074,8 +1060,8 @@
       "5",
       "5.0"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "math.sqrt(25) trả về 5.0 (kiểu float), nên abs(5.0) cho kết quả là 5.0."
   },
   {
     "id": "quiz_18_78",
@@ -1102,8 +1088,8 @@
       "a,b=map(int,input().split())",
       "a,b=map(float,input().split())"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Dùng input().split() tách các giá trị trên cùng 1 dòng và map(float, ...) chuyển sang số thực."
   },
   {
     "id": "quiz_18_80",
@@ -1114,44 +1100,44 @@
       "kiểu logic",
       "kiểu số",
       "kiểu xâu",
-      "bất kì kiểu nào CÂU HỎI TỰ LUẬN Bài tập 1. Tiền điện được tính như sau: Mỗi 1 kW sau 100 kW đầu tiên phải trả thêm 10% đơn giá điện quy định. Em hãy viết chương trình tính tiền điện, trong đó đơn giá và lượng điện tiêu thụ ( lớn hơn 100 kW) là các số nguyên được nhập vào từ bàn phím. Đáp án:"
+      "bất kì kiểu nào"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Hàm input() luôn trả về dữ liệu kiểu xâu kí tự (str)."
   },
   {
     "id": "quiz_19_81",
     "lessonId": "bai_19",
     "lessonNum": 19,
-    "question": "x, y = 5, 10 if x > y: x+=1 y+=1 print('x =', x, '; y =', y)",
+    "question": "Chạy chương trình sau cho biết kết quả xuất ra màn hình:\nx, y = 5, 10\nif x > y:\n    x += 1\n    y += 1\nprint('x =', x, '; y =', y)",
     "options": [
       "x = 6 ; y = 10",
       "x = 5 ; y = 10",
       "x = 5 ; y = 11",
       "x = 6 ; y = 11"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Vì x > y (5 > 10) là False nên khối lệnh trong if không thực hiện, x và y giữ nguyên: x = 5 ; y = 10."
   },
   {
     "id": "quiz_19_82",
     "lessonId": "bai_19",
     "lessonNum": 19,
-    "question": "x, y = 5, 10 if x <= y: x+=1 y+=1 print('x =', x, '; y =', y)",
+    "question": "Chạy chương trình sau cho biết kết quả xuất ra màn hình:\nx, y = 5, 10\nif x <= y:\n    x += 1\n    y += 1\nprint('x =', x, '; y =', y)",
     "options": [
       "x = 6 ; y = 10",
       "x = 5 ; y = 10",
       "x = 5 ; y = 11",
-      "x = 6 ; y = 11 − V"
+      "x = 6 ; y = 11"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Vì x <= y (5 <= 10) là True nên cả x += 1 và y += 1 đều thực hiện: x = 6 ; y = 11."
   },
   {
     "id": "quiz_19_83",
     "lessonId": "bai_19",
     "lessonNum": 19,
-    "question": "x, y = 5, 10 if x <= y: x+=1 else: y+=1 x+=2 print('x =', x, '; y =', y)",
+    "question": "Chạy chương trình sau cho biết kết quả xuất ra màn hình:\nx, y = 5, 10\nif x <= y:\n    x += 1\nelse:\n    y += 1\n    x += 2\nprint('x =', x, '; y =', y)",
     "options": [
       "x = 6 ; y = 10",
       "x = 7 ; y = 11",
@@ -1159,49 +1145,49 @@
       "x = 5 ; y = 11"
     ],
     "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "explanation": "Vì x <= y (5 <= 10) là True nên chỉ chạy nhánh if (x += 1), bỏ qua nhánh else: x = 6 ; y = 10."
   },
   {
     "id": "quiz_19_84",
     "lessonId": "bai_19",
     "lessonNum": 19,
-    "question": "x, y = 5, 10 if x > y: x+=1 else: y+=1 x+=2 print('x =', x, '; y =', y)",
+    "question": "Chạy chương trình sau cho biết kết quả xuất ra màn hình:\nx, y = 5, 10\nif x > y:\n    x += 1\nelse:\n    y += 1\n    x += 2\nprint('x =', x, '; y =', y)",
     "options": [
       "x = 6 ; y = 10",
       "x = 7 ; y = 11",
       "x = 8 ; y = 10",
-      "x = 5 ; y = 11 − V"
+      "x = 5 ; y = 11"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Vì x > y (5 > 10) là False nên chạy nhánh else: y = 11 và x = 5 + 2 = 7."
   },
   {
     "id": "quiz_19_85",
     "lessonId": "bai_19",
     "lessonNum": 19,
-    "question": "Cho a=15, b=8. Hãy tính giá trị của a, b trong trường hợp sau? if a > b: a=b-a b=a+2 else: a=b-a",
+    "question": "Giá trị của a và b sau khi thực hiện đoạn lệnh sau là gì?\na, b = 15, 8\nif a > b:\n    a = b - a\n    b = a + 2\nelse:\n    a = b - a",
     "options": [
       "a = 15, b = 8.",
       "a = -7, b = -5",
       "a = 5, b = -7.",
-      "a = 5, b = -7."
+      "a = -7, b = 8."
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Vì 15 > 8 là True nên a = 8 - 15 = -7, tiếp theo b = -7 + 2 = -5."
   },
   {
     "id": "quiz_19_86",
     "lessonId": "bai_19",
     "lessonNum": 19,
-    "question": "Phát biểu nào sau đây có thể lấy làm biếu thức điều kiện trong cấu trúc rẽ nhánh?",
+    "question": "Phát biểu nào sau đây có thể lấy làm biểu thức điều kiện trong cấu trúc rẽ nhánh?",
     "options": [
       "A+B",
       "A>B",
       "A MOD 100",
       "\"A nho hon B\""
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Biểu thức điều kiện phải là biểu thức so sánh hoặc logic trả về giá trị True/False (A>B)."
   },
   {
     "id": "quiz_19_87",
@@ -1228,8 +1214,8 @@
       "Thực hiện khi điều kiện sai",
       "Điều kiện không tính được."
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Trong câu lệnh if dạng thiếu, khối lệnh chỉ được thực hiện khi điều kiện đúng (True)."
   },
   {
     "id": "quiz_19_89",
@@ -1249,15 +1235,15 @@
     "id": "quiz_19_90",
     "lessonId": "bai_19",
     "lessonNum": 19,
-    "question": "Trong ngôn ngữ lập trình Python, để điễn đạt rẽ nhánh ta dùng câu lệnh if - else, sau if là <điều kiện> vậy điều kiện là?",
+    "question": "Trong ngôn ngữ lập trình Python, để diễn đạt rẽ nhánh ta dùng câu lệnh if - else, sau if là <điều kiện> vậy điều kiện là?",
     "options": [
       "phép toán logic",
       "Biểu thức số học",
       "Câu lệnh đơn",
-      "Biến kiều bool, biều thức so sánh, biểu thức logic"
+      "Biến kiểu bool, biểu thức so sánh, biểu thức logic"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Điều kiện sau if có thể là biến kiểu bool, biểu thức so sánh hoặc biểu thức logic."
   },
   {
     "id": "quiz_19_91",
@@ -1270,8 +1256,8 @@
       "Tìm GTLN trong 2 số a và b",
       "Tìm GTNN trong 2 số a và b"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Gán Max = a, nếu b > Max thì cập nhật Max = b → tìm giá trị lớn nhất trong 2 số a và b."
   },
   {
     "id": "quiz_19_92",
@@ -1284,22 +1270,22 @@
       "Tác động của câu lệnh trước đó đến nhiều câu lệnh",
       "Cả ba trường hợp trên"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Câu lệnh ghép (khối lệnh) được dùng trong cả 3 trường hợp trên."
   },
   {
     "id": "quiz_19_93",
     "lessonId": "bai_19",
     "lessonNum": 19,
-    "question": "Cho biết giá trị của T sau khi thực hiện đoạn chương trình sau: T=0 A=5 B=7 if A<",
+    "question": "Cho đoạn chương trình sau:\nT = 0\nA = 5\nB = 7\nif A < B:\n    T = T + A\nelse:\n    T = T - A\nprint(T)\nKết quả của chương trình là:",
     "options": [
-      "T=T+A else: T=T-A print(T)",
+      "-5",
       "2",
-      "7",
+      "12",
       "5"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Vì A < B (5 < 7) là True nên T = 0 + 5 = 5."
   },
   {
     "id": "quiz_19_94",
@@ -1312,14 +1298,14 @@
       "Tìm giá trị lớn nhất trong 2 số a và b",
       "Cả ba lựa chọn trên"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Nếu b > a thì Max = b, ngược lại Max = a → tìm giá trị lớn nhất trong 2 số a và b."
   },
   {
     "id": "quiz_19_95",
     "lessonId": "bai_19",
     "lessonNum": 19,
-    "question": "Cho đoạn chương trình sau: a=3 b=2 if a>b: a=4 else: b=1 Sau khi thực hiện đoạn chương trình bên đáp án nào đúng?",
+    "question": "Cho đoạn chương trình sau:\na = 3\nb = 2\nif a > b:\n    a = 4\nelse:\n    b = 1\nSau khi thực hiện đoạn chương trình trên, giá trị của biến a là?",
     "options": [
       "4",
       "3",
@@ -1327,7 +1313,7 @@
       "1"
     ],
     "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "explanation": "Vì a > b (3 > 2) là True nên nhánh if chạy và gán a = 4."
   },
   {
     "id": "quiz_19_96",
@@ -1340,8 +1326,8 @@
       "if <điều kiện> else <câu lệnh>",
       "Cả 3 dạng trên đều sai"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Cả 3 dạng đều sai vì thiếu dấu hai chấm (:) sau điều kiện if hoặc sau else."
   },
   {
     "id": "quiz_19_97",
@@ -1354,8 +1340,8 @@
       "if a<b: min=a else: min=b",
       "if a<b: min=a else min=b"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Cú pháp câu lệnh if - else chuẩn trong Python có dấu hai chấm (:) sau điều kiện và sau else, không dùng dấu chấm phẩy thừa."
   },
   {
     "id": "quiz_19_98",
@@ -1368,22 +1354,22 @@
       "20",
       "25"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "x = a = 20. Vì a < b (20 < 15) là False nên x giữ nguyên giá trị 20."
   },
   {
     "id": "quiz_19_99",
     "lessonId": "bai_19",
     "lessonNum": 19,
-    "question": "Cho đoạn chương trình: if A>",
+    "question": "Cho đoạn chương trình:\nif A > B:\n    TG = A\n    A = B\n    B = TG\nVới A = 10 và B = 5, sau khi chạy đoạn chương trình trên kết quả là?",
     "options": [
-      "TG=A A=B B=TG Với A=10 và B=5 thì kết quả của A, B sau khi thực hiện đoạn chương trình bên là?",
-      "A=10; B=5",
-      "A=15; B=10",
-      "A= 5; B=10"
+      "A = 5; B = 5",
+      "A = 10; B = 5",
+      "A = 10; B = 10",
+      "A = 5; B = 10"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Vì A > B (10 > 5) là True nên chương trình hoán đổi giá trị A và B: A = 5; B = 10."
   },
   {
     "id": "quiz_19_100",
@@ -1396,78 +1382,22 @@
       "Phải có dấu chấm(.)",
       "Phải có dấu hai chấm(:)"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Trong Python, ngay sau từ khóa else bắt buộc phải có dấu hai chấm (:)."
   },
   {
     "id": "quiz_19_101",
     "lessonId": "bai_19",
     "lessonNum": 19,
-    "question": "Cho s và i là biến nguyên. Khi chạy đoạn chương trình sau: s = 100 if s < = 100: s=s+1 print (s) Kết quả xuất ra màn hình là:",
+    "question": "Cho đoạn chương trình:\ns = 100\nif s <= 100:\n    s = s + 1\nprint(s)\nKết quả in ra màn hình là?",
     "options": [
       "55",
       "101",
       "11",
-      "100 Cho 4 đoạn chương trình sau:"
+      "100"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_19_102",
-    "lessonId": "bai_19",
-    "lessonNum": 19,
-    "question": "Đoạn chương trình 1 bên trên cho kết quả C là bao nhiêu?",
-    "options": [
-      "0",
-      "1",
-      "2",
-      "3"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_19_103",
-    "lessonId": "bai_19",
-    "lessonNum": 19,
-    "question": "Lựa chọn kết quả màn hình của đoạn chương trình 2 bên trên:",
-    "options": [
-      "5 + 3 = 8",
-      "m x m = 15",
-      "m + n = 8",
-      "5 x 3 = 15"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_19_104",
-    "lessonId": "bai_19",
-    "lessonNum": 19,
-    "question": "Đoạn chương trình 3 bên trên khi chạy cho kết quả màn hình là?",
-    "options": [
-      "1",
-      "2",
-      "3",
-      "Chương trình báo lỗi."
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_19_105",
-    "lessonId": "bai_19",
-    "lessonNum": 19,
-    "question": "Chọn kết quả tren màn hình của đoạn chương trình 4 bên trên:",
-    "options": [
-      "8",
-      "9",
-      "10",
-      "Chương trình báo lỗi"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Vì s <= 100 (100 <= 100) là True nên s = 100 + 1 = 101."
   },
   {
     "id": "quiz_19_106",
@@ -1494,8 +1424,8 @@
       "if (A>0) or (B>0) or (C>0): .......",
       "if (A>0 and B>0 and C>0): ........"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Để kiểm tra đồng thời nhiều điều kiện trong Python phải nối từng phép so sánh bằng toán tử and: (A>0 and B>0 and C>0)."
   },
   {
     "id": "quiz_19_108",
@@ -1508,8 +1438,8 @@
       "n % 2 == 0",
       "n // 2 == 1"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Số lẻ chia cho 2 dư 1, nên biểu thức kiểm tra là n % 2 == 1."
   },
   {
     "id": "quiz_19_109",
@@ -1519,11 +1449,11 @@
     "options": [
       "if (n % 2 < 0): print(''Day la so chan!'') else: print(''Day la so le!'')",
       "if (n % 2 > 0): print(''Day la so chan!'') else: print(''Day la so le!'')",
-      "if (n % 2 == 0): print(''Day la so chan!'') else: print(''Day la so le!'')",
+      "if (n % 2 == 0): print(\"Day la so chan!\") else: print(\"Day la so le!\")",
       "if (n % 2 != 0): print(''Day la so chan!'') else: print(''Day la so le!'')"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Kiểm tra số chẵn bằng điều kiện n % 2 == 0, có dấu hai chấm (:) sau điều kiện và sau else."
   },
   {
     "id": "quiz_20_110",
@@ -1536,8 +1466,8 @@
       "for i in range(1, 6): print(str(i) * 5)",
       "for i in range(0, 5): print(str(i) * 5)"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "str(i) * 5 lặp xâu chữ số i đúng 5 lần liên tiếp không có dấu cách (11111, 22222, ..., 55555)."
   },
   {
     "id": "quiz_20_111",
@@ -1550,8 +1480,8 @@
       "1",
       "-1"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Để đếm lùi từ 5 về 1 bằng range(5, 0, step), bước nhảy step phải là -1."
   },
   {
     "id": "quiz_20_112",
@@ -1564,8 +1494,8 @@
       "for i in range(11): print(i,end='')",
       "for i in range(12): print(i,end='')"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "range(11) tạo các số nguyên từ 0 đến 10; end='' giúp in trên cùng 1 dòng."
   },
   {
     "id": "quiz_20_113",
@@ -1578,8 +1508,8 @@
       "for i in range(0,11): print(i,end='')",
       "for i in range(11,1): print(i,end='')"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "range(11, 1) có start=11 > stop=1 với bước mặc định +1 nên tạo dãy rỗng, không in ra gì."
   },
   {
     "id": "quiz_20_114",
@@ -1592,8 +1522,8 @@
       "for i in range(10,-1,-1): print(i,end='')",
       "for i in range(10,1,-1): print(i,end='')"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Để in từ 10 giảm dần về 0 (bao gồm cả 0), giá trị stop phải là -1: range(10, -1, -1)."
   },
   {
     "id": "quiz_20_115",
@@ -1606,8 +1536,8 @@
       "0",
       "15"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "range(5) sinh ra 0, 1, 2, 3, 4 nên s = 0 + 1 + 2 + 3 + 4 = 10."
   },
   {
     "id": "quiz_20_116",
@@ -1620,8 +1550,8 @@
       "01234",
       "012345"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "range(5) sinh ra 0, 1, 2, 3, 4 và end='' nối sát nhau thành 01234."
   },
   {
     "id": "quiz_20_117",
@@ -1648,8 +1578,8 @@
       "02468",
       "246810"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "range(0, 10, 2) tạo các số chẵn 0, 2, 4, 6, 8 → in ra 02468."
   },
   {
     "id": "quiz_20_119",
@@ -1662,8 +1592,8 @@
       "02468",
       "86420"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "range(9, 0, -1) đếm lùi từ 9 xuống 1 → in ra 987654321."
   },
   {
     "id": "quiz_20_120",
@@ -1676,8 +1606,8 @@
       "1, 2, 3",
       "2, 4, 6"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "range(2, 6, 2) bắt đầu từ 2, bước nhảy 2 và nhỏ hơn 6 nên tạo ra: 2, 4."
   },
   {
     "id": "quiz_20_121",
@@ -1690,8 +1620,8 @@
       "9",
       "14"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "i chạy 3, 4, 5, 6 → S = 10//3 + 10//4 + 10//5 + 10//6 = 3 + 2 + 2 + 1 = 8."
   },
   {
     "id": "quiz_20_122",
@@ -1704,8 +1634,8 @@
       "34",
       "12"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "i nhận các giá trị 1, 3, 5, 7, 9; các số chia hết cho 3 là 3 và 9 nên S = 3 + 9 = 12."
   },
   {
     "id": "quiz_20_123",
@@ -1718,8 +1648,8 @@
       "for",
       "include"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Câu lệnh lặp với số lần biết trước trong Python là vòng lặp for."
   },
   {
     "id": "quiz_20_124",
@@ -1732,8 +1662,8 @@
       "5",
       "7"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "range(7, 12) gồm 5 giá trị: 7, 8, 9, 10, 11 nên in ra 5 dòng."
   },
   {
     "id": "quiz_20_125",
@@ -1746,8 +1676,8 @@
       "0 1 2 3 4",
       "1 2 3 4"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "range(5) sinh ra 0, 1, 2, 3, 4; với end=' ' in ra: 0 1 2 3 4."
   },
   {
     "id": "quiz_20_126",
@@ -1774,8 +1704,8 @@
       "6",
       "21"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "range(6) gồm 0, 1, 2, 3, 4, 5 nên s = 0 + 1 + 2 + 3 + 4 + 5 = 15."
   },
   {
     "id": "quiz_20_128",
@@ -1786,10 +1716,10 @@
       "9",
       "15",
       "6",
-      "21 CÂU HỎI TỰ LUẬN Bài tập 1. Kết quả thực hiện câu lệnh for dưới đây là gì for i in range (10): ........................................................................ print (i*i) ........................................................................ Bài tập 2. cho đoạn chương trình sau : sum = 0 for i in range (1,11): sum = sum + i*i print (sum) a) Kết quả thực hiện các câu lệnh trên là gì ? .................................................................................................................... b) Nếu thay câu lệnh for i in range (1,11) bằng câu lệnh for i in range (11) thì kết quả thu được có thay đổi không? vì sao ? .................................................................................................................... .................................................................................................................... .................................................................................................................... - Viết chương trình giải bài toán dân gian : \" Vừa gà vừa chó bó lại cho tròn Ba mươi sáu ( 36) con Một trăn (100) chân chẵn Hỏi có mấy gà mấy chó ? \" - Viết chương trình giải bài toán dân gian TRĂM TRÂU TRĂM CỎ \" Trâu đứng ăn năm Trâu nằm ăn ba Lụ khụ trâu già Ba con một bó Trăm con ăn cỏ Trăm bó no nê Hỏi có bao nhiêu trâu đứng, trâu nằm, trâu già ?"
+      "21"
     ],
     "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "explanation": "range(1, 7, 2) gồm 1, 3, 5 nên tổng s = 1 + 3 + 5 = 9."
   },
   {
     "id": "quiz_21_129",
@@ -1816,8 +1746,8 @@
       "=",
       ":"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Trong câu lệnh lặp while, ngay sau điều kiện bắt buộc là dấu hai chấm (:)."
   },
   {
     "id": "quiz_21_131",
@@ -1858,22 +1788,22 @@
       "16 và 12",
       "12 và 16"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Thuật toán Euclid trừ dần để tìm ƯCLN(12, 16) = 4; vòng lặp dừng khi a == b == 4."
   },
   {
     "id": "quiz_21_134",
     "lessonId": "bai_21",
     "lessonNum": 21,
-    "question": "Tính tống S = 1 + 2 + 3 + ... + n + ... cho đến khi S>109. Điều kiện nào sau đây cho vòng lặp while là đúng:",
+    "question": "Tính tổng S = 1 + 2 + 3 + ... + n + ... cho đến khi S>109. Điều kiện nào sau đây cho vòng lặp while là đúng:",
     "options": [
       "While S>=109:",
       "While S =109:",
-      "While S <=109:",
+      "while S <= 109:",
       "While S !=109:"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Để cộng cho tới khi S > 109 thì dừng, điều kiện tiếp tục lặp là while S <= 109:."
   },
   {
     "id": "quiz_21_135",
@@ -1884,10 +1814,10 @@
       "9",
       "15",
       "5",
-      "10 Bài tập 1. Số hoàn hảo là số tự nhiên có giá trị bằng tổng các ước thực sự của nó ( các ước số nhỏ hơn chính nó). Ví dụ một vài số hoàn hảo : 6: 1+2+3 = 6 28: 1+2+4+7+14 = 28 496: 1+2+4+8+16+31+62+124+248 = 496 8128 : 1+2+4+8+16+32+64+127+254+508+1016+2032+4064=8128 Em hãy viết chương trình số hoàn hảo đầu tiên lớn hơn số tự nhiên n được nhập vào từ bàn phím. ...................................................................................................................................................... ...................................................................................................................................................... ...................................................................................................................................................... ...................................................................................................................................................... ......................................................................................................................................................"
+      "10"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "i chạy từ 1 đến 5 nên s = 1 + 2 + 3 + 4 + 5 = 15."
   },
   {
     "id": "quiz_23_136",
@@ -1914,8 +1844,8 @@
       "blue",
       "yellow"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Chỉ số danh sách bắt đầu từ 0: color[0]='red', color[1]='orange', color[2]='yellow'."
   },
   {
     "id": "quiz_23_138",
@@ -1928,8 +1858,8 @@
       "63",
       "False"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "int('0') = 0, nên sum([1, 5, 9, 0]) = 15."
   },
   {
     "id": "quiz_23_139",
@@ -1956,50 +1886,8 @@
       "25",
       "TypeError: can't multiply sequence by non-int of type 'str'"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_23_141",
-    "lessonId": "bai_22_23",
-    "lessonNum": 23,
-    "question": "Đoạn chương trình sau cho kết quả gì?",
-    "options": [
-      "x,s,i,e,m,a,n,y,m",
-      "m,y,n,a,m,e,i,s,x",
-      "m,y,n,a,m,e,i,s",
-      "m,,y,,n,,a,,m,,e,,i,,s,,x"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_23_142",
-    "lessonId": "bai_22_23",
-    "lessonNum": 23,
-    "question": "Kết quả của đoạn chương trình sau là gì?",
-    "options": [
-      "2,4,0,6",
-      "True",
-      "[2,4,0,6]",
-      "(2,4,0,6)"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_23_143",
-    "lessonId": "bai_22_23",
-    "lessonNum": 23,
-    "question": "Kết quả của đoạn chương trình sau là gì?",
-    "options": [
-      "[False, True, False]",
-      "False",
-      "(False, True, False)",
-      "Error"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Python không cho phép nhân hai xâu với nhau, gây lỗi TypeError."
   },
   {
     "id": "quiz_23_144",
@@ -2040,8 +1928,8 @@
       "Các phần tử trong danh sách được giới hạn bởi cặp ngoặc tròn ( ).",
       "Cấu trúc của 1 danh sách rỗng empty = [ ]"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Các phần tử của danh sách (list) được đặt trong cặp ngoặc vuông [ ], không phải ngoặc tròn ( )."
   },
   {
     "id": "quiz_23_147",
@@ -2054,8 +1942,8 @@
       "Chỉ số được đặt ngay sau tên danh sách.",
       "Tên danh sách, tiếp theo là chỉ số được viết trong cặp dấu (và)."
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Tham chiếu phần tử trong danh sách bằng tên danh sách kèm chỉ số trong cặp dấu ngoặc vuông [ ]."
   },
   {
     "id": "quiz_23_148",
@@ -2082,50 +1970,8 @@
       "Thêm vt phần tử mới vào danh sách ở vị trí thứ n.",
       "Thêm phần tử vt mới vào danh sách ở vị trí thứ n."
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_23_150",
-    "lessonId": "bai_22_23",
-    "lessonNum": 23,
-    "question": "Cho biết kết quả in ra màn hình của đoạn chương trình sau:",
-    "options": [
-      "[False, Error, True]",
-      "[True, Python, True]",
-      "[False, 'Python', True]",
-      "[False, Python, True]"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_23_151",
-    "lessonId": "bai_22_23",
-    "lessonNum": 23,
-    "question": "Đoạn chương trình sau dùng để làm gì?",
-    "options": [
-      "Xuất ra giá trị trung bình của list.",
-      "Xuất ra giá trị nhỏ nhất của list.",
-      "Xuất ra giá trị lớn nhất của list.",
-      "Xuất ra tổng các giá trị số trong list."
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_23_152",
-    "lessonId": "bai_22_23",
-    "lessonNum": 23,
-    "question": "Đoạn chương trình sau dùng để làm gì?",
-    "options": [
-      "Xuất ra giá trị trung bình của list.",
-      "Xuất ra giá trị nhỏ nhất của list.",
-      "Xuất ra giá trị lớn nhất của list.",
-      "Xuất ra tổng các giá trị số trong list. CÂU HỎI TỰ LUẬN Bài tập 1. Giả sử danh sách được xác định như sau : A = [ 1,2,3,10,\"Việt\", true] Em hãy cho biết câu lệnh sau in gì ra màn hình: print(A[2], A[4], A[5], len(A)] Bài tập 2. Cho A = [7, -3, 5], cho biết kết quả các câu lệnh khi thực hiện theo thứ tự gì? a) del A[0] ..................... b) A = [0, 2] + A ..................... c) A = A + [15] ..................... d) A[1] = A[1] * 2 ..................... Bài tập 3. Cho chương trình nhập vào một danh sách các số nguyên từ bàn phím. Xuất ra màn hình số lượng các phần tử chẵn trong danh sách. Hãy ghi ý nghĩa từng dòng lệnh Bài tập 4. Cho chương trình nhập vào một danh sách các số nguyên từ bàn phím. Xuất ra màn hình phần tử lớn nhất trong danh sách. Hãy ghi ý nghĩa từng dòng lệnh Chương trình Ý nghĩa - n = int(input(\"Nhập n: \")) - a = [] - for i in range(n): - print('Nhập số thứ:',i+1) .................................................................... .................................................................... .................................................................... .................................................................... .................................................................... .................................................................... Chương trình Ý nghĩa - n = int(input(\"Nhập n: \")) - a =[] - for i in range(n): - print('Nhập số thứ:',i+1) - num = int(input()) - a.append(num) - dem = 0 - for i in range(n): - if(a[i]%2==0): - dem = dem+1 - print (\"Số lượng phần tử chẵn trong list là:\", dem ) .................................................................... .................................................................... .................................................................... .................................................................... .................................................................... .................................................................... .................................................................... .................................................................... .................................................................... .................................................................... .................................................................... - num = int(input()) - a.append(num) 7. Maxx=a[0] - for i in range(n): - if(a[i]>Max): 10. Maxx=a[i] - print (\"Số lớn nhất trong list là:\",Maxx) .................................................................... .................................................................... .................................................................... .................................................................... .................................................................... Bài tập 5. Cho A là danh sách được xác định như sau : A = [1, -2, -3.5, 4, 6, -2.5]. Em hãy cho biết kết quả thực hiện các câu lệnh sau : a s = 0 for i in range (len(A)): if A[i] > 0 s = s + A[i] print(s) .................................................................................... .................................................................................... .................................................................................... .................................................................................... b for i in range(len(A)): A[i] = A[i] + 3 .................................................................................... .................................................................................... c k = 0 for i in range(1,4): if A[i] < 0 k = k + 1 print (k) .................................................................................... .................................................................................... .................................................................................... - Kết quả khảo sát về tình hình thu nhập của n ( n>0) gia đình được chọn ngẫu nhiên ở một địa phương được nhập vào từ bàn phím vào hai danh sách : danh sách thứ nhất là họ tên các chủ hộ , danh sách thứ hai là thu nhập tương ứng của từng hộ gia đinh theo đơn vị triệu đồng. Viết các câu lệnh thực hiện việc tạo hai danh sách đó."
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Phương thức insert(vt, n) chèn phần tử n vào vị trí có chỉ số vt trong danh sách."
   },
   {
     "id": "quiz_23_153",
@@ -2145,15 +1991,15 @@
     "id": "quiz_23_154",
     "lessonId": "bai_22_23",
     "lessonNum": 23,
-    "question": "Cho biết hàm remove trong đoạn chương trình sau dùng để làm gì?",
+    "question": "Trong Python, phương thức remove() của danh sách (list) dùng để làm gì?",
     "options": [
       "Hoán đổi vị trí phần tử trong list",
       "Xóa 1 phần tử khỏi list",
       "Sao chép phần tử trong list",
       "Di chuyển phần tử trong list đến 1 vị trí khác"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Phương thức remove(x) dùng để xóa phần tử đầu tiên có giá trị bằng x khỏi danh sách."
   },
   {
     "id": "quiz_23_155",
@@ -2165,20 +2011,6 @@
       "<danh sách> in <giá trị>",
       "<giá trị> on <danh sách>",
       "<giá trị> insert <danh sách>"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_23_156",
-    "lessonId": "bai_22_23",
-    "lessonNum": 23,
-    "question": "Cho đoạn chương trình sau: Kết quả in ra màn hình là:",
-    "options": [
-      "[a, aa, aaa, b, bb]",
-      "['a', 'aa', 'aaa', 'b', 'bb']",
-      "['a', 'aa', 'aaa', 'b', 'bb', 'bbb']",
-      "None of the above"
     ],
     "correctIndex": 0,
     "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
@@ -2240,88 +2072,18 @@
     "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
   },
   {
-    "id": "quiz_23_161",
-    "lessonId": "bai_22_23",
-    "lessonNum": 23,
-    "question": "Các dòng lệnh sau đây cho kết quả là gì?",
-    "options": [
-      "[1]",
-      "[0]",
-      "[0,1]",
-      "[1,0]"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_23_162",
-    "lessonId": "bai_22_23",
-    "lessonNum": 23,
-    "question": "Các dòng lệnh sau cho kết quả là dãy số nào?",
-    "options": [
-      "[1, 4, 10, 5, 0]",
-      "[1, 4, 10, 3, 0]",
-      "[1, 4, 10, 0, 5]",
-      "[1, 4, 10, 0, 3]"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
     "id": "quiz_23_163",
     "lessonId": "bai_22_23",
     "lessonNum": 23,
     "question": "Danh sách A trước và sau lệnh insert() là [1,4,10,0] và [1,4,10,5,0]. Lệnh đã dùng là gì?",
     "options": [
-      "Lệnh đã dùng là",
-      "insert(3,5)",
-      "Lệnh đã dùng là",
-      "insert(2,5)"
+      "A.insert(3, 5)",
+      "A.insert(2, 5)",
+      "A.insert(5, 3)",
+      "A.insert(4, 5)"
     ],
     "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_23_164",
-    "lessonId": "bai_22_23",
-    "lessonNum": 23,
-    "question": "Xét đoạn chương trình sau: Khi chạy chương trình, nếu nhập n=5 thì kết quả là:",
-    "options": [
-      "[0, 2, 4, 6, 8]",
-      "[2, 4, 6, 8]",
-      "[1, 2, 3, 4, 5]",
-      "[0, 2, 4, 6, 8, 10]"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_23_165",
-    "lessonId": "bai_22_23",
-    "lessonNum": 23,
-    "question": "Đoạn chương trình sau cho kết quả là gì?",
-    "options": [
-      "A= [ ]",
-      "A= [1, 2, 3, 4, 5 ]",
-      "A= [2, 3, 4, 5 ]",
-      "A= [1, 2, 3, 4 ]"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_23_166",
-    "lessonId": "bai_22_23",
-    "lessonNum": 23,
-    "question": "Cho đoạn chương trình sau: Kết quả in ra màn hình là:",
-    "options": [
-      "['Tech', 404, 3.03, 'Beamers', 33.3]",
-      "[404, 3.03]",
-      "['Tech', 3.03]",
-      "None of the above"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "explanation": "Để biến [1, 4, 10, 0] thành [1, 4, 10, 5, 0], ta chèn số 5 vào chỉ số 3 bằng lệnh A.insert(3, 5)."
   },
   {
     "id": "quiz_24_167",
@@ -2348,8 +2110,8 @@
       "4",
       "-1"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Xâu \"001100\" không chứa xâu con \"010\", nên \"010\" in \"001100\" trả về False."
   },
   {
     "id": "quiz_24_169",
@@ -2376,8 +2138,8 @@
       "length(s)",
       "s.len( )"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Hàm len(s) trả về độ dài (số kí tự) của xâu s."
   },
   {
     "id": "quiz_24_171",
@@ -2390,8 +2152,8 @@
       "false",
       "False"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Xâu 'ab' không nằm trong 'a', và hằng logic trong Python viết hoa chữ đầu là False."
   },
   {
     "id": "quiz_24_172",
@@ -2404,8 +2166,8 @@
       "3",
       "4"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Xâu 'abc' gồm 3 kí tự nên có độ dài là 3."
   },
   {
     "id": "quiz_24_173",
@@ -2414,12 +2176,12 @@
     "question": "Để khởi tạo xâu rỗng s, ta dùng lệnh:",
     "options": [
       "s = '0'",
-      "s = ' '",
+      "s = ''",
       "s = [ ]",
       "s = 0"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Khởi tạo xâu rỗng bằng cặp dấu nháy không có kí tự nào bên trong: s = '' hoặc s = \"\"."
   },
   {
     "id": "quiz_24_174",
@@ -2432,8 +2194,8 @@
       "Mảng các kí tự.",
       "Tập hợp các chữ cái và các chữ số trong bảng chữ cái tiếng Anh."
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Trong Python 3, xâu kí tự là dãy các kí tự Unicode."
   },
   {
     "id": "quiz_24_175",
@@ -2474,8 +2236,8 @@
       "Chỉ số được đặt ngay sau tên biến xâu.",
       "Tên xâu, tiếp theo là chỉ số được đặt trong cặp dấu (và)."
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Tham chiếu một kí tự trong xâu bằng tên xâu kèm chỉ số đặt trong cặp dấu ngoặc vuông [ ]."
   },
   {
     "id": "quiz_24_178",
@@ -2495,15 +2257,15 @@
     "id": "quiz_24_179",
     "lessonId": "bai_24_25",
     "lessonNum": 24,
-    "question": "Cho biết giá trị của xâu s sau khi thực hiện các lệnh sau đây: S = ‘Hoang Anh Tuan’ x = S[3:7] L = len(x)",
+    "question": "Cho các lệnh sau:\nS = 'Hoang Anh Tuan'\nx = S[3:7]\nL = len(x)\nHãy cho biết giá trị của xâu x?",
     "options": [
       "ang",
       "ng An",
       "ang An",
       "ng A"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "S[3:7] lấy các kí tự ở chỉ số 3, 4, 5, 6 của 'Hoang Anh Tuan', tức là 'ng A'."
   },
   {
     "id": "quiz_24_180",
@@ -2534,62 +2296,6 @@
     "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
   },
   {
-    "id": "quiz_24_182",
-    "lessonId": "bai_24_25",
-    "lessonNum": 24,
-    "question": "Đoạn chương trình sau cho kết quả là gì?",
-    "options": [
-      "1 7 2",
-      "8 1 7",
-      "8 1 7 2",
-      "7 2 3"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_24_183",
-    "lessonId": "bai_24_25",
-    "lessonNum": 24,
-    "question": "Đoạn chương trình sau cho kết quả là:",
-    "options": [
-      "4",
-      "3",
-      "5",
-      "6"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_24_184",
-    "lessonId": "bai_24_25",
-    "lessonNum": 24,
-    "question": "Đoạn chương trình sau cho kết quả là:",
-    "options": [
-      "19",
-      "18",
-      "20",
-      "21"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_24_185",
-    "lessonId": "bai_24_25",
-    "lessonNum": 24,
-    "question": "Xét đoạn chương trình: Kết quả hiển thị nào sau đây là đúng?",
-    "options": [
-      "s có chứa chữ số",
-      "s không có chứa chữ số",
-      "2",
-      "19"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
     "id": "quiz_25_186",
     "lessonId": "bai_24_25",
     "lessonNum": 25,
@@ -2600,8 +2306,8 @@
       "1",
       "Báo lỗi"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Trong Python, xâu rỗng \"\" luôn được tìm thấy ngay tại vị trí đầu tiên (chỉ số 0)."
   },
   {
     "id": "quiz_25_187",
@@ -2628,8 +2334,8 @@
       "5",
       "Báo lỗi"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": ".split() tách theo khoảng trắng và bỏ khoảng trắng thừa hai đầu → [\"Hà\", \"Nội\", \"Việt\", \"Nam\"] có 4 phần tử."
   },
   {
     "id": "quiz_25_189",
@@ -2642,8 +2348,8 @@
       "7",
       "8"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Trong \"Trường Sơn\", chữ \"Sơn\" bắt đầu tại chỉ số 7; tìm từ vị trí 4 trở đi trả về 7."
   },
   {
     "id": "quiz_25_190",
@@ -2656,8 +2362,8 @@
       "7",
       "-1"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "\"Sơn\" bắt đầu tại chỉ số 7; tìm từ vị trí 8 trở đi không thấy nên find() trả về -1."
   },
   {
     "id": "quiz_25_191",
@@ -2665,13 +2371,13 @@
     "lessonNum": 25,
     "question": "Để thay thế kí tự 'a' trong xâu s bằng một xâu mới rỗng ta dùng lệnh:",
     "options": [
-      "s = s.replace('a',' ')",
+      "s = s.replace('a', '')",
       "s = s.replace('a')",
       "s = replace(a,'')",
       "s = s.replace( )"
     ],
     "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "explanation": "Thay kí tự 'a' bằng xâu rỗng '' bằng lệnh s = s.replace('a', '')."
   },
   {
     "id": "quiz_25_192",
@@ -2684,8 +2390,8 @@
       "find (<xâu A>,<xâu B>)",
       "find (<xâu B>,<xâu A>)"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Cú pháp tìm xâu con A trong xâu mẹ B là: <xâu B>.find(<xâu A>)."
   },
   {
     "id": "quiz_25_193",
@@ -2698,8 +2404,8 @@
       "Xác định xâu con của xâu y từ vị trí n đến trước vị trí m-1.",
       "Xác định xâu con của xâu y từ vị trí m đến vị trí n-1."
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Phép cắt lát y[m:n] lấy xâu con của xâu y từ chỉ số m đến chỉ số n-1."
   },
   {
     "id": "quiz_25_194",
@@ -2733,7 +2439,7 @@
     "id": "quiz_25_196",
     "lessonId": "bai_24_25",
     "lessonNum": 25,
-    "question": "Phát biểu nào sau đây là sai?",
+    "question": "Lệnh split() có chức năng gì?",
     "options": [
       "Lệnh join() và lệnh split() có chưc năng giống nhau là dùng để nối xâu",
       "Để tìm một xâu trong một xâu khác có thể dùng toán tử in hoặc lệnh find(). Lệnh find() trả về vị trí của xâu con trong xâu mẹ",
@@ -2741,63 +2447,7 @@
       "Lệnh join() có tác dụng ngược với lệnh plit(), có chức năng nối các phần tử (là xâu) của một danh sách thành một xâu"
     ],
     "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_25_197",
-    "lessonId": "bai_24_25",
-    "lessonNum": 25,
-    "question": "Các dòng lệnh sau đây cho kết quả là gì?",
-    "options": [
-      "19",
-      "True",
-      "False",
-      "20"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_25_198",
-    "lessonId": "bai_24_25",
-    "lessonNum": 25,
-    "question": "Các dòng lệnh sau đây cho kết quả là gì?",
-    "options": [
-      "True",
-      "19",
-      "False",
-      "20"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_25_199",
-    "lessonId": "bai_24_25",
-    "lessonNum": 25,
-    "question": "Các dòng lệnh sau đây cho kết quả là gì?",
-    "options": [
-      "['Tin', 'học', '10', 'kết', 'nối', 'tri', 'thức']",
-      "['Tin, học, 10, kết, nối, tri, thức]",
-      "['Tin học 10 kết nối tri thức']",
-      "[Tin học 10 kết nối tri thức]"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_25_200",
-    "lessonId": "bai_24_25",
-    "lessonNum": 25,
-    "question": "Các dòng lệnh sau đây cho kết quả là gì?",
-    "options": [
-      "'Tin-học-10-kết-nối-tri-thức'",
-      "'Tin học 10 kết nối tri thức'",
-      "'Tin, học, 10, kết, nối, tri, thức'",
-      "'Tin’-‘học’-‘10’-‘kết’-‘nối’-‘tri’-‘thức'"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "explanation": "Phương thức split() tách một xâu thành danh sách các xâu con dựa theo kí tự phân cách (mặc định là khoảng trắng)."
   },
   {
     "id": "quiz_26_201",
@@ -2810,8 +2460,8 @@
       "Báo lỗi",
       "Không hạn chế"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Một hàm có thể không có hoặc có không hạn chế số câu lệnh return (ở các nhánh khác nhau)."
   },
   {
     "id": "quiz_26_202",
@@ -2824,8 +2474,8 @@
       "Trong mô tả hàm phải có tối thiểu hai từ khóa return",
       "Trong mô tả hàm hoặc không có return hoặc có return nhưng không có giá trị sau từ khóa return"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Hàm không trả lại giá trị có thể không có return hoặc có return nhưng không kèm giá trị phía sau."
   },
   {
     "id": "quiz_26_203",
@@ -2838,8 +2488,8 @@
       "return",
       "void"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Trong Python, từ khóa dùng để định nghĩa hàm là def."
   },
   {
     "id": "quiz_26_204",
@@ -2852,8 +2502,8 @@
       "(1), (3), (2)",
       "(3), (1), (2)"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Thứ tự đúng: (3) def <tên_hàm>(<tham số>): → (1) Khối lệnh → (2) return <giá trị>."
   },
   {
     "id": "quiz_26_205",
@@ -2884,48 +2534,6 @@
     "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
   },
   {
-    "id": "quiz_26_207",
-    "lessonId": "bai_26_28",
-    "lessonNum": 26,
-    "question": "Các dòng lệnh sau đây cho kết quả là:",
-    "options": [
-      "3",
-      "4",
-      "5",
-      "6"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_26_208",
-    "lessonId": "bai_26_28",
-    "lessonNum": 26,
-    "question": "Các dòng lệnh sau cho kết quả là:",
-    "options": [
-      "Trần Quang Minh",
-      "Xin chào bạn",
-      "Xin chào bạn Trần Quang Minh",
-      "Xin chao ban Trần Quang Minh"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_26_209",
-    "lessonId": "bai_26_28",
-    "lessonNum": 26,
-    "question": "Xét đoạn chương trình sau: Khi chạy chương trình, nếu nhập Hồ Hiếu Học thì kết quả là:",
-    "options": [
-      "Xin chào Hồ Hiếu Học",
-      "Hồ Hiếu Học",
-      "Xin chào ten",
-      "Xin chào em Hồ Hiếu Học"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
     "id": "quiz_27_210",
     "lessonId": "bai_26_28",
     "lessonNum": 27,
@@ -2936,8 +2544,8 @@
       "2",
       "Không hạn chế"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Hàm tự định nghĩa trong Python có thể có 0, 1 hoặc không hạn chế số tham số."
   },
   {
     "id": "quiz_27_211",
@@ -2950,8 +2558,8 @@
       "Đối số",
       "Hàm số"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Giá trị truyền vào khi gọi hàm được gọi là đối số (argument); tên biến trong khai báo hàm gọi là tham số."
   },
   {
     "id": "quiz_27_212",
@@ -2964,36 +2572,36 @@
       "20",
       "30"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "z = 1 + 4 = 5, hàm trả về x * y * z = 1 * 4 * 5 = 20."
   },
   {
     "id": "quiz_27_213",
     "lessonId": "bai_26_28",
     "lessonNum": 27,
-    "question": "Hàm func(m,n) được định nghĩa như sau: def func(m, n): return 3*m + n m = 10 Kết quả sẽ in ra số nào?",
+    "question": "Cho đoạn chương trình sau:\ndef func(m, n):\n    return 3*m + n\nm = 10\nn = 1\nprint(func(m, n))\nKết quả của chương trình là:",
     "options": [
       "30",
       "31",
       "32",
-      "Báo lỗi n = 1 print (func(m, n))"
+      "Báo lỗi"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Thay m = 10, n = 1 vào 3*m + n ta được 3*10 + 1 = 31."
   },
   {
     "id": "quiz_27_214",
     "lessonId": "bai_26_28",
     "lessonNum": 27,
-    "question": "Cho biết tham số trong đoạn chương trình sau? def f (A, x):",
+    "question": "Cho biết tham số trong đoạn chương trình sau:\ndef f(A, x):\n    A.append(x*x)\n    return A\nC = [1, 2, 3]\nprint(f(C, 4))",
     "options": [
-      "append (x*x) return A C=[1, 2, 3] print(f(C, 4))",
+      "C, 4",
       "A, x",
       "C",
-      "f(A,x)"
+      "f(A, x)"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Tham số của hàm f(A, x) được khai báo trong dấu ngoặc của def là A, x (còn C, 4 là đối số)."
   },
   {
     "id": "quiz_27_215",
@@ -3006,8 +2614,8 @@
       "2",
       "y"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Hàm somu(x, y=2) có 2 tham số là x và y (trong đó y có giá trị mặc định bằng 2)."
   },
   {
     "id": "quiz_27_216",
@@ -3024,80 +2632,10 @@
     "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
   },
   {
-    "id": "quiz_27_217",
-    "lessonId": "bai_26_28",
-    "lessonNum": 27,
-    "question": "Xét hai đoạn chương trình như bên dưới, phát biểu nào sau đây là đúng?",
-    "options": [
-      "(a,b,c) là tham số, (x,y) là đối số",
-      "(a,b,c) là đối số, (x,y) là tham số",
-      "(a,b,c) và (x,y) đều là đối số",
-      "(a,b,c) và (x,y) đều là tham số"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_27_218",
-    "lessonId": "bai_26_28",
-    "lessonNum": 27,
-    "question": "Các dòng lệnh sau đây cho kết quả là:",
-    "options": [
-      "3",
-      "1",
-      "2",
-      "6"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_27_219",
-    "lessonId": "bai_26_28",
-    "lessonNum": 27,
-    "question": "Các dòng lệnh sau đây cho kết quả là:",
-    "options": [
-      "10",
-      "60",
-      "20",
-      "30"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_27_220",
-    "lessonId": "bai_26_28",
-    "lessonNum": 27,
-    "question": "Chương trình sau cho kết quả là:",
-    "options": [
-      "10",
-      "16",
-      "15",
-      "11"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_27_221",
-    "lessonId": "bai_26_28",
-    "lessonNum": 27,
-    "question": "Chương trình sau cho kết quả là:",
-    "options": [
-      "-10",
-      "6",
-      "-6",
-      "-16"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
     "id": "quiz_27_222",
     "lessonId": "bai_26_28",
     "lessonNum": 27,
-    "question": "Thiết lập hàm power(a, b, c) với a, b, c là các số nguyên. Hàm trả lại giá trị (a+b) c .Chương trình có thể như sau: Khi chạy chương trình, nếu nhập a=1, b=2, c=3 thì kết quả là:",
+    "question": "Giả sử hàm p(a, b, c) tính giá trị biểu thức (a + b) ** c. Lời gọi hàm p(1, 2, 3) trả lại giá trị bao nhiêu?",
     "options": [
       "27",
       "9",
@@ -3105,7 +2643,7 @@
       "16"
     ],
     "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "explanation": "p(1, 2, 3) = (1 + 2) ** 3 = 3 ** 3 = 27."
   },
   {
     "id": "quiz_28_223",
@@ -3132,8 +2670,8 @@
       "Biến riêng",
       "Biến thông thường"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Biến khai báo bên ngoài hàm gọi là biến tổng thể (biến toàn cục / global)."
   },
   {
     "id": "quiz_28_225",
@@ -3146,22 +2684,22 @@
       "Biến khai báo bên ngoài nếu muốn có tác dụng bên trong hàm thì cần khai báo lại trong hàm với từ khóa global",
       "Biến trong Python khi đã được khai báo sẽ có tác dụng trong tất cả các hàm và bên ngoài"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Phát biểu sai vì biến khai báo bên trong hàm (biến cục bộ) không có tác dụng bên ngoài hàm đó."
   },
   {
     "id": "quiz_28_226",
     "lessonId": "bai_26_28",
     "lessonNum": 28,
-    "question": "Cho biết kết quả in ra màn hình của đoạn chương trình sau: m, n = 10, 4 def f(a): k = n + m + a",
+    "question": "Cho đoạn chương trình sau:\nm, n = 10, 4\ndef f(a):\n    k = n + m + a\n    return k\nprint(f(5))\nKết quả của chương trình là:",
     "options": [
       "10",
       "14",
       "19",
-      "Báo lỗi return k print ( f (5) )"
+      "Báo lỗi"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Hàm chỉ đọc giá trị biến toàn cục m = 10, n = 4 nên k = 4 + 10 + 5 = 19."
   },
   {
     "id": "quiz_28_227",
@@ -3174,8 +2712,8 @@
       "0",
       "Báo lỗi"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Trong hàm có lệnh gán n = n + m + a mà không khai báo global n nên Python báo lỗi UnboundLocalError."
   },
   {
     "id": "quiz_28_228",
@@ -3188,8 +2726,8 @@
       "\"baby go\"",
       "\"train baby go\""
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Trong hàm f, biến cục bộ m = \"train\" được nối với s = \" go\" tạo thành \"train go\"."
   },
   {
     "id": "quiz_28_229",
@@ -3202,8 +2740,8 @@
       "3 1",
       "Báo lỗi"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "n và m trong hàm f là biến cục bộ nên không làm thay đổi n = 5, m = 3 ở ngoài hàm."
   },
   {
     "id": "quiz_28_230",
@@ -3216,8 +2754,8 @@
       "0",
       "Báo lỗi"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Biến n chỉ được khai báo trong hàm f (cục bộ), gọi print(n) bên ngoài gây lỗi NameError."
   },
   {
     "id": "quiz_28_231",
@@ -3230,8 +2768,8 @@
       "0",
       "Báo lỗi"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Gán n = n + 1 bên trong hàm mà không khai báo global n sẽ gây lỗi UnboundLocalError."
   },
   {
     "id": "quiz_28_232",
@@ -3244,36 +2782,8 @@
       "a=12, b=24",
       "Báo lỗi"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_28_233",
-    "lessonId": "bai_26_28",
-    "lessonNum": 28,
-    "question": "Đoạn chương trình sau cho kết quả là:",
-    "options": [
-      "15",
-      "75",
-      "80",
-      "90"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_28_234",
-    "lessonId": "bai_26_28",
-    "lessonNum": 28,
-    "question": "Chương trình sau có lỗi ở dòng nào?",
-    "options": [
-      "dòng 2",
-      "dòng 3",
-      "dòng 4",
-      "dòng 5"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "a, b bên trong hàm là tham số cục bộ, không làm thay đổi giá trị biến toàn cục a = 10, b = 14."
   },
   {
     "id": "quiz_28_235",
@@ -3286,22 +2796,8 @@
       "global",
       "input"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
-  },
-  {
-    "id": "quiz_28_236",
-    "lessonId": "bai_26_28",
-    "lessonNum": 28,
-    "question": "Chương trình sau cho kết quả là:",
-    "options": [
-      "13",
-      "10",
-      "3",
-      "14"
-    ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Dùng từ khóa global để khai báo và thay đổi biến toàn cục bên trong hàm."
   },
   {
     "id": "quiz_29_237",
@@ -3314,8 +2810,8 @@
       "Lỗi khác",
       "Không có lỗi"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "A = list(12) đúng cú pháp nhưng khi chạy gây lỗi ngoại lệ TypeError vì 12 không thể lặp."
   },
   {
     "id": "quiz_29_238",
@@ -3342,8 +2838,8 @@
       "Lỗi khi không thể thực hiện một lệnh nào đó của chương trình",
       "Lỗi khi chương trình biên dịch sang tệp exe."
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Lỗi ngoại lệ (runtime error) xảy ra khi chương trình đang chạy không thể thực hiện một lệnh nào đó."
   },
   {
     "id": "quiz_29_240",
@@ -3356,8 +2852,8 @@
       "ValueError",
       "NameError"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Python phân biệt hoa/thường nên Print (viết hoa P) chưa được định nghĩa, gây lỗi NameError."
   },
   {
     "id": "quiz_29_241",
@@ -3370,8 +2866,8 @@
       "ValueError",
       "IndexError"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Danh sách A có 3 phần tử (chỉ số 0..2); khi i = 3, truy cập A[3] gây lỗi IndexError."
   },
   {
     "id": "quiz_29_242",
@@ -3398,8 +2894,8 @@
       "NameError",
       "Không phát sinh lỗi ngoại lệ"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Truyền thiếu (hoặc thừa) đối số khi gọi hàm phát sinh lỗi ngoại lệ TypeError."
   },
   {
     "id": "quiz_29_244",
@@ -3412,8 +2908,8 @@
       "IndexError",
       "NameError"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Chỉ số 10 vượt quá phạm vi 0..2 của xâu \"abc\", gây lỗi IndexError."
   },
   {
     "id": "quiz_29_245",
@@ -3426,8 +2922,8 @@
       "ValueError",
       "IndexError"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Hàm int() không thể chuyển xâu không phải số nguyên (như \"1. 5\") sang int, gây lỗi ValueError."
   },
   {
     "id": "quiz_29_246",
@@ -3440,8 +2936,8 @@
       "Lỗi ngoại lệ",
       "Không có lỗi"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Chương trình chạy không báo lỗi nhưng ra kết quả sắp xếp sai là lỗi logic bên trong chương trình."
   },
   {
     "id": "quiz_29_247",
@@ -3454,8 +2950,8 @@
       "\"10\"*3.5",
       "float(\"123\")"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "float(\"123\") hợp lệ và trả về 123.0; các lệnh còn lại đều phát sinh lỗi TypeError/ValueError."
   },
   {
     "id": "quiz_30_248",
@@ -3468,8 +2964,8 @@
       "Để tìm ra lỗi và phòng ngừa, ngăn chặn các lỗi phát sinh trong tương lai",
       "Để tìm ra lỗi và tự động sửa lỗi chương trình"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 1,
+    "explanation": "Mục đích của kiểm thử chương trình là tìm ra lỗi của chương trình."
   },
   {
     "id": "quiz_30_249",
@@ -3482,8 +2978,8 @@
       "Đây là lỗi chia cho 0, em cần thay thế phép toán khác để không xảy ra lỗi này nữa",
       "Đây là lỗi chia cho 0, em cần tìm hiểu nguyên nhân vì sao lại xuất hiện 0 khi chia, có thể bổ sung lệnh kiểm tra trước khi thực hiện phép chia."
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "ZeroDivisionError là lỗi chia cho 0; cần tìm nguyên nhân và kiểm tra mẫu số khác 0 trước khi chia."
   },
   {
     "id": "quiz_30_250",
@@ -3496,8 +2992,8 @@
       "Đó là vị trí chương trình mỗi khi chạy đến dòng lệnh đó sẽ kêu pip pip.",
       "Đó là vị trí chương trình tạm dừng, người lập trình sẽ quan sát các biến của chương trình và có thể điều khiển để chương trình tiếp tục chạy."
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Điểm dừng (breakpoint) tạm dừng chương trình tại dòng chỉ định để quan sát giá trị biến và gỡ lỗi."
   },
   {
     "id": "quiz_30_251",
@@ -3510,22 +3006,22 @@
       "Cần được sinh ngẫu nhiên và phủ kín các trường hợp biên của dữ liệu đầu vào bài toán",
       "Không cần có giá trị gì?"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Bộ dữ liệu kiểm thử cần sinh ngẫu nhiên và phủ kín các trường hợp biên của dữ liệu đầu vào."
   },
   {
     "id": "quiz_30_252",
     "lessonId": "bai_29_31",
     "lessonNum": 30,
-    "question": "Giả sử đầu vào của dữ liệu bài toán là vùng {x≥ퟎ}. Khi đó dữ liệu ở vùng biên là những dữ liệu nào?",
+    "question": "Giả sử dữ liệu đầu vào của bài toán là tập số thực {x ≥ 0}. Dữ liệu vùng biên có thể là gì?",
     "options": [
       "x = 0.",
       "x = 1000000",
       "x ở gần 0",
       "x ở gần 0 hoặc x rất lớn"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 3,
+    "explanation": "Với miền đầu vào x >= 0, dữ liệu vùng biên là các giá trị x ở gần 0 hoặc x rất lớn."
   },
   {
     "id": "quiz_30_253",
@@ -3538,8 +3034,8 @@
       "Không hạn chế",
       "10"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Phần mềm soạn thảo lập trình cho phép đặt không hạn chế số điểm dừng (breakpoint)."
   },
   {
     "id": "quiz_30_254",
@@ -3552,7 +3048,7 @@
       "Đặt tên biến và hàm có ý nghĩa",
       "Tạo điểm dừng để quan sát và phát hiện lỗi chương trình"
     ],
-    "correctIndex": 0,
-    "explanation": "Tham khảo lại kiến thức trong Bài học để ghi nhớ quy tắc và cú pháp chính xác."
+    "correctIndex": 2,
+    "explanation": "Đặt tên biến và hàm có ý nghĩa là thói quen lập trình tốt, không phải phương pháp kiểm thử."
   }
 ]

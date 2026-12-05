@@ -48,7 +48,7 @@ import {
   saveAssignment,
   seedCloudFirestoreData,
   setUserPasswordHash,
-  syncAssignmentsFromCloud,
+  syncAllFromCloud,
   upsertUserProfile,
 } from "../services/firestoreService";
 import {
@@ -87,6 +87,34 @@ import {
 } from "../components/ui/Primitives";
 
 type AdminTab = "ASSIGNMENTS" | "SUBMISSIONS" | "OVERVIEW" | "STUDENTS";
+
+const KNOWN_STANDARD_CLASSES = GRADE_10_CLASSES.filter((c) => c !== "Lớp khác");
+
+function normalizeClassLabel(raw?: string): string {
+  const cleaned = (raw || "").trim().replace(/^lớp\s+/i, "").trim();
+  if (!cleaned) return "Lớp khác";
+  const lower = cleaned.toLowerCase();
+  if (lower === "lớp khác" || lower === "khác" || lower === "other" || lower === "khac") {
+    return "Lớp khác";
+  }
+  const matched = KNOWN_STANDARD_CLASSES.find(
+    (c) => c.toLowerCase() === lower
+  );
+  return matched || cleaned;
+}
+
+function resolveClassBucket(raw?: string): string {
+  const norm = normalizeClassLabel(raw);
+  return KNOWN_STANDARD_CLASSES.includes(norm) ? norm : "Lớp khác";
+}
+
+function matchesClassFilter(raw: string | undefined, filter: string): boolean {
+  if (filter === "ALL") return true;
+  if (filter === "Lớp khác") {
+    return resolveClassBucket(raw) === "Lớp khác";
+  }
+  return normalizeClassLabel(raw).toLowerCase() === normalizeClassLabel(filter).toLowerCase();
+}
 
 const STATUS_CHIP_META: Record<
   AssignmentStatus,
@@ -246,9 +274,9 @@ export const InstructorDashboardPage: React.FC = () => {
     try {
       setIsLoading(true);
       const [asgnData, subData, usrData] = await Promise.all([
-        getAssignments(forceRefresh),
-        getAllSubmissions(),
-        getAllUsers(),
+        getAssignments(forceRefresh, true),
+        getAllSubmissions(forceRefresh),
+        getAllUsers(forceRefresh),
       ]);
       setAssignments(asgnData);
       setSubmissions(subData);
@@ -262,18 +290,65 @@ export const InstructorDashboardPage: React.FC = () => {
   };
 
   useEffect(() => {
-    loadDashboardData();
+    loadDashboardData(true);
   }, []);
 
-  const studentList = useMemo(
-    () => users.filter((u) => u.role === "student"),
-    [users]
-  );
+  const studentList = useMemo(() => {
+    const instructorUids = new Set(
+      users
+        .filter((u) => (u.role || "").toLowerCase() === "instructor")
+        .map((u) => u.uid)
+    );
+    const map = new Map<string, UserProfile>();
+
+    users.forEach((u) => {
+      if ((u.role || "student").toLowerCase() !== "instructor") {
+        map.set(u.uid, {
+          ...u,
+          className: normalizeClassLabel(u.className),
+        });
+      }
+    });
+
+    // Bổ sung học sinh có bài nộp trên Firebase nhưng chưa có doc trong collection users
+    submissions.forEach((sub) => {
+      if (!sub.userId || instructorUids.has(sub.userId) || map.has(sub.userId)) {
+        return;
+      }
+      map.set(sub.userId, {
+        uid: sub.userId,
+        username: sub.userId,
+        email: sub.userEmail || "",
+        displayName: sub.userDisplayName || sub.userId,
+        className: normalizeClassLabel(sub.userClassName),
+        role: "student",
+        createdAt: sub.updatedAt || "",
+      });
+    });
+
+    return Array.from(map.values());
+  }, [users, submissions]);
 
   const activeStudentCount = useMemo(() => {
     const activeUids = new Set(submissions.map((s) => s.userId));
     return studentList.filter((s) => activeUids.has(s.uid)).length;
   }, [studentList, submissions]);
+
+  // Danh sách các lớp có trong dropdown filter (gồm các lớp chuẩn + lớp thực tế khác nếu có)
+  const filterClassOptions = useMemo(() => {
+    const extra = new Set<string>();
+    studentList.forEach((s) => {
+      const norm = normalizeClassLabel(s.className);
+      if (norm !== "Lớp khác" && !KNOWN_STANDARD_CLASSES.includes(norm)) {
+        extra.add(norm);
+      }
+    });
+    return [
+      ...KNOWN_STANDARD_CLASSES,
+      ...Array.from(extra).sort((a, b) => a.localeCompare(b, undefined, { numeric: true })),
+      "Lớp khác",
+    ];
+  }, [studentList]);
 
   const overallPassRate = useMemo(() => {
     if (submissions.length === 0) return 0;
@@ -620,16 +695,18 @@ export const InstructorDashboardPage: React.FC = () => {
 
   const handleForcePullFirestore = async () => {
     pushToast(
-      t("Đang tải dữ liệu từ Cloud…", "Pulling data from Cloud…"),
+      t("Đang đồng bộ toàn bộ dữ liệu từ Cloud…", "Syncing all data from Cloud…"),
       "info"
     );
-    const res = await syncAssignmentsFromCloud();
+    const res = await syncAllFromCloud();
     if (res.success) {
-      await loadDashboardData(true);
+      if (res.assignments) setAssignments(res.assignments);
+      if (res.users) setUsers(res.users);
+      if (res.submissions) setSubmissions(res.submissions);
       pushToast(
         t(
-          `Đã tải thành công ${res.count} bài tập từ Cloud`,
-          `Successfully pulled ${res.count} assignments from Cloud`
+          `Đã đồng bộ từ Cloud: ${res.assignmentsCount} bài tập, ${res.usersCount} tài khoản, ${res.submissionsCount} bài nộp`,
+          `Synced from Cloud: ${res.assignmentsCount} assignments, ${res.usersCount} accounts, ${res.submissionsCount} submissions`
         ),
         "success"
       );
@@ -734,8 +811,15 @@ export const InstructorDashboardPage: React.FC = () => {
     });
   }, [assignments, submissions]);
 
+  const activeAssignmentIds = useMemo(
+    () => new Set(assignments.map((a) => a.id)),
+    [assignments]
+  );
+
   const getStudentStats = (stuUid: string) => {
-    const stuSubs = submissions.filter((s) => s.userId === stuUid);
+    const stuSubs = Object.values(submissionMap).filter(
+      (s) => s.userId === stuUid && activeAssignmentIds.has(s.assignmentId)
+    );
     const passedSet = new Set(
       stuSubs.filter((s) => s.status === "passed").map((s) => s.assignmentId)
     );
@@ -753,8 +837,8 @@ export const InstructorDashboardPage: React.FC = () => {
   // Class analytics for Overview tab
   const classAnalytics = useMemo(() => {
     return GRADE_10_CLASSES.map((cls) => {
-      const studentsInClass = studentList.filter(
-        (s) => (s.className || "10A7") === cls
+      const studentsInClass = studentList.filter((s) =>
+        matchesClassFilter(s.className, cls)
       );
       const statsList = studentsInClass.map((s) => ({
         student: s,
@@ -774,9 +858,11 @@ export const InstructorDashboardPage: React.FC = () => {
                 studentsInClass.length
             )
           : 0;
+      const topEntry = [...statsList].sort(
+        (a, b) => b.stats.passedCount - a.stats.passedCount
+      )[0];
       const topStudent =
-        statsList.sort((a, b) => b.stats.passedCount - a.stats.passedCount)[0]
-          ?.student || null;
+        topEntry && topEntry.stats.passedCount > 0 ? topEntry.student : null;
 
       return {
         className: cls,
@@ -787,7 +873,7 @@ export const InstructorDashboardPage: React.FC = () => {
         topStudent,
       };
     });
-  }, [GRADE_10_CLASSES, studentList, submissions, assignments]);
+  }, [studentList, submissionMap, activeAssignmentIds, assignments.length]);
 
   // Filtered assignments for Tab 1 (Table Studio)
   const builderFilteredAssignments = useMemo(() => {
@@ -823,20 +909,19 @@ export const InstructorDashboardPage: React.FC = () => {
   const matrixStudents = useMemo(() => {
     const q = subSearch.trim().toLowerCase();
     const list = studentList.filter((stu) => {
-      const matchClass =
-        subClassFilter === "ALL" || (stu.className || "10A7") === subClassFilter;
+      const matchClass = matchesClassFilter(stu.className, subClassFilter);
       if (!matchClass) return false;
       if (!q) return true;
       return (
-        stu.displayName.toLowerCase().includes(q) ||
-        stu.email.toLowerCase().includes(q) ||
+        (stu.displayName || "").toLowerCase().includes(q) ||
+        (stu.email || "").toLowerCase().includes(q) ||
         (stu.username || "").toLowerCase().includes(q)
       );
     });
     return list.sort((a, b) =>
       subSortDir === "asc"
-        ? a.displayName.localeCompare(b.displayName)
-        : b.displayName.localeCompare(a.displayName)
+        ? (a.displayName || "").localeCompare(b.displayName || "")
+        : (b.displayName || "").localeCompare(a.displayName || "")
     );
   }, [studentList, subClassFilter, subSearch, subSortDir]);
 
@@ -853,12 +938,11 @@ export const InstructorDashboardPage: React.FC = () => {
   // Filtered submissions for List view
   const filteredSubmissions = useMemo(() => {
     return submissions.filter((sub) => {
-      const stu = users.find((u) => u.uid === sub.userId);
-      const stuClass = sub.userClassName || stu?.className || "10A7";
+      const stu = studentList.find((u) => u.uid === sub.userId);
+      const stuClass = stu?.className || sub.userClassName;
       const asgn = assignments.find((a) => a.id === sub.assignmentId);
 
-      const matchClass =
-        subClassFilter === "ALL" || stuClass === subClassFilter;
+      const matchClass = matchesClassFilter(stuClass, subClassFilter);
       const matchLesson =
         subLessonFilter === "ALL" || asgn?.lessonId === subLessonFilter;
       const matchStatus =
@@ -866,7 +950,7 @@ export const InstructorDashboardPage: React.FC = () => {
       const q = subSearch.trim().toLowerCase();
       const matchSearch =
         !q ||
-        (sub.userDisplayName || "").toLowerCase().includes(q) ||
+        (sub.userDisplayName || stu?.displayName || "").toLowerCase().includes(q) ||
         (asgn?.title || "").toLowerCase().includes(q) ||
         sub.assignmentId.toLowerCase().includes(q);
 
@@ -874,7 +958,7 @@ export const InstructorDashboardPage: React.FC = () => {
     });
   }, [
     submissions,
-    users,
+    studentList,
     assignments,
     subClassFilter,
     subLessonFilter,
@@ -899,7 +983,7 @@ export const InstructorDashboardPage: React.FC = () => {
       return [
         stu.uid,
         `"${stu.displayName.replace(/"/g, '""')}"`,
-        stu.className || "10A7",
+        normalizeClassLabel(stu.className),
         stu.email,
         ...cols,
       ].join(",");
@@ -920,15 +1004,13 @@ export const InstructorDashboardPage: React.FC = () => {
   // Filtered students for Tab STUDENTS
   const filteredStudents = useMemo(() => {
     return studentList.filter((stu) => {
-      const matchClass =
-        studentClassFilter === "ALL" ||
-        (stu.className || "10A7") === studentClassFilter;
+      const matchClass = matchesClassFilter(stu.className, studentClassFilter);
       const q = studentSearch.trim().toLowerCase();
       if (!q) return matchClass;
       const uname = (stu.username || stu.uid).toLowerCase();
       return (
         matchClass &&
-        (stu.displayName.toLowerCase().includes(q) || uname.includes(q))
+        ((stu.displayName || "").toLowerCase().includes(q) || uname.includes(q))
       );
     });
   }, [studentList, studentClassFilter, studentSearch]);
@@ -1670,9 +1752,9 @@ export const InstructorDashboardPage: React.FC = () => {
                     <option value="ALL">
                       {t("Tất cả các lớp (Khối 10)", "All Grade 10 classes")}
                     </option>
-                    {GRADE_10_CLASSES.map((cls) => (
+                    {filterClassOptions.map((cls) => (
                       <option key={cls} value={cls}>
-                        {t(`Lớp ${cls}`, `Class ${cls}`)}
+                        {cls === "Lớp khác" ? cls : t(`Lớp ${cls}`, `Class ${cls}`)}
                       </option>
                     ))}
                   </select>
@@ -1836,7 +1918,7 @@ export const InstructorDashboardPage: React.FC = () => {
                                 </td>
                                 <td className="px-3 py-3 text-center">
                                   <span className="chip chip-brand font-medium">
-                                    {stu.className || "10A7"}
+                                    {normalizeClassLabel(stu.className)}
                                   </span>
                                 </td>
                                 <td className="px-4 py-3">
@@ -1965,7 +2047,7 @@ export const InstructorDashboardPage: React.FC = () => {
                               </td>
                               <td className="px-3 py-2.5 text-center border-r border-grid">
                                 <span className="chip chip-brand font-medium">
-                                  {stu.className || "10A7"}
+                                  {normalizeClassLabel(stu.className)}
                                 </span>
                               </td>
                               {matrixAssignments.map((asgn) => {
@@ -2101,7 +2183,10 @@ export const InstructorDashboardPage: React.FC = () => {
                               </td>
                               <td className="px-3 py-3 text-center">
                                 <span className="chip chip-brand text-xs">
-                                  {sub.userClassName || "10A7"}
+                                  {normalizeClassLabel(
+                                    studentList.find((u) => u.uid === sub.userId)?.className ||
+                                      sub.userClassName
+                                  )}
                                 </span>
                               </td>
                               <td className="px-4 py-3">
@@ -2154,7 +2239,9 @@ export const InstructorDashboardPage: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="text-lg font-bold text-primary">
-                        {t(`Lớp ${cls.className}`, `Class ${cls.className}`)}
+                        {cls.className === "Lớp khác"
+                          ? cls.className
+                          : t(`Lớp ${cls.className}`, `Class ${cls.className}`)}
                       </span>
                       <span className="chip chip-brand font-medium">
                         {cls.studentCount} {t("học sinh", "students")}
@@ -2164,6 +2251,7 @@ export const InstructorDashboardPage: React.FC = () => {
                       type="button"
                       onClick={() => {
                         setSubClassFilter(cls.className);
+                        setSubPage(1);
                         setActiveTab("SUBMISSIONS");
                       }}
                       className="btn btn-ghost btn-sm text-xs"
@@ -2285,9 +2373,9 @@ export const InstructorDashboardPage: React.FC = () => {
                     <option value="ALL">
                       {t("Tất cả các lớp (Khối 10)", "All classes")}
                     </option>
-                    {GRADE_10_CLASSES.map((cls) => (
+                    {filterClassOptions.map((cls) => (
                       <option key={cls} value={cls}>
-                        {t(`Lớp ${cls}`, `Class ${cls}`)}
+                        {cls === "Lớp khác" ? cls : t(`Lớp ${cls}`, `Class ${cls}`)}
                       </option>
                     ))}
                   </select>
@@ -2380,7 +2468,7 @@ export const InstructorDashboardPage: React.FC = () => {
                             </td>
                             <td className="px-3 py-3 text-center">
                               <span className="chip chip-brand font-medium">
-                                {stu.className || "10A7"}
+                                {normalizeClassLabel(stu.className)}
                               </span>
                             </td>
                             <td className="px-4 py-3 font-mono text-xs">
