@@ -2,6 +2,7 @@ import {
   collection,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
   getDocsFromServer,
   setDoc,
@@ -9,7 +10,6 @@ import {
   query,
   where,
   writeBatch,
-  onSnapshot,
   updateDoc,
   deleteField,
   Query,
@@ -32,6 +32,23 @@ const LS_SUBMISSIONS_KEY = "chroma_py_submissions_v11";
 const LS_ASSIGNMENTS_CACHED_AT_KEY = "chroma_py_asgn_cache_time_v16";
 // Cache 12 giờ ở localStorage giúp giảm >95% lượt đọc Firestore khi hàng trăm học sinh vào cùng lúc
 const ASSIGNMENTS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+/** Document gói toàn bộ danh sách bài tập vào 1 doc duy nhất (1 Read thay vì 145 Reads!) */
+const ASSIGNMENTS_BUNDLE_DOC_ID = "__bundle__";
+
+async function writeAssignmentsBundleToCloud(list: Assignment[]): Promise<void> {
+  if (!isFirebaseConfigured || !db) return;
+  try {
+    const cleanItems = list
+      .filter((a) => a.id && a.id !== ASSIGNMENTS_BUNDLE_DOC_ID)
+      .map((a) => stripUndefined(a));
+    await setDoc(doc(db, "assignments", ASSIGNMENTS_BUNDLE_DOC_ID), {
+      items: cleanItems,
+      updatedAt: new Date().toISOString(),
+    });
+  } catch (err) {
+    console.warn("[Firestore] Không thể cập nhật __bundle__ bài tập:", err);
+  }
+}
 
 /**
  * Đọc trực tiếp từ Firestore Server khi forceServer = true (tránh bị dính IndexedDB cache cũ),
@@ -214,6 +231,7 @@ export async function seedCloudFirestoreData(): Promise<{
     }
 
     await flush();
+    await writeAssignmentsBundleToCloud(INITIAL_ASSIGNMENTS);
     writeLocalList(LS_ASSIGNMENTS_KEY, INITIAL_ASSIGNMENTS);
     localStorage.setItem(LS_ASSIGNMENTS_CACHED_AT_KEY, Date.now().toString());
     return {
@@ -456,20 +474,49 @@ export async function getAssignments(
     }
   }
 
-  // 2. Gửi request lên Cloud Firestore (dùng getDocsFromServer khi forceRefresh)
+  // 2. Ưu tiên đọc 1 document __bundle__ (CHỈ 1 READ thay vì 145 Reads!)
   if (isFirebaseConfigured && db) {
     try {
+      const bundleRef = doc(db, "assignments", ASSIGNMENTS_BUNDLE_DOC_ID);
+      let bundleSnap = null;
+      try {
+        bundleSnap = forceRefresh
+          ? await getDocFromServer(bundleRef)
+          : await getDoc(bundleRef);
+      } catch {
+        bundleSnap = await getDoc(bundleRef);
+      }
+
+      if (bundleSnap && bundleSnap.exists()) {
+        const bundleData = bundleSnap.data() as { items?: Assignment[] };
+        if (Array.isArray(bundleData?.items) && bundleData.items.length > 0) {
+          const { all, toSync } = mergeWithSeed(bundleData.items);
+          if (allowCloudSeedSync && toSync.length > 0) {
+            void syncSeedUpdatesToCloud(toSync);
+            void writeAssignmentsBundleToCloud(all);
+          }
+          writeLocalList(LS_ASSIGNMENTS_KEY, all);
+          localStorage.setItem(LS_ASSIGNMENTS_CACHED_AT_KEY, Date.now().toString());
+          return activeSorted(all);
+        }
+      }
+
+      // Fallback nếu __bundle__ chưa được tạo trên Cloud: đọc collection rồi tạo __bundle__
       const snap = await fetchDocs(collection(db, "assignments"), forceRefresh);
-      if (!snap.empty) {
-        const rawList = snap.docs.map((d) => ({
+      const rawList = snap.docs
+        .filter((d) => d.id !== ASSIGNMENTS_BUNDLE_DOC_ID)
+        .map((d) => ({
           ...(d.data() as Assignment),
           id: d.id,
         }));
+      if (rawList.length > 0) {
         const { all, toSync } = mergeWithSeed(rawList);
 
         if (allowCloudSeedSync && toSync.length > 0) {
           void syncSeedUpdatesToCloud(toSync);
         }
+        // Tự tạo __bundle__ một lần để các lượt tải sau chỉ tốn 1 Read
+        void writeAssignmentsBundleToCloud(all);
 
         writeLocalList(LS_ASSIGNMENTS_KEY, all);
         localStorage.setItem(LS_ASSIGNMENTS_CACHED_AT_KEY, Date.now().toString());
@@ -505,14 +552,17 @@ export async function syncAssignmentsFromCloud(): Promise<{
 
   try {
     const snap = await fetchDocs(collection(db, "assignments"), true);
-    const rawList = snap.docs.map((d) => ({
-      ...(d.data() as Assignment),
-      id: d.id,
-    }));
+    const rawList = snap.docs
+      .filter((d) => d.id !== ASSIGNMENTS_BUNDLE_DOC_ID)
+      .map((d) => ({
+        ...(d.data() as Assignment),
+        id: d.id,
+      }));
     const { all, toSync } = mergeWithSeed(rawList);
     if (toSync.length > 0) {
       await syncSeedUpdatesToCloud(toSync);
     }
+    await writeAssignmentsBundleToCloud(all);
     writeLocalList(LS_ASSIGNMENTS_KEY, all);
     localStorage.setItem(LS_ASSIGNMENTS_CACHED_AT_KEY, Date.now().toString());
     const active = activeSorted(all);
@@ -623,6 +673,7 @@ export async function pushAssignmentsToCloud(
     };
 
     for (const remoteDoc of snap.docs) {
+      if (remoteDoc.id === ASSIGNMENTS_BUNDLE_DOC_ID) continue;
       const data = remoteDoc.data() as Assignment;
       if (!currentIdSet.has(remoteDoc.id)) {
         const tomb = { ...data, id: remoteDoc.id, deleted: true, deletedAt: data.deletedAt || deletedAt };
@@ -645,9 +696,12 @@ export async function pushAssignmentsToCloud(
     }
     await flush();
 
-    // 3. Update local storage with sorted list (kèm bia mộ)
+    // 3. Update local storage & 1-doc __bundle__ with sorted list (kèm bia mộ)
     const sorted = sortAssignmentsByCurriculum(currentAssignments);
-    writeLocalList(LS_ASSIGNMENTS_KEY, [...sorted, ...tombstones]);
+    const fullList = [...sorted, ...tombstones];
+    await writeAssignmentsBundleToCloud(fullList);
+    writeLocalList(LS_ASSIGNMENTS_KEY, fullList);
+    localStorage.setItem(LS_ASSIGNMENTS_CACHED_AT_KEY, Date.now().toString());
 
     return {
       success: true,
@@ -692,6 +746,7 @@ export async function saveAssignment(assignment: Assignment): Promise<Assignment
     list.push(payload);
   }
   localStorage.setItem(LS_ASSIGNMENTS_KEY, JSON.stringify(list));
+  void writeAssignmentsBundleToCloud(list);
   return payload;
 }
 
@@ -717,6 +772,7 @@ export async function deleteAssignmentById(assignmentId: string): Promise<void> 
     list[idx] = { ...list[idx], deleted: true, deletedAt };
   }
   writeLocalList(LS_ASSIGNMENTS_KEY, list);
+  void writeAssignmentsBundleToCloud(list);
 }
 
 // --- SUBMISSIONS COLLECTION (docId = ${uid}_${assignmentId}) ---
@@ -832,39 +888,4 @@ export async function getUserSubmissions(
     localStorage.getItem(LS_SUBMISSIONS_KEY) || "[]"
   );
   return list.filter((s) => s.userId === userId);
-}
-
-/**
- * Real-time listener for Submissions in Projector & Classroom Live Mode.
- * Không dùng orderBy("updatedAt") trên Firestore query để tránh bị loại bỏ các doc thiếu updatedAt.
- */
-export function subscribeToSubmissions(
-  callback: (submissions: Submission[]) => void
-): () => void {
-  if (isFirebaseConfigured && db) {
-    try {
-      return onSnapshot(
-        collection(db, "submissions"),
-        (snapshot) => {
-          const list = sortSubmissionsDesc(
-            snapshot.docs.map(normalizeSubmissionDoc)
-          );
-          callback(list);
-        },
-        (err) => {
-          console.warn("[Firestore] Live subscription error:", err);
-          getAllSubmissions(true).then(callback);
-        }
-      );
-    } catch (err) {
-      console.warn("[Firestore] Failed to attach onSnapshot:", err);
-    }
-  }
-
-  // Fallback to local polling
-  getAllSubmissions().then(callback);
-  const interval = setInterval(() => {
-    getAllSubmissions().then(callback);
-  }, 3000);
-  return () => clearInterval(interval);
 }

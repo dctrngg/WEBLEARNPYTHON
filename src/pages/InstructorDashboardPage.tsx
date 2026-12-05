@@ -22,7 +22,6 @@ import {
   Pencil,
   Play,
   Plus,
-  Presentation,
   RefreshCw,
   RotateCcw,
   Save,
@@ -440,7 +439,12 @@ export const InstructorDashboardPage: React.FC = () => {
         createdAt: new Date().toISOString(),
       });
 
-      await loadDashboardData();
+      setAssignments((prev) => {
+        const idx = prev.findIndex((a) => a.id === saved.id);
+        return idx >= 0
+          ? prev.map((a) => (a.id === saved.id ? saved : a))
+          : [...prev, saved];
+      });
       setEditingId(saved.id);
       setIsFormDirty(false);
       setIsEditorModalOpen(false);
@@ -664,11 +668,22 @@ export const InstructorDashboardPage: React.FC = () => {
     delete profile.password;
     delete profile.passwordHash;
 
+    let savedPasswordHash = existing?.passwordHash;
     await upsertUserProfile(profile);
     if (newPassword) {
-      await setUserPasswordHash(uid, await hashPassword(uid, newPassword));
+      savedPasswordHash = await hashPassword(uid, newPassword);
+      await setUserPasswordHash(uid, savedPasswordHash);
     }
-    await loadDashboardData();
+    const updatedUser: UserProfile = {
+      ...profile,
+      ...(savedPasswordHash ? { passwordHash: savedPasswordHash } : {}),
+    };
+    setUsers((prev) => {
+      const idx = prev.findIndex((u) => u.uid === uid);
+      return idx >= 0
+        ? prev.map((u) => (u.uid === uid ? updatedUser : u))
+        : [...prev, updatedUser];
+    });
     handleResetStudentForm();
     pushToast(
       t(`Đã lưu tài khoản "${profile.displayName}"`, `Saved user "${profile.displayName}"`),
@@ -686,7 +701,7 @@ export const InstructorDashboardPage: React.FC = () => {
     if (!ok) return;
 
     await deleteUserById(stu.uid);
-    await loadDashboardData();
+    setUsers((prev) => prev.filter((u) => u.uid !== stu.uid));
     pushToast(
       t(`Đã xoá học sinh "${stu.displayName}"`, `Deleted student "${stu.displayName}"`),
       "danger"
@@ -728,7 +743,6 @@ export const InstructorDashboardPage: React.FC = () => {
     );
     const res = await pushAssignmentsToCloud(assignments);
     if (res.success) {
-      await loadDashboardData(true);
       pushToast(
         t(
           `Đã lưu và đồng bộ ${res.count} bài tập lên Cloud`,
@@ -1069,18 +1083,6 @@ export const InstructorDashboardPage: React.FC = () => {
               />
               <span>{t("Làm mới", "Refresh")}</span>
             </button>
-
-            <Link
-              to="/projector"
-              className="btn btn-secondary btn-sm"
-              title={t(
-                "Mở chế độ máy chiếu phóng to cho lớp học",
-                "Open classroom projector mode"
-              )}
-            >
-              <Presentation size={14} />
-              <span>{t("Máy chiếu (F11)", "Projector")}</span>
-            </Link>
 
             <div className="h-4 w-px bg-grid mx-1 hidden sm:block" />
 

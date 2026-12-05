@@ -403,11 +403,11 @@ export const StudentWorkspacePage: React.FC = () => {
     [user, selectedAssignment, submissionStatus]
   );
 
-  // Auto-Save: Instant LocalStorage Draft (free) + 3-minute Debounced Cloud Sync (saves Firebase quota!)
+  // Auto-Save: Instant LocalStorage Draft only (0 Firestore writes!).
+  // Cloud sync happens on Submit, manual Save, or page leave (beforeunload).
   useEffect(() => {
     if (isInitialLoadRef.current || !selectedAssignment || !user) return;
 
-    // Step A: Immediately save draft to localStorage
     const draftKey = `chroma_draft_${user.uid}_${selectedAssignment.id}`;
     try {
       localStorage.setItem(
@@ -416,37 +416,19 @@ export const StudentWorkspacePage: React.FC = () => {
       );
     } catch {}
 
-    // Step B: Compare hash with last cloud-synced code. If identical, skip Firestore write!
     const currentHash = computeCodeHash(code);
     if (currentHash === lastSyncedHashRef.current) {
       return;
     }
 
-    // Step C: Mark modified locally and debounce Cloud Sync for 3 minutes (180s)
     const tr = tRef.current;
     setSyncBadge(
       tr(
-        "● Đã lưu nháp trên máy (bấm Lưu hoặc Nộp để đẩy lên Cloud)",
-        "● Saved locally (click Save or Submit to sync)"
+        "● Đã lưu nháp trên máy (bấm Lưu hoặc Nộp để gửi lên Cloud)",
+        "● Draft saved locally (click Save or Submit to sync)"
       )
     );
-
-    if (autoSaveTimerRef.current) {
-      clearTimeout(autoSaveTimerRef.current);
-    }
-
-    autoSaveTimerRef.current = setTimeout(() => {
-      if (computeCodeHash(codeRef.current) !== lastSyncedHashRef.current) {
-        persistCodeToCloud(codeRef.current);
-      }
-    }, 180000);
-
-    return () => {
-      if (autoSaveTimerRef.current) {
-        clearTimeout(autoSaveTimerRef.current);
-      }
-    };
-  }, [code, selectedAssignment, user, persistCodeToCloud]);
+  }, [code, selectedAssignment, user]);
 
   // Flush cloud sync only when leaving page (removed blur flush to avoid quota spikes when switching tabs)
   useEffect(() => {

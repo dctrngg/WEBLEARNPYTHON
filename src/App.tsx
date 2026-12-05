@@ -24,9 +24,6 @@ const InstructorDashboardPage = React.lazy(() =>
 const BlueprintPage = React.lazy(() =>
   import("./pages/BlueprintPage").then((m) => ({ default: m.BlueprintPage }))
 );
-const ProjectorPage = React.lazy(() =>
-  import("./pages/ProjectorPage").then((m) => ({ default: m.ProjectorPage }))
-);
 
 const PageLoader: React.FC = () => (
   <div className="min-h-screen bg-background text-primary flex flex-col items-center justify-center font-mono text-xs gap-3">
@@ -95,14 +92,6 @@ export const App: React.FC = () => {
                     element={
                       <ProtectedRoute requiredRole="instructor">
                         <InstructorDashboardPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/projector"
-                    element={
-                      <ProtectedRoute requiredRole="instructor">
-                        <ProjectorPage />
                       </ProtectedRoute>
                     }
                   />

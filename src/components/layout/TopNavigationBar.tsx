@@ -6,7 +6,6 @@ import {
   LayoutDashboard,
   LogOut,
   Moon,
-  MonitorPlay,
   Sun,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
@@ -86,25 +85,15 @@ export const TopNavigationBar: React.FC<TopNavigationBarProps> = () => {
             <span className="hidden sm:inline">{t("Luyện code", "Practice")}</span>
           </NavLink>
           {isAdmin && (
-            <>
-              <NavLink
-                to="/admin"
-                className={({ isActive }) =>
-                  navItem(isActive || location.pathname.startsWith("/instructor"))
-                }
-              >
-                <LayoutDashboard size={16} />
-                <span className="hidden sm:inline">{t("Quản lý lớp", "Teacher")}</span>
-              </NavLink>
-              <NavLink
-                to="/projector"
-                className={({ isActive }) => navItem(isActive)}
-                title={t("Chế độ máy chiếu lớp học", "Classroom projector mode")}
-              >
-                <MonitorPlay size={16} />
-                <span className="hidden lg:inline">{t("Máy chiếu", "Projector")}</span>
-              </NavLink>
-            </>
+            <NavLink
+              to="/admin"
+              className={({ isActive }) =>
+                navItem(isActive || location.pathname.startsWith("/instructor"))
+              }
+            >
+              <LayoutDashboard size={16} />
+              <span className="hidden sm:inline">{t("Quản lý lớp", "Teacher")}</span>
+            </NavLink>
           )}
         </nav>
       </div>
