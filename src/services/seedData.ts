@@ -76,23 +76,13 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 16.1: Tính tiền lãi gửi tiết kiệm ngân hàng của bạn An (Luyện tập Bài 16)",
     "difficulty": "Beginner",
-    "description": "### Đề bài (Tài chính cá nhân - Bài 16 SGK Tin học 10)\nBạn An gửi tiết kiệm trực tuyến vào ngân hàng với mức lãi suất cố định `0.8%/tháng` (tương đương hệ số `0.008`). Hãy sử dụng lệnh `int(input())` để nhập số tiền gốc `so_tien` (VNĐ) và viết các câu lệnh `print()` hiển thị thông tin sổ tiết kiệm và số tiền lãi sau 1 tháng theo đúng định dạng mẫu.\n\nVí dụ minh họa kết quả hiển thị trên màn hình:\n```text\nTên người gửi: An\nSố tiền gửi: 5000000 vnđ\nLãi suất/tháng: 0.8%\nTiền lãi: 40000.0\n```\n\n*Tiền lãi được tính theo công thức: `so_tien * 0.008`.*\n\n### Dữ liệu vào (Input)\nMột dòng chứa số nguyên `so_tien` là số tiền gửi ban đầu.\n\n### Kết quả ra (Output)\nIn ra màn hình đúng 4 dòng thông tin theo mẫu: Tên người gửi, Số tiền gửi, Lãi suất/tháng và Tiền lãi.",
-    "starterCode": "# Bài 16.1: Tính tiền lãi gửi tiết kiệm ngân hàng của bạn An\n# Hãy viết các câu lệnh nhập số tiền và in kết quả:\n",
+    "description": "### Đề bài (Tài chính cá nhân - Bài 16 SGK Tin học 10)\nBạn An gửi tiết kiệm trực tuyến vào ngân hàng số tiền gốc `5000000` VNĐ với mức lãi suất cố định `0.8%/tháng` (tương đương hệ số `0.008`). Hãy khai báo biến `so_tien = 5000000`, tính số tiền lãi sau 1 tháng và sử dụng các câu lệnh `print()` để hiển thị thông tin sổ tiết kiệm theo đúng định dạng mẫu (**không dùng `input()`**).\n\nKết quả cần hiển thị trên màn hình:\n```text\nTên người gửi: An\nSố tiền gửi: 5000000 vnđ\nLãi suất/tháng: 0.8%\nTiền lãi: 40000.0\n```\n\n*Gợi ý: Gán `so_tien = 5000000` và tính `tien_lai = so_tien * 0.008`, sau đó dùng lệnh `print()` để in từng dòng.*\n\n### Dữ liệu vào (Input)\nKhông có dữ liệu nhập từ bàn phím (gán trực tiếp giá trị vào biến trong chương trình).\n\n### Kết quả ra (Output)\nIn ra màn hình đúng 4 dòng thông tin theo mẫu: Tên người gửi, Số tiền gửi, Lãi suất/tháng và Tiền lãi.",
+    "starterCode": "# Bài 16.1: Tính tiền lãi gửi tiết kiệm ngân hàng của bạn An\n# Chỉ dùng biến và lệnh print() (không dùng input())\nso_tien = 5000000\n",
     "testCases": [
       {
-        "input": "5000000",
+        "input": "",
         "expectedOutput": "Tên người gửi: An\nSố tiền gửi: 5000000 vnđ\nLãi suất/tháng: 0.8%\nTiền lãi: 40000.0",
         "isHidden": false
-      },
-      {
-        "input": "10000000",
-        "expectedOutput": "Tên người gửi: An\nSố tiền gửi: 10000000 vnđ\nLãi suất/tháng: 0.8%\nTiền lãi: 80000.0",
-        "isHidden": false
-      },
-      {
-        "input": "2500000",
-        "expectedOutput": "Tên người gửi: An\nSố tiền gửi: 2500000 vnđ\nLãi suất/tháng: 0.8%\nTiền lãi: 20000.0",
-        "isHidden": true
       }
     ],
     "createdBy": "usr_instructor_01",
@@ -104,23 +94,13 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 16.2: Ước tính chi phí điện năng tiêu thụ của máy điều hòa (Luyện tập Bài 16)",
     "difficulty": "Beginner",
-    "description": "### Đề bài (Tiết kiệm năng lượng gia đình - Bài 16 SGK Tin học 10)\nMột máy điều hòa tại phòng học tiêu thụ trung bình `1.5` kWh điện mỗi giờ hoạt động. Giá điện trung bình là `3000` VNĐ/kWh. Hãy sử dụng lệnh `int(input())` để nhập số giờ sử dụng `so_gio`, sau đó dùng biểu thức toán học và lệnh `print()` để in báo cáo điện năng tiêu thụ và tiền điện phải trả.\n\nVí dụ minh họa kết quả hiển thị trên màn hình:\n```text\nSố giờ sử dụng: 100 giờ\nĐiện năng tiêu thụ: 150.0 kWh\nChi phí tiền điện: 450000.0 vnđ\n```\n\n*Điện năng tiêu thụ = `so_gio * 1.5`, Chi phí = `so_gio * 1.5 * 3000`.*\n\n### Dữ liệu vào (Input)\nMột dòng chứa số nguyên `so_gio` là tổng số giờ bật điều hòa trong tháng.\n\n### Kết quả ra (Output)\nIn ra 3 dòng gồm: Số giờ sử dụng, Điện năng tiêu thụ (kWh) và Chi phí tiền điện (VNĐ).",
-    "starterCode": "# Bài 16.2: Ước tính chi phí điện năng tiêu thụ của máy điều hòa\n# Hãy viết các câu lệnh nhập số giờ sử dụng và in kết quả:\n",
+    "description": "### Đề bài (Tiết kiệm năng lượng gia đình - Bài 16 SGK Tin học 10)\nMột máy điều hòa tại phòng học tiêu thụ trung bình `1.5` kWh điện mỗi giờ hoạt động. Giá điện trung bình là `3000` VNĐ/kWh. Trong tháng, máy hoạt động tổng cộng `100` giờ. Hãy khai báo biến `so_gio = 100`, dùng biểu thức toán học và lệnh `print()` để in báo cáo điện năng tiêu thụ và tiền điện phải trả (**không dùng `input()`**).\n\nKết quả cần hiển thị trên màn hình:\n```text\nSố giờ sử dụng: 100 giờ\nĐiện năng tiêu thụ: 150.0 kWh\nChi phí tiền điện: 450000.0 vnđ\n```\n\n*Gợi ý: `dien_nang = so_gio * 1.5`, `chi_phi = dien_nang * 3000`.*\n\n### Dữ liệu vào (Input)\nKhông có dữ liệu nhập từ bàn phím (gán trực tiếp giá trị vào biến trong chương trình).\n\n### Kết quả ra (Output)\nIn ra 3 dòng gồm: Số giờ sử dụng, Điện năng tiêu thụ (kWh) và Chi phí tiền điện (VNĐ).",
+    "starterCode": "# Bài 16.2: Ước tính chi phí điện năng tiêu thụ của máy điều hòa\n# Chỉ dùng biến và lệnh print() (không dùng input())\nso_gio = 100\n",
     "testCases": [
       {
-        "input": "100",
+        "input": "",
         "expectedOutput": "Số giờ sử dụng: 100 giờ\nĐiện năng tiêu thụ: 150.0 kWh\nChi phí tiền điện: 450000.0 vnđ",
         "isHidden": false
-      },
-      {
-        "input": "60",
-        "expectedOutput": "Số giờ sử dụng: 60 giờ\nĐiện năng tiêu thụ: 90.0 kWh\nChi phí tiền điện: 270000.0 vnđ",
-        "isHidden": false
-      },
-      {
-        "input": "120",
-        "expectedOutput": "Số giờ sử dụng: 120 giờ\nĐiện năng tiêu thụ: 180.0 kWh\nChi phí tiền điện: 540000.0 vnđ",
-        "isHidden": true
       }
     ],
     "createdBy": "usr_instructor_01",
@@ -132,23 +112,13 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 16.3: Chia phần quà từ thiện cho học sinh vùng cao (Luyện tập Bài 16)",
     "difficulty": "Beginner",
-    "description": "### Đề bài (Hoạt động thiện nguyện học đường - Bài 16 SGK Tin học 10)\nHãy nhập vào `tong_so_vo` quyển vở mà đoàn trường quyên góp được để chia đều cho `25` học sinh tại một điểm trường vùng cao. Hãy sử dụng phép chia lấy thương nguyên (`//`) và phép chia lấy số dư (`%`) trong Python để tính số quyển vở mỗi học sinh nhận được và số quyển vở còn dư lại.\n\nVí dụ minh họa kết quả hiển thị trên màn hình:\n```text\nTổng số vở: 260\nMỗi học sinh nhận: 10 quyển\nSố vở còn dư: 10 quyển\n```\n\n*Sử dụng toán tử `// 25` để tính thương nguyên và `% 25` để tính phần dư.*\n\n### Dữ liệu vào (Input)\nMột dòng chứa số nguyên `tong_so_vo`.\n\n### Kết quả ra (Output)\nIn ra 3 dòng theo mẫu: Tổng số vở, Số vở mỗi học sinh nhận và Số vở còn dư.",
-    "starterCode": "# Bài 16.3: Chia phần quà từ thiện cho học sinh vùng cao\n# Hãy viết các câu lệnh nhập tổng số vở và in kết quả:\n",
+    "description": "### Đề bài (Hoạt động thiện nguyện học đường - Bài 16 SGK Tin học 10)\nĐoàn trường quyên góp được `260` quyển vở để chia đều cho `25` học sinh tại một điểm trường vùng cao. Hãy khai báo biến `tong_so_vo = 260`, sử dụng phép chia lấy thương nguyên (`//`) và phép chia lấy số dư (`%`) trong Python cùng lệnh `print()` để in ra số quyển vở mỗi học sinh nhận được và số quyển vở còn dư lại (**không dùng `input()`**).\n\nKết quả cần hiển thị trên màn hình:\n```text\nTổng số vở: 260\nMỗi học sinh nhận: 10 quyển\nSố vở còn dư: 10 quyển\n```\n\n*Gợi ý: Sử dụng toán tử `// 25` để tính thương nguyên và `% 25` để tính phần dư.*\n\n### Dữ liệu vào (Input)\nKhông có dữ liệu nhập từ bàn phím (gán trực tiếp giá trị vào biến trong chương trình).\n\n### Kết quả ra (Output)\nIn ra 3 dòng theo mẫu: Tổng số vở, Số vở mỗi học sinh nhận và Số vở còn dư.",
+    "starterCode": "# Bài 16.3: Chia phần quà từ thiện cho học sinh vùng cao\n# Chỉ dùng biến và lệnh print() (không dùng input())\ntong_so_vo = 260\n",
     "testCases": [
       {
-        "input": "260",
+        "input": "",
         "expectedOutput": "Tổng số vở: 260\nMỗi học sinh nhận: 10 quyển\nSố vở còn dư: 10 quyển",
         "isHidden": false
-      },
-      {
-        "input": "500",
-        "expectedOutput": "Tổng số vở: 500\nMỗi học sinh nhận: 20 quyển\nSố vở còn dư: 0 quyển",
-        "isHidden": false
-      },
-      {
-        "input": "312",
-        "expectedOutput": "Tổng số vở: 312\nMỗi học sinh nhận: 12 quyển\nSố vở còn dư: 12 quyển",
-        "isHidden": true
       }
     ],
     "createdBy": "usr_instructor_01",
@@ -160,23 +130,13 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 16.4: Tính thời gian tải tệp bài giảng qua mạng cáp quang (Luyện tập Bài 16)",
     "difficulty": "Beginner",
-    "description": "### Đề bài (Viễn thông & Internet - Bài 16 SGK Tin học 10)\nMột tệp video bài giảng Tin học có dung lượng `dung_luong_mb` (MB). Đường truyền mạng của trường có tốc độ tải xuống thực tế ổn định là `12.5` MB/giây. Hãy viết chương trình hiển thị dung lượng tệp, tốc độ mạng và thời gian cần thiết (tính bằng giây) để tải xong tệp đó.\n\nVí dụ minh họa kết quả hiển thị trên màn hình:\n```text\nDung lượng tệp: 250 MB\nTốc độ mạng: 12.5 MB/s\nThời gian tải: 20.0 giây\n```\n\n*Thời gian tải được tính bằng công thức: `dung_luong_mb / 12.5`.*\n\n### Dữ liệu vào (Input)\nMột dòng chứa số nguyên `dung_luong_mb` là dung lượng tệp tính theo MB.\n\n### Kết quả ra (Output)\nIn ra đúng 3 dòng thông tin theo định dạng mẫu.",
-    "starterCode": "# Bài 16.4: Tính thời gian tải tệp bài giảng qua mạng cáp quang\n# Hãy viết các câu lệnh nhập dung lượng tệp và in kết quả:\n",
+    "description": "### Đề bài (Viễn thông & Internet - Bài 16 SGK Tin học 10)\nMột tệp video bài giảng Tin học có dung lượng `250` MB. Đường truyền mạng của trường có tốc độ tải xuống thực tế ổn định là `12.5` MB/giây. Hãy khai báo biến `dung_luong_mb = 250` và `toc_do = 12.5`, sau đó dùng lệnh `print()` hiển thị dung lượng tệp, tốc độ mạng và thời gian cần thiết (tính bằng giây) để tải xong tệp đó (**không dùng `input()`**).\n\nKết quả cần hiển thị trên màn hình:\n```text\nDung lượng tệp: 250 MB\nTốc độ mạng: 12.5 MB/s\nThời gian tải: 20.0 giây\n```\n\n*Gợi ý: Thời gian tải được tính bằng công thức `thoi_gian = dung_luong_mb / toc_do`.*\n\n### Dữ liệu vào (Input)\nKhông có dữ liệu nhập từ bàn phím (gán trực tiếp giá trị vào biến trong chương trình).\n\n### Kết quả ra (Output)\nIn ra đúng 3 dòng thông tin theo định dạng mẫu.",
+    "starterCode": "# Bài 16.4: Tính thời gian tải tệp bài giảng qua mạng cáp quang\n# Chỉ dùng biến và lệnh print() (không dùng input())\ndung_luong_mb = 250\ntoc_do = 12.5\n",
     "testCases": [
       {
-        "input": "250",
+        "input": "",
         "expectedOutput": "Dung lượng tệp: 250 MB\nTốc độ mạng: 12.5 MB/s\nThời gian tải: 20.0 giây",
         "isHidden": false
-      },
-      {
-        "input": "500",
-        "expectedOutput": "Dung lượng tệp: 500 MB\nTốc độ mạng: 12.5 MB/s\nThời gian tải: 40.0 giây",
-        "isHidden": false
-      },
-      {
-        "input": "125",
-        "expectedOutput": "Dung lượng tệp: 125 MB\nTốc độ mạng: 12.5 MB/s\nThời gian tải: 10.0 giây",
-        "isHidden": true
       }
     ],
     "createdBy": "usr_instructor_01",
@@ -188,23 +148,13 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 16.5: Tính diện tích phủ sóng bộ phát Wi-Fi thư viện (Luyện tập Bài 16)",
     "difficulty": "Beginner",
-    "description": "### Đề bài (Hạ tầng mạng trường học - Bài 16 SGK Tin học 10)\nThư viện trường lắp đặt một bộ phát Wi-Fi ở chính giữa phòng với bán kính phủ sóng ổn định là `ban_kinh` (mét). Hãy sử dụng toán tử lũy thừa (`**`) với số `pi = 3.14` để tính và in ra diện tích vùng phủ sóng Wi-Fi hình tròn.\n\nVí dụ minh họa kết quả hiển thị trên màn hình:\n```text\nBán kính phủ sóng: 10 m\nDiện tích phủ sóng: 314.0 m2\n```\n\n*Công thức diện tích hình tròn: `3.14 * (ban_kinh ** 2)`.*\n\n### Dữ liệu vào (Input)\nMột dòng chứa số nguyên `ban_kinh` (mét) đã được đọc sẵn trong `starterCode`.\n\n### Kết quả ra (Output)\nIn ra 2 dòng gồm Bán kính phủ sóng và Diện tích phủ sóng (m2).",
-    "starterCode": "# Bài 16.5: Tính diện tích phủ sóng bộ phát Wi-Fi thư viện\n# Hãy viết các câu lệnh nhập bán kính và in diện tích:\n",
+    "description": "### Đề bài (Hạ tầng mạng trường học - Bài 16 SGK Tin học 10)\nThư viện trường lắp đặt một bộ phát Wi-Fi ở chính giữa phòng với bán kính phủ sóng ổn định là `10` mét. Hãy khai báo biến `ban_kinh = 10` và `pi = 3.14`, sử dụng toán tử lũy thừa (`**`) để tính và dùng lệnh `print()` in ra diện tích vùng phủ sóng Wi-Fi hình tròn (**không dùng `input()`**).\n\nKết quả cần hiển thị trên màn hình:\n```text\nBán kính phủ sóng: 10 m\nDiện tích phủ sóng: 314.0 m2\n```\n\n*Gợi ý: Công thức diện tích hình tròn là `dien_tich = pi * (ban_kinh ** 2)`.*\n\n### Dữ liệu vào (Input)\nKhông có dữ liệu nhập từ bàn phím (gán trực tiếp giá trị vào biến trong chương trình).\n\n### Kết quả ra (Output)\nIn ra 2 dòng gồm Bán kính phủ sóng và Diện tích phủ sóng (m2).",
+    "starterCode": "# Bài 16.5: Tính diện tích phủ sóng bộ phát Wi-Fi thư viện\n# Chỉ dùng biến và lệnh print() (không dùng input())\nban_kinh = 10\npi = 3.14\n",
     "testCases": [
       {
-        "input": "10",
+        "input": "",
         "expectedOutput": "Bán kính phủ sóng: 10 m\nDiện tích phủ sóng: 314.0 m2",
         "isHidden": false
-      },
-      {
-        "input": "20",
-        "expectedOutput": "Bán kính phủ sóng: 20 m\nDiện tích phủ sóng: 1256.0 m2",
-        "isHidden": false
-      },
-      {
-        "input": "15",
-        "expectedOutput": "Bán kính phủ sóng: 15 m\nDiện tích phủ sóng: 706.5 m2",
-        "isHidden": true
       }
     ],
     "createdBy": "usr_instructor_01",
@@ -216,23 +166,13 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 17.1: Cập nhật điểm thưởng thẻ thành viên siêu thị (Luyện tập Bài 17)",
     "difficulty": "Beginner",
-    "description": "### Đề bài (Thương mại bán lẻ - Bài 17 SGK Tin học 10)\nKhách hàng có số điểm tích lũy ban đầu là `diem_hien_tai`. Khi mua hàng với hóa đơn `tien_mua_hang` (VNĐ), cứ mỗi `10000` VNĐ (tính phần nguyên) khách được cộng thêm 1 điểm thưởng. Sau đó khách dùng `50` điểm để đổi phiếu giảm giá. Hãy dùng biến và các phép gán cập nhật để tính số điểm cuối cùng.\n\nVí dụ minh họa kết quả hiển thị trên màn hình:\n```text\nĐiểm ban đầu: 120\nĐiểm cộng thêm: 35\nTổng điểm còn lại: 105\n```\n\n*Điểm cộng thêm = `tien_mua_hang // 10000`; Điểm còn lại = `diem_hien_tai + diem_cong - 50`.*\n\n### Dữ liệu vào (Input)\nDòng 1: Số nguyên `diem_hien_tai`.\nDòng 2: Số nguyên `tien_mua_hang`.\n\n### Kết quả ra (Output)\nIn ra 3 dòng: Điểm ban đầu, Điểm cộng thêm và Tổng điểm còn lại.",
-    "starterCode": "# Bài 17.1: Cập nhật điểm thưởng thẻ thành viên siêu thị\n# Hãy viết các câu lệnh nhập điểm hiện tại, tiền mua hàng và in kết quả:\n",
+    "description": "### Đề bài (Thương mại bán lẻ - Bài 17 SGK Tin học 10)\nKhách hàng có số điểm tích lũy ban đầu là `diem_hien_tai = 120`. Khi mua hàng với hóa đơn `tien_mua_hang = 350000` (VNĐ), cứ mỗi `10000` VNĐ (tính phần nguyên) khách được cộng thêm 1 điểm thưởng. Sau đó khách dùng `50` điểm để đổi phiếu giảm giá. Hãy dùng biến, phép gán và lệnh `print()` để tính và in số điểm cuối cùng (**không dùng `input()`**).\n\nKết quả cần hiển thị trên màn hình:\n```text\nĐiểm ban đầu: 120\nĐiểm cộng thêm: 35\nTổng điểm còn lại: 105\n```\n\n*Gợi ý: `diem_cong = tien_mua_hang // 10000`; `diem_con_lai = diem_hien_tai + diem_cong - 50`.*\n\n### Dữ liệu vào (Input)\nKhông có dữ liệu nhập từ bàn phím (gán trực tiếp giá trị vào biến trong chương trình).\n\n### Kết quả ra (Output)\nIn ra 3 dòng: Điểm ban đầu, Điểm cộng thêm và Tổng điểm còn lại.",
+    "starterCode": "# Bài 17.1: Cập nhật điểm thưởng thẻ thành viên siêu thị\n# Chỉ dùng biến, lệnh gán và print() (không dùng input())\ndiem_hien_tai = 120\ntien_mua_hang = 350000\n",
     "testCases": [
       {
-        "input": "120\n350000",
+        "input": "",
         "expectedOutput": "Điểm ban đầu: 120\nĐiểm cộng thêm: 35\nTổng điểm còn lại: 105",
         "isHidden": false
-      },
-      {
-        "input": "80\n500000",
-        "expectedOutput": "Điểm ban đầu: 80\nĐiểm cộng thêm: 50\nTổng điểm còn lại: 80",
-        "isHidden": false
-      },
-      {
-        "input": "200\n185000",
-        "expectedOutput": "Điểm ban đầu: 200\nĐiểm cộng thêm: 18\nTổng điểm còn lại: 168",
-        "isHidden": true
       }
     ],
     "createdBy": "usr_instructor_01",
@@ -244,23 +184,13 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 17.2: Tính chỉ số khối cơ thể BMI tại phòng y tế trường (Luyện tập Bài 17)",
     "difficulty": "Beginner",
-    "description": "### Đề bài (Sức khỏe học đường - Bài 17 SGK Tin học 10)\nPhòng y tế trường học cần tính chỉ số khối cơ thể (`BMI`) cho học sinh dựa trên biến cân nặng `can_nang` (kg) và chiều cao `chieu_cao` (m). Hãy gán công thức tính BMI vào biến `bmi` (làm tròn 2 chữ số thập phân bằng hàm `round(bmi, 2)`) và hiển thị ra màn hình.\n\nVí dụ minh họa kết quả hiển thị trên màn hình:\n```text\nCân nặng: 54.0 kg\nChiều cao: 1.65 m\nChỉ số BMI: 19.83\n```\n\n*Công thức: `bmi = round(can_nang / (chieu_cao ** 2), 2)`.*\n\n### Dữ liệu vào (Input)\nDòng 1: Số thực `can_nang` (kg).\nDòng 2: Số thực `chieu_cao` (m).\n\n### Kết quả ra (Output)\nIn ra 3 dòng gồm Cân nặng, Chiều cao và Chỉ số BMI.",
-    "starterCode": "# Bài 17.2: Tính chỉ số khối cơ thể BMI tại phòng y tế trường\n# Hãy viết các câu lệnh nhập cân nặng, chiều cao và in kết quả:\n",
+    "description": "### Đề bài (Sức khỏe học đường - Bài 17 SGK Tin học 10)\nPhòng y tế trường học cần tính chỉ số khối cơ thể (`BMI`) cho một học sinh có cân nặng `can_nang = 54.0` (kg) và chiều cao `chieu_cao = 1.65` (m). Hãy gán công thức tính BMI vào biến `bmi` (làm tròn 2 chữ số thập phân bằng `round(bmi, 2)`) và dùng lệnh `print()` hiển thị ra màn hình (**không dùng `input()`**).\n\nKết quả cần hiển thị trên màn hình:\n```text\nCân nặng: 54.0 kg\nChiều cao: 1.65 m\nChỉ số BMI: 19.83\n```\n\n*Gợi ý: `bmi = round(can_nang / (chieu_cao ** 2), 2)`.*\n\n### Dữ liệu vào (Input)\nKhông có dữ liệu nhập từ bàn phím (gán trực tiếp giá trị vào biến trong chương trình).\n\n### Kết quả ra (Output)\nIn ra 3 dòng gồm Cân nặng, Chiều cao và Chỉ số BMI.",
+    "starterCode": "# Bài 17.2: Tính chỉ số khối cơ thể BMI tại phòng y tế trường\n# Chỉ dùng biến, lệnh gán và print() (không dùng input())\ncan_nang = 54.0\nchieu_cao = 1.65\n",
     "testCases": [
       {
-        "input": "54.0\n1.65",
+        "input": "",
         "expectedOutput": "Cân nặng: 54.0 kg\nChiều cao: 1.65 m\nChỉ số BMI: 19.83",
         "isHidden": false
-      },
-      {
-        "input": "60.0\n1.5",
-        "expectedOutput": "Cân nặng: 60.0 kg\nChiều cao: 1.5 m\nChỉ số BMI: 26.67",
-        "isHidden": false
-      },
-      {
-        "input": "48.0\n1.6",
-        "expectedOutput": "Cân nặng: 48.0 kg\nChiều cao: 1.6 m\nChỉ số BMI: 18.75",
-        "isHidden": true
       }
     ],
     "createdBy": "usr_instructor_01",
@@ -272,23 +202,13 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 17.3: Hoán đổi vị trí hai thùng hàng trong kho tự động (Luyện tập Bài 17)",
     "difficulty": "Beginner",
-    "description": "### Đề bài (Kho vận thông minh - Bài 17 SGK Tin học 10)\nTrong hệ thống kho hàng tự động, robot cần hoán đổi mã kiện hàng giữa hai kệ `ke_A` và `ke_B`. Hãy sử dụng cú pháp gán đồng thời của Python (`ke_A, ke_B = ke_B, ke_A`) để đổi giá trị của hai biến và in trạng thái trước và sau khi hoán đổi.\n\nVí dụ minh họa kết quả hiển thị trên màn hình:\n```text\nTrước khi đổi: Kệ A = BOX_101, Kệ B = BOX_205\nSau khi đổi: Kệ A = BOX_205, Kệ B = BOX_101\n```\n\n*Sử dụng lệnh gán đồng thời `ke_A, ke_B = ke_B, ke_A`.*\n\n### Dữ liệu vào (Input)\nDòng 1: Chuỗi mã hàng ở `ke_A`.\nDòng 2: Chuỗi mã hàng ở `ke_B`.\n\n### Kết quả ra (Output)\nIn ra 2 dòng: Trạng thái trước khi đổi và Trạng thái sau khi đổi.",
-    "starterCode": "# Bài 17.3: Hoán đổi vị trí hai thùng hàng trong kho tự động\n# Hãy viết các câu lệnh nhập tên hai kệ hàng và thực hiện hoán đổi:\n",
+    "description": "### Đề bài (Kho vận thông minh - Bài 17 SGK Tin học 10)\nTrong hệ thống kho hàng tự động, hai kệ hàng đang lưu mã kiện hàng lần lượt là `ke_A = \"BOX_101\"` và `ke_B = \"BOX_205\"`. Hãy in trạng thái trước khi đổi, sau đó sử dụng cú pháp gán đồng thời của Python (`ke_A, ke_B = ke_B, ke_A`) để hoán đổi giá trị hai biến và dùng `print()` in trạng thái sau khi đổi (**không dùng `input()`**).\n\nKết quả cần hiển thị trên màn hình:\n```text\nTrước khi đổi: Kệ A = BOX_101, Kệ B = BOX_205\nSau khi đổi: Kệ A = BOX_205, Kệ B = BOX_101\n```\n\n*Gợi ý: Sử dụng lệnh gán đồng thời `ke_A, ke_B = ke_B, ke_A`.*\n\n### Dữ liệu vào (Input)\nKhông có dữ liệu nhập từ bàn phím (gán trực tiếp giá trị vào biến trong chương trình).\n\n### Kết quả ra (Output)\nIn ra 2 dòng: Trạng thái trước khi đổi và Trạng thái sau khi đổi.",
+    "starterCode": "# Bài 17.3: Hoán đổi vị trí hai thùng hàng trong kho tự động\n# Chỉ dùng biến, lệnh gán đồng thời và print() (không dùng input())\nke_A = \"BOX_101\"\nke_B = \"BOX_205\"\n",
     "testCases": [
       {
-        "input": "BOX_101\nBOX_205",
+        "input": "",
         "expectedOutput": "Trước khi đổi: Kệ A = BOX_101, Kệ B = BOX_205\nSau khi đổi: Kệ A = BOX_205, Kệ B = BOX_101",
         "isHidden": false
-      },
-      {
-        "input": "LAPTOP_01\nMONITOR_09",
-        "expectedOutput": "Trước khi đổi: Kệ A = LAPTOP_01, Kệ B = MONITOR_09\nSau khi đổi: Kệ A = MONITOR_09, Kệ B = LAPTOP_01",
-        "isHidden": false
-      },
-      {
-        "input": "BOOK_A\nBOOK_B",
-        "expectedOutput": "Trước khi đổi: Kệ A = BOOK_A, Kệ B = BOOK_B\nSau khi đổi: Kệ A = BOOK_B, Kệ B = BOOK_A",
-        "isHidden": true
       }
     ],
     "createdBy": "usr_instructor_01",
@@ -300,23 +220,13 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 17.4: Quy đổi chi phí du học từ USD sang VNĐ (Luyện tập Bài 17)",
     "difficulty": "Beginner",
-    "description": "### Đề bài (Tài chính & Du học - Bài 17 SGK Tin học 10)\nMột học sinh chuẩn bị hồ sơ du học cần đóng lệ phí thi chứng chỉ quốc tế là `phi_usd` (USD) và phí dịch thuật hồ sơ là `phi_dich_thuat` (VNĐ). Biết tỷ giá quy đổi hiện tại được gán vào biến `ty_gia = 25400`. Hãy gán và tính tổng chi phí bằng VNĐ.\n\nVí dụ minh họa kết quả hiển thị trên màn hình:\n```text\nLệ phí quy đổi: 3810000 vnđ\nPhí dịch thuật: 500000 vnđ\nTổng chi phí: 4310000 vnđ\n```\n\n*Lệ phí quy đổi = `phi_usd * 25400`; Tổng chi phí = `le_phi_vnd + phi_dich_thuat`.*\n\n### Dữ liệu vào (Input)\nDòng 1: Số nguyên `phi_usd`.\nDòng 2: Số nguyên `phi_dich_thuat`.\n\n### Kết quả ra (Output)\nIn ra 3 dòng gồm: Lệ phí quy đổi (VNĐ), Phí dịch thuật (VNĐ) và Tổng chi phí (VNĐ).",
-    "starterCode": "# Bài 17.4: Quy đổi chi phí du học từ USD sang VNĐ\n# Hãy viết các câu lệnh nhập phí USD, phí dịch thuật và in kết quả:\n",
+    "description": "### Đề bài (Tài chính & Du học - Bài 17 SGK Tin học 10)\nMột học sinh chuẩn bị hồ sơ du học cần đóng lệ phí thi chứng chỉ quốc tế là `phi_usd = 150` (USD) và phí dịch thuật hồ sơ là `phi_dich_thuat = 500000` (VNĐ). Biết tỷ giá quy đổi hiện tại được gán vào biến `ty_gia = 25400`. Hãy dùng biến, phép gán và lệnh `print()` để tính và in tổng chi phí bằng VNĐ (**không dùng `input()`**).\n\nKết quả cần hiển thị trên màn hình:\n```text\nLệ phí quy đổi: 3810000 vnđ\nPhí dịch thuật: 500000 vnđ\nTổng chi phí: 4310000 vnđ\n```\n\n*Gợi ý: `le_phi_vnd = phi_usd * ty_gia`; `tong_chi_phi = le_phi_vnd + phi_dich_thuat`.*\n\n### Dữ liệu vào (Input)\nKhông có dữ liệu nhập từ bàn phím (gán trực tiếp giá trị vào biến trong chương trình).\n\n### Kết quả ra (Output)\nIn ra 3 dòng gồm: Lệ phí quy đổi (VNĐ), Phí dịch thuật (VNĐ) và Tổng chi phí (VNĐ).",
+    "starterCode": "# Bài 17.4: Quy đổi chi phí du học từ USD sang VNĐ\n# Chỉ dùng biến, lệnh gán và print() (không dùng input())\nphi_usd = 150\nphi_dich_thuat = 500000\nty_gia = 25400\n",
     "testCases": [
       {
-        "input": "150\n500000",
+        "input": "",
         "expectedOutput": "Lệ phí quy đổi: 3810000 vnđ\nPhí dịch thuật: 500000 vnđ\nTổng chi phí: 4310000 vnđ",
         "isHidden": false
-      },
-      {
-        "input": "200\n300000",
-        "expectedOutput": "Lệ phí quy đổi: 5080000 vnđ\nPhí dịch thuật: 300000 vnđ\nTổng chi phí: 5380000 vnđ",
-        "isHidden": false
-      },
-      {
-        "input": "80\n250000",
-        "expectedOutput": "Lệ phí quy đổi: 2032000 vnđ\nPhí dịch thuật: 250000 vnđ\nTổng chi phí: 2282000 vnđ",
-        "isHidden": true
       }
     ],
     "createdBy": "usr_instructor_01",
@@ -328,23 +238,13 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 17.5: Tính tổng thanh toán đơn đặt đồ ăn trực tuyến (Luyện tập Bài 17)",
     "difficulty": "Beginner",
-    "description": "### Đề bài (Ứng dụng giao đồ ăn - Bài 17 SGK Tin học 10)\nKhi đặt suất ăn trưa qua ứng dụng, khách hàng mua `so_suat` phần cơm với đơn giá `35000` VNĐ/phần, phí giao hàng cố định là `15000` VNĐ và được áp dụng mã giảm giá `giam_gia` (VNĐ). Hãy sử dụng các biến để tính tiền món ăn và tổng số tiền thực tế phải thanh toán.\n\nVí dụ minh họa kết quả hiển thị trên màn hình:\n```text\nTiền món ăn: 140000 vnđ\nPhí giao hàng: 15000 vnđ\nTổng thanh toán: 135000 vnđ\n```\n\n*Tổng thanh toán = `so_suat * 35000 + 15000 - giam_gia`.*\n\n### Dữ liệu vào (Input)\nDòng 1: Số nguyên `so_suat`.\nDòng 2: Số nguyên `giam_gia`.\n\n### Kết quả ra (Output)\nIn ra 3 dòng: Tiền món ăn, Phí giao hàng và Tổng thanh toán.",
-    "starterCode": "# Bài 17.5: Tính tổng thanh toán đơn đặt đồ ăn trực tuyến\n# Hãy viết các câu lệnh nhập số suất ăn, số tiền giảm giá và in kết quả:\n",
+    "description": "### Đề bài (Ứng dụng giao đồ ăn - Bài 17 SGK Tin học 10)\nKhi đặt suất ăn trưa qua ứng dụng, khách hàng mua `so_suat = 4` phần cơm với đơn giá `don_gia = 35000` VNĐ/phần, phí giao hàng cố định `phi_giao_hang = 15000` VNĐ và áp dụng mã giảm giá `giam_gia = 20000` VNĐ. Hãy sử dụng các biến, phép gán và lệnh `print()` để tính tiền món ăn và tổng số tiền thực tế phải thanh toán (**không dùng `input()`**).\n\nKết quả cần hiển thị trên màn hình:\n```text\nTiền món ăn: 140000 vnđ\nPhí giao hàng: 15000 vnđ\nTổng thanh toán: 135000 vnđ\n```\n\n*Gợi ý: `tien_mon_an = so_suat * don_gia`; `tong_thanh_toan = tien_mon_an + phi_giao_hang - giam_gia`.*\n\n### Dữ liệu vào (Input)\nKhông có dữ liệu nhập từ bàn phím (gán trực tiếp giá trị vào biến trong chương trình).\n\n### Kết quả ra (Output)\nIn ra 3 dòng: Tiền món ăn, Phí giao hàng và Tổng thanh toán.",
+    "starterCode": "# Bài 17.5: Tính tổng thanh toán đơn đặt đồ ăn trực tuyến\n# Chỉ dùng biến, lệnh gán và print() (không dùng input())\nso_suat = 4\ndon_gia = 35000\nphi_giao_hang = 15000\ngiam_gia = 20000\n",
     "testCases": [
       {
-        "input": "4\n20000",
+        "input": "",
         "expectedOutput": "Tiền món ăn: 140000 vnđ\nPhí giao hàng: 15000 vnđ\nTổng thanh toán: 135000 vnđ",
         "isHidden": false
-      },
-      {
-        "input": "2\n10000",
-        "expectedOutput": "Tiền món ăn: 70000 vnđ\nPhí giao hàng: 15000 vnđ\nTổng thanh toán: 75000 vnđ",
-        "isHidden": false
-      },
-      {
-        "input": "5\n30000",
-        "expectedOutput": "Tiền món ăn: 175000 vnđ\nPhí giao hàng: 15000 vnđ\nTổng thanh toán: 160000 vnđ",
-        "isHidden": true
       }
     ],
     "createdBy": "usr_instructor_01",
@@ -4072,11 +3972,11 @@ export const INITIAL_SUBMISSIONS: Submission[] = [
     userClassName: "10A7",
     userEmail: "an10a7@python.edu.vn",
     assignmentId: "asgn_16_1",
-    code: `# Bài 16.1: Tính tiền lãi gửi tiết kiệm ngân hàng của bạn An\nso_tien = int(input())\ntien_lai = so_tien * 0.008\nprint("Tên người gửi: An")\nprint(f"Số tiền gửi: {so_tien} vnđ")\nprint("Lãi suất/tháng: 0.8%")\nprint(f"Tiền lãi: {tien_lai}")\n`,
+    code: `# Bài 16.1: Tính tiền lãi gửi tiết kiệm ngân hàng của bạn An\nso_tien = 5000000\ntien_lai = so_tien * 0.008\nprint("Tên người gửi: An")\nprint(f"Số tiền gửi: {so_tien} vnđ")\nprint("Lãi suất/tháng: 0.8%")\nprint(f"Tiền lãi: {tien_lai}")\n`,
     status: "passed",
     lastExecutedOutput: "Tên người gửi: An\nSố tiền gửi: 5000000 vnđ\nLãi suất/tháng: 0.8%\nTiền lãi: 40000.0",
-    passedCount: 3,
-    totalCount: 3,
+    passedCount: 1,
+    totalCount: 1,
     updatedAt: "2026-11-15T08:15:00.000Z",
   }
 ];

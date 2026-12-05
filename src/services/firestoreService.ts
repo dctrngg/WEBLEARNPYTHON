@@ -24,9 +24,9 @@ import {
 } from "./seedData";
 
 const LS_USERS_KEY = "chroma_py_users_v9";
-const LS_ASSIGNMENTS_KEY = "chroma_py_assignments_v14_145";
+const LS_ASSIGNMENTS_KEY = "chroma_py_assignments_v15_145";
 const LS_SUBMISSIONS_KEY = "chroma_py_submissions_v11";
-const LS_ASSIGNMENTS_CACHED_AT_KEY = "chroma_py_asgn_cache_time_v14";
+const LS_ASSIGNMENTS_CACHED_AT_KEY = "chroma_py_asgn_cache_time_v15";
 const ASSIGNMENTS_CACHE_TTL_MS = 15 * 60 * 1000; // 15 phút cache trình duyệt để tối ưu lượt đọc Firestore
 
 /**
@@ -70,7 +70,9 @@ function ensureLocalSeed() {
     "chroma_py_assignments_v11",
     "chroma_py_assignments_v12",
     "chroma_py_assignments_v13",
+    "chroma_py_assignments_v14_145",
     "chroma_py_asgn_cache_time",
+    "chroma_py_asgn_cache_time_v14",
   ].forEach((k) => {
     try {
       localStorage.removeItem(k);
