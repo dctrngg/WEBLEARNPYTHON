@@ -184,6 +184,8 @@ export const StudentWorkspacePage: React.FC = () => {
 
   const editorRef = useRef<any>(null);
   const monacoRef = useRef<any>(null);
+  const editorCleanupRef = useRef<(() => void) | null>(null);
+  const handleRunCodeRef = useRef<() => void>(() => {});
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const consoleEndRef = useRef<HTMLDivElement | null>(null);
   const stdinInputRef = useRef<HTMLInputElement | null>(null);
@@ -191,6 +193,14 @@ export const StudentWorkspacePage: React.FC = () => {
   const lastSyncedHashRef = useRef<string>("");
   const codeRef = useRef<string>(code);
   codeRef.current = code;
+
+  // Cleanup Monaco editor listeners on unmount
+  useEffect(() => {
+    return () => {
+      editorCleanupRef.current?.();
+      editorCleanupRef.current = null;
+    };
+  }, []);
 
   // Re-register Python IntelliSense whenever language changes
   useEffect(() => {
@@ -624,8 +634,9 @@ export const StudentWorkspacePage: React.FC = () => {
     handleStopTracing();
     setTranslatedError(null);
     setActiveBottomTab("CONSOLE");
-    runCode(code);
+    runCode(editorRef.current ? editorRef.current.getValue() : codeRef.current);
   };
+  handleRunCodeRef.current = handleRunCode;
 
   const handleResetCode = () => {
     handleStopTracing();
@@ -798,58 +809,49 @@ export const StudentWorkspacePage: React.FC = () => {
     // Register comprehensive Python autocomplete, signature help & hover docs
     registerPythonIntellisense(monaco, lang);
 
-    // Automatically trigger suggestions after typing '=', '+', '-', '*', '/' so student variables (a, b, a + b) pop up
-    editor.onDidChangeModelContent((event: any) => {
-      const change = event?.changes?.[0];
-      if (!change || !change.text) return;
-      const typed = change.text;
-      if (
-        typed === "=" ||
-        typed === "+" ||
-        typed === "-" ||
-        typed === "*" ||
-        typed === "/" ||
-        typed === "("
-      ) {
-        setTimeout(() => {
-          editor.trigger("auto-var", "editor.action.triggerSuggest", {});
-        }, 40);
-      }
-    });
+    // Clean up any prior listeners if editor remounts
+    editorCleanupRef.current?.();
+    const disposables: { dispose: () => void }[] = [];
 
     // Anti-Cheat: Chặn phím tắt Dán (Ctrl+V / Cmd+V / Shift+Insert) vào Code Editor
-    editor.onKeyDown((e: any) => {
-      if (!antiPasteRef.current) return;
-      const isPaste =
-        ((e.ctrlKey || e.metaKey) && e.code === "KeyV") ||
-        (e.shiftKey && e.code === "Insert");
-      if (isPaste) {
-        e.preventDefault();
-        e.stopPropagation();
-        pushToast(
-          "⚠️ Chống gian lận: Tính năng Dán (Paste) bị vô hiệu hóa! Học sinh hãy tự gõ code để rèn luyện kỹ năng lập trình.",
-          "warn"
-        );
-      }
-    });
-
-    // Chặn sự kiện dán chuột (Right-click Paste / Middle click / Clipboard Paste) trên DOM của Editor
-    const domNode = editor.getDomNode();
-    if (domNode) {
-      domNode.addEventListener(
-        "paste",
-        (e: any) => {
-          if (!antiPasteRef.current) return;
+    disposables.push(
+      editor.onKeyDown((e: any) => {
+        if (!antiPasteRef.current) return;
+        const isPaste =
+          ((e.ctrlKey || e.metaKey) && e.code === "KeyV") ||
+          (e.shiftKey && e.code === "Insert");
+        if (isPaste) {
           e.preventDefault();
           e.stopPropagation();
           pushToast(
             "⚠️ Chống gian lận: Tính năng Dán (Paste) bị vô hiệu hóa! Học sinh hãy tự gõ code để rèn luyện kỹ năng lập trình.",
             "warn"
           );
-        },
-        true
+        }
+      })
+    );
+
+    // Chặn sự kiện dán chuột (Right-click Paste / Middle click / Clipboard Paste) trên DOM của Editor
+    const domNode = editor.getDomNode();
+    const handleDomPaste = (e: Event) => {
+      if (!antiPasteRef.current) return;
+      e.preventDefault();
+      e.stopPropagation();
+      pushToast(
+        "⚠️ Chống gian lận: Tính năng Dán (Paste) bị vô hiệu hóa! Học sinh hãy tự gõ code để rèn luyện kỹ năng lập trình.",
+        "warn"
       );
+    };
+    if (domNode) {
+      domNode.addEventListener("paste", handleDomPaste, true);
     }
+
+    editorCleanupRef.current = () => {
+      disposables.forEach((d) => d.dispose());
+      if (domNode) {
+        domNode.removeEventListener("paste", handleDomPaste, true);
+      }
+    };
 
     // Ghi đè lệnh paste của Monaco Editor
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyV, () => {
@@ -863,9 +865,9 @@ export const StudentWorkspacePage: React.FC = () => {
       );
     });
 
-    // Add Ctrl+Enter / Cmd+Enter shortcut to run code
+    // Add Ctrl+Enter / Cmd+Enter shortcut to run code (always uses latest handler)
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
-      runCode(editor.getValue());
+      handleRunCodeRef.current();
     });
   };
 
@@ -1401,18 +1403,22 @@ export const StudentWorkspacePage: React.FC = () => {
                       renderLineHighlight: "all",
                       cursorBlinking: "smooth",
                       smoothScrolling: true,
-                      // Full IntelliSense & Function Suggestion Settings
+                      // Balanced IntelliSense & Parameter Hints (VS Code / Pylance style)
                       quickSuggestions: {
-                        other: true,
-                        comments: false,
-                        strings: true,
+                        other: "on",
+                        comments: "off",
+                        strings: "off",
                       },
-                      quickSuggestionsDelay: 10,
+                      quickSuggestionsDelay: 120,
                       suggestOnTriggerCharacters: true,
                       acceptSuggestionOnCommitCharacter: false,
-                      acceptSuggestionOnEnter: "on",
+                      acceptSuggestionOnEnter: "smart",
                       tabCompletion: "on",
-                      wordBasedSuggestions: "currentDocument",
+                      wordBasedSuggestions: "off",
+                      snippetSuggestions: "bottom",
+                      autoClosingBrackets: "languageDefined",
+                      autoClosingQuotes: "languageDefined",
+                      autoSurround: "languageDefined",
                       parameterHints: {
                         enabled: true,
                         cycle: true,

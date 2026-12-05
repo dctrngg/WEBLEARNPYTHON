@@ -147,8 +147,8 @@ pre,
 pre *,
 code,
 .code-font,
-.monaco-editor,
-.monaco-editor *,
+.monaco-editor .view-lines,
+.monaco-editor .margin,
 .font-code {
   font-family: var(--font-mono) !important;
 }

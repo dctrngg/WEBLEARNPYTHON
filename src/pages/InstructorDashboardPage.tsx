@@ -2644,6 +2644,7 @@ export const InstructorDashboardPage: React.FC = () => {
                     setIsFormDirty(true);
                   }}
                   options={{
+                    editContext: false,
                     minimap: { enabled: false },
                     fontSize: 12,
                     lineNumbers: "on",
@@ -2700,6 +2701,7 @@ export const InstructorDashboardPage: React.FC = () => {
                   value={referenceSolution}
                   onChange={(val) => setReferenceSolution(val || "")}
                   options={{
+                    editContext: false,
                     minimap: { enabled: false },
                     fontSize: 12,
                     lineNumbers: "on",

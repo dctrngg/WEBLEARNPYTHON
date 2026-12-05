@@ -1,5 +1,5 @@
 // Comprehensive Python IntelliSense, Dynamic Student Variable Scanner,
-// Smart Expression Suggestions (e.g. a + b), Signature Help & Hover Documentation
+// Context-aware Completion, Signature Help & Hover Documentation
 
 let intellisenseDisposable: { dispose: () => void }[] = [];
 
@@ -7,6 +7,7 @@ export interface PythonDocItem {
   label: string;
   insertText: string;
   isSnippet?: boolean;
+  isCallable?: boolean;
   category: "builtin" | "keyword" | "method" | "snippet" | "module";
   signature: string;
   detailVi: string;
@@ -56,58 +57,54 @@ const PYTHON_RESERVED_WORDS = new Set([
 
 export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
   // --- BUILT-IN FUNCTIONS ---
+  // Insert empty parentheses with cursor inside ($0) — never fake placeholder text!
   {
     label: "print",
-    insertText: "print(${1:ket_qua})",
+    insertText: "print($0)",
     isSnippet: true,
+    isCallable: true,
     category: "builtin",
     signature: "print(*objects, sep=' ', end='\\n')",
     detailVi: "Hàm in kết quả ra màn hình Console",
     detailEn: "Print objects to the text stream",
-    docVi: "In một hoặc nhiều biến/giá trị ra màn hình. Có thể dùng print(tong) hoặc print(a + b).",
+    docVi:
+      "In một hoặc nhiều biến/giá trị ra màn hình. Có thể dùng print(tong) hoặc print(a + b).",
     docEn: "Prints values to standard output.",
     example: 'print(tong)\nprint(f"Tổng = {tong}")',
   },
   {
-    label: "print_fstring",
-    insertText: 'print(f"${1:Kết quả}: {${2:tong}}")',
-    isSnippet: true,
-    category: "snippet",
-    signature: 'print(f"...{biến}...")',
-    detailVi: "In chuỗi kèm giá trị biến (f-string)",
-    detailEn: "Print formatted f-string snippet",
-    docVi: "Chèn nhanh lệnh print sử dụng f-string để ghép biến vào chuỗi kết quả.",
-    docEn: "Quickly print variables inside a formatted string.",
-    example: 'a = 10\nb = 5\nprint(f"Tổng là: {a + b}")',
-  },
-  {
     label: "input",
-    insertText: "input()",
-    isSnippet: false,
+    insertText: "input($0)",
+    isSnippet: true,
+    isCallable: true,
     category: "builtin",
     signature: "input(prompt='') -> str",
     detailVi: "Đọc 1 dòng dữ liệu nhập từ bàn phím (trả về chuỗi str)",
     detailEn: "Read a line from standard input (returns str)",
-    docVi: "Tạm dừng chương trình để nhập dữ liệu từ bàn phím. Muốn tính toán số học, hãy bọc trong int(input()) hoặc float(input()).",
+    docVi:
+      "Tạm dừng chương trình để nhập dữ liệu từ bàn phím. Muốn tính toán số học, hãy bọc trong int(input()) hoặc float(input()).",
     docEn: "Reads a line from input and returns it as a string.",
     example: "ten = input()\ntuoi = int(input())",
   },
   {
     label: "int",
-    insertText: "int(${1:input()})",
+    insertText: "int($0)",
     isSnippet: true,
+    isCallable: true,
     category: "builtin",
     signature: "int(x) -> int",
     detailVi: "Chuyển chuỗi hoặc số thực sang Số nguyên (int)",
     detailEn: "Convert a number or string to an integer",
-    docVi: "Dùng để ép kiểu dữ liệu từ input() hoặc số thực sang số nguyên để cộng trừ nhân chia.",
+    docVi:
+      "Dùng để ép kiểu dữ liệu từ input() hoặc số thực sang số nguyên để cộng trừ nhân chia.",
     docEn: "Converts a string or float to an integer.",
     example: "a = int(input())\nb = int(input())\ntong = a + b",
   },
   {
     label: "float",
-    insertText: "float(${1:input()})",
+    insertText: "float($0)",
     isSnippet: true,
+    isCallable: true,
     category: "builtin",
     signature: "float(x) -> float",
     detailVi: "Chuyển chuỗi hoặc số sang Số thực thập phân (float)",
@@ -118,8 +115,9 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
   },
   {
     label: "str",
-    insertText: "str(${1:x})",
+    insertText: "str($0)",
     isSnippet: true,
+    isCallable: true,
     category: "builtin",
     signature: "str(object) -> str",
     detailVi: "Chuyển số hoặc dữ liệu sang kiểu Chuỗi ký tự (str)",
@@ -129,9 +127,36 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
     example: "s = str(123)  # '123'",
   },
   {
-    label: "len",
-    insertText: "len(${1:danh_sach})",
+    label: "bool",
+    insertText: "bool($0)",
     isSnippet: true,
+    isCallable: true,
+    category: "builtin",
+    signature: "bool(x) -> bool",
+    detailVi: "Chuyển giá trị sang kiểu Logic (True / False)",
+    detailEn: "Convert a value to a Boolean",
+    docVi: "Trả về False nếu x là 0, rỗng hoặc None; ngược lại trả về True.",
+    docEn: "Returns True or False depending on truthiness.",
+    example: "print(bool(1))  # True",
+  },
+  {
+    label: "type",
+    insertText: "type($0)",
+    isSnippet: true,
+    isCallable: true,
+    category: "builtin",
+    signature: "type(object) -> type",
+    detailVi: "Kiểm tra kiểu dữ liệu của biến hoặc giá trị",
+    detailEn: "Return the type of an object",
+    docVi: "Cho biết biến đang thuộc kiểu int, float, str, list, dict...",
+    docEn: "Returns the type of the given object.",
+    example: "print(type(10))  # <class 'int'>",
+  },
+  {
+    label: "len",
+    insertText: "len($0)",
+    isSnippet: true,
+    isCallable: true,
     category: "builtin",
     signature: "len(s) -> int",
     detailVi: "Đếm số lượng phần tử của danh sách hoặc độ dài chuỗi",
@@ -142,22 +167,25 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
   },
   {
     label: "range",
-    insertText: "range(${1:n})",
+    insertText: "range($0)",
     isSnippet: true,
+    isCallable: true,
     category: "builtin",
-    signature: "range(start, stop[, step])",
+    signature: "range(start, stop, step)",
     detailVi: "Tạo dãy số nguyên dùng trong vòng lặp for",
     detailEn: "Generate a sequence of integers for loops",
-    docVi: "range(n) tạo các số từ 0 đến n-1. range(1, n+1) tạo các số từ 1 đến n.",
+    docVi:
+      "range(n) tạo các số từ 0 đến n-1. range(1, n+1) tạo các số từ 1 đến n.",
     docEn: "Returns an immutable sequence of numbers from start to stop-1.",
     example: "for i in range(1, 6):\n    print(i)  # 1, 2, 3, 4, 5",
   },
   {
     label: "sum",
-    insertText: "sum(${1:danh_sach})",
+    insertText: "sum($0)",
     isSnippet: true,
+    isCallable: true,
     category: "builtin",
-    signature: "sum(iterable) -> number",
+    signature: "sum(iterable, start=0) -> number",
     detailVi: "Tính tổng tất cả các số trong danh sách (list)",
     detailEn: "Sum all items in an iterable",
     docVi: "Cộng tất cả các số trong một danh sách.",
@@ -166,32 +194,37 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
   },
   {
     label: "max",
-    insertText: "max(${1:a}, ${2:b})",
+    insertText: "max($0)",
     isSnippet: true,
+    isCallable: true,
     category: "builtin",
-    signature: "max(iterable) / max(a, b, ...)",
+    signature: "max(a, b, ...) / max(iterable)",
     detailVi: "Tìm số lớn nhất trong danh sách hoặc giữa các biến",
     detailEn: "Return the largest item",
     docVi: "Trả về giá trị lớn nhất. Ví dụ max(a, b) hoặc max(danh_sach).",
-    docEn: "Returns the largest item in an iterable or the largest of two or more arguments.",
+    docEn:
+      "Returns the largest item in an iterable or the largest of two or more arguments.",
     example: "print(max(a, b))",
   },
   {
     label: "min",
-    insertText: "min(${1:a}, ${2:b})",
+    insertText: "min($0)",
     isSnippet: true,
+    isCallable: true,
     category: "builtin",
-    signature: "min(iterable) / min(a, b, ...)",
+    signature: "min(a, b, ...) / min(iterable)",
     detailVi: "Tìm số nhỏ nhất trong danh sách hoặc giữa các biến",
     detailEn: "Return the smallest item",
     docVi: "Trả về giá trị nhỏ nhất. Ví dụ min(a, b) hoặc min(danh_sach).",
-    docEn: "Returns the smallest item in an iterable or the smallest of two or more arguments.",
+    docEn:
+      "Returns the smallest item in an iterable or the smallest of two or more arguments.",
     example: "print(min(a, b))",
   },
   {
     label: "abs",
-    insertText: "abs(${1:x})",
+    insertText: "abs($0)",
     isSnippet: true,
+    isCallable: true,
     category: "builtin",
     signature: "abs(x) -> number",
     detailVi: "Giá trị tuyệt đối của một số",
@@ -201,11 +234,25 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
     example: "print(abs(a - b))",
   },
   {
-    label: "round",
-    insertText: "round(${1:so_thuc}, ${2:2})",
+    label: "pow",
+    insertText: "pow($0)",
     isSnippet: true,
+    isCallable: true,
     category: "builtin",
-    signature: "round(number, ndigits=2)",
+    signature: "pow(base, exp) -> number",
+    detailVi: "Tính lũy thừa base mũ exp",
+    detailEn: "Return base to the power exp",
+    docVi: "Tính lũy thừa tương đương base ** exp.",
+    docEn: "Computes base raised to the power exp.",
+    example: "print(pow(2, 3))  # 8",
+  },
+  {
+    label: "round",
+    insertText: "round($0)",
+    isSnippet: true,
+    isCallable: true,
+    category: "builtin",
+    signature: "round(number, ndigits=None)",
     detailVi: "Làm tròn số thập phân đến n chữ số",
     detailEn: "Round a number to a given precision in decimal digits",
     docVi: "Làm tròn số thực. Ví dụ round(3.14159, 2) -> 3.14.",
@@ -214,8 +261,9 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
   },
   {
     label: "sorted",
-    insertText: "sorted(${1:danh_sach})",
+    insertText: "sorted($0)",
     isSnippet: true,
+    isCallable: true,
     category: "builtin",
     signature: "sorted(iterable, reverse=False) -> list",
     detailVi: "Sắp xếp danh sách tăng dần (hoặc giảm dần với reverse=True)",
@@ -225,21 +273,50 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
     example: "ds_moi = sorted([5, 1, 4])  # [1, 4, 5]",
   },
   {
-    label: "enumerate",
-    insertText: "enumerate(${1:danh_sach})",
+    label: "reversed",
+    insertText: "reversed($0)",
     isSnippet: true,
+    isCallable: true,
+    category: "builtin",
+    signature: "reversed(seq)",
+    detailVi: "Đảo ngược thứ tự một danh sách hoặc chuỗi",
+    detailEn: "Return a reverse iterator",
+    docVi: "Duyệt các phần tử theo thứ tự từ cuối về đầu.",
+    docEn: "Returns an iterator that accesses the sequence in reverse order.",
+    example: "for x in reversed([1, 2, 3]):\n    print(x)",
+  },
+  {
+    label: "enumerate",
+    insertText: "enumerate($0)",
+    isSnippet: true,
+    isCallable: true,
     category: "builtin",
     signature: "enumerate(iterable, start=0)",
     detailVi: "Lấy cả vị trí (index) và giá trị (value) khi lặp danh sách",
     detailEn: "Return (index, value) pairs in a loop",
-    docVi: "Giúp lấy đồng thời chỉ số i và giá trị phần tử trong vòng lặp for.",
+    docVi:
+      "Giúp lấy đồng thời chỉ số i và giá trị phần tử trong vòng lặp for.",
     docEn: "Yields pairs containing index and value.",
     example: "for i, val in enumerate(nums):\n    print(i, val)",
   },
   {
-    label: "list",
-    insertText: "list(${1:iterable})",
+    label: "zip",
+    insertText: "zip($0)",
     isSnippet: true,
+    isCallable: true,
+    category: "builtin",
+    signature: "zip(iter1, iter2, ...)",
+    detailVi: "Ghép song song từng cặp phần tử của nhiều danh sách",
+    detailEn: "Iterate over several iterables in parallel",
+    docVi: "Kết hợp từng phần tử cùng vị trí từ 2 hay nhiều danh sách.",
+    docEn: "Produces tuples with items from each input iterable.",
+    example: "for a, b in zip(ds1, ds2):\n    print(a, b)",
+  },
+  {
+    label: "list",
+    insertText: "list($0)",
+    isSnippet: true,
+    isCallable: true,
     category: "builtin",
     signature: "list(iterable) -> list",
     detailVi: "Tạo hoặc chuyển đổi sang kiểu Danh sách (list)",
@@ -249,9 +326,23 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
     example: "nums = list(range(1, 5))  # [1, 2, 3, 4]",
   },
   {
+    label: "tuple",
+    insertText: "tuple($0)",
+    isSnippet: true,
+    isCallable: true,
+    category: "builtin",
+    signature: "tuple(iterable) -> tuple",
+    detailVi: "Tạo Bộ giá trị không thể thay đổi (tuple)",
+    detailEn: "Create an immutable tuple",
+    docVi: "Giống list nhưng không thể thêm/sửa/xóa phần tử sau khi tạo.",
+    docEn: "Constructs an immutable tuple from an iterable.",
+    example: "t = tuple([1, 2, 3])",
+  },
+  {
     label: "dict",
-    insertText: "dict()",
-    isSnippet: false,
+    insertText: "dict($0)",
+    isSnippet: true,
+    isCallable: true,
     category: "builtin",
     signature: "dict() -> dict",
     detailVi: "Tạo Từ điển (lưu cặp khóa - giá trị)",
@@ -262,8 +353,9 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
   },
   {
     label: "set",
-    insertText: "set(${1:danh_sach})",
+    insertText: "set($0)",
     isSnippet: true,
+    isCallable: true,
     category: "builtin",
     signature: "set(iterable) -> set",
     detailVi: "Tạo Tập hợp chứa các phần tử không trùng lặp",
@@ -274,22 +366,52 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
   },
   {
     label: "map",
-    insertText: "map(int, input().split())",
-    isSnippet: false,
+    insertText: "map($0)",
+    isSnippet: true,
+    isCallable: true,
     category: "builtin",
     signature: "map(function, iterable)",
-    detailVi: "Đọc nhiều số trên cùng 1 dòng: a, b = map(int, input().split())",
+    detailVi: "Áp dụng hàm lên từng phần tử (VD: map(int, input().split()))",
     detailEn: "Apply function to every item of iterable",
-    docVi: "Thường dùng để đọc 2 hoặc nhiều số nguyên trên cùng một dòng.",
-    docEn: "Returns an iterator that applies function to every item of iterable.",
+    docVi:
+      "Thường dùng để đọc 2 hoặc nhiều số nguyên trên cùng một dòng: a, b = map(int, input().split()).",
+    docEn:
+      "Returns an iterator that applies function to every item of iterable.",
     example: "a, b = map(int, input().split())",
+  },
+  {
+    label: "ord",
+    insertText: "ord($0)",
+    isSnippet: true,
+    isCallable: true,
+    category: "builtin",
+    signature: "ord(char) -> int",
+    detailVi: "Lấy mã số ASCII / Unicode của 1 ký tự",
+    detailEn: "Return Unicode code point of a one-character string",
+    docVi: "Ví dụ ord('A') = 65, ord('a') = 97.",
+    docEn: "Returns the integer representing the Unicode code point.",
+    example: "print(ord('A'))  # 65",
+  },
+  {
+    label: "chr",
+    insertText: "chr($0)",
+    isSnippet: true,
+    isCallable: true,
+    category: "builtin",
+    signature: "chr(code) -> str",
+    detailVi: "Chuyển mã số ASCII / Unicode thành ký tự",
+    detailEn: "Return character from Unicode code point",
+    docVi: "Ví dụ chr(65) = 'A'.",
+    docEn: "Returns the string representing a character for the code point.",
+    example: "print(chr(65))  # 'A'",
   },
 
   // --- COMMON METHODS (ONLY SHOWN AFTER DOT '.') ---
   {
     label: "split",
-    insertText: "split()",
-    isSnippet: false,
+    insertText: "split($0)",
+    isSnippet: true,
+    isCallable: true,
     category: "method",
     signature: "str.split(sep=None) -> list[str]",
     detailVi: "Tách chuỗi thành danh sách các từ theo khoảng trắng",
@@ -300,20 +422,23 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
   },
   {
     label: "strip",
-    insertText: "strip()",
-    isSnippet: false,
+    insertText: "strip($0)",
+    isSnippet: true,
+    isCallable: true,
     category: "method",
-    signature: "str.strip() -> str",
+    signature: "str.strip(chars=None) -> str",
     detailVi: "Xóa khoảng trắng thừa ở 2 đầu chuỗi",
     detailEn: "Remove leading and trailing whitespace",
     docVi: "Giúp làm sạch dữ liệu đọc từ input().",
-    docEn: "Returns a copy of the string with leading and trailing whitespace removed.",
+    docEn:
+      "Returns a copy of the string with leading and trailing whitespace removed.",
     example: "s = input().strip()",
   },
   {
     label: "lower",
     insertText: "lower()",
     isSnippet: false,
+    isCallable: true,
     category: "method",
     signature: "str.lower() -> str",
     detailVi: "Chuyển toàn bộ chuỗi sang chữ thường",
@@ -326,6 +451,7 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
     label: "upper",
     insertText: "upper()",
     isSnippet: false,
+    isCallable: true,
     category: "method",
     signature: "str.upper() -> str",
     detailVi: "Chuyển toàn bộ chuỗi sang CHỮ IN HOA",
@@ -336,20 +462,24 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
   },
   {
     label: "replace",
-    insertText: 'replace("${1:cu}", "${2:moi}")',
+    insertText: "replace($0)",
     isSnippet: true,
+    isCallable: true,
     category: "method",
     signature: "str.replace(old, new) -> str",
     detailVi: "Thay thế chuỗi con cũ bằng chuỗi mới",
     detailEn: "Replace occurrences of substring old with new",
-    docVi: "Tìm và thay thế tất cả các vị trí xuất hiện của chuỗi cũ bằng chuỗi mới.",
-    docEn: "Returns a copy with all occurrences of substring old replaced by new.",
+    docVi:
+      "Tìm và thay thế tất cả các vị trí xuất hiện của chuỗi cũ bằng chuỗi mới.",
+    docEn:
+      "Returns a copy with all occurrences of substring old replaced by new.",
     example: '"a-b-c".replace("-", " ")  # "a b c"',
   },
   {
     label: "join",
-    insertText: "join(${1:danh_sach})",
+    insertText: "join($0)",
     isSnippet: true,
+    isCallable: true,
     category: "method",
     signature: "sep.join(iterable) -> str",
     detailVi: "Nối danh sách các chuỗi lại với nhau",
@@ -359,9 +489,49 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
     example: '" ".join(["Xin", "chào"])  # "Xin chào"',
   },
   {
-    label: "append",
-    insertText: "append(${1:phan_tu})",
+    label: "find",
+    insertText: "find($0)",
     isSnippet: true,
+    isCallable: true,
+    category: "method",
+    signature: "str.find(sub) -> int",
+    detailVi: "Tìm vị trí xuất hiện đầu tiên của chuỗi con (-1 nếu không có)",
+    detailEn: "Return lowest index where substring is found (-1 if not found)",
+    docVi: "Trả về chỉ số đầu tiên tìm thấy, hoặc -1 nếu không tìm thấy.",
+    docEn: "Returns the lowest index of substring sub, or -1.",
+    example: '"python".find("th")  # 2',
+  },
+  {
+    label: "count",
+    insertText: "count($0)",
+    isSnippet: true,
+    isCallable: true,
+    category: "method",
+    signature: "seq.count(x) -> int",
+    detailVi: "Đếm số lần xuất hiện của x trong chuỗi hoặc danh sách",
+    detailEn: "Return number of occurrences of value",
+    docVi: "Đếm phần tử x xuất hiện bao nhiêu lần.",
+    docEn: "Counts how many times x appears.",
+    example: "[1, 2, 1, 3].count(1)  # 2",
+  },
+  {
+    label: "index",
+    insertText: "index($0)",
+    isSnippet: true,
+    isCallable: true,
+    category: "method",
+    signature: "seq.index(x) -> int",
+    detailVi: "Trả về vị trí đầu tiên của phần tử x",
+    detailEn: "Return first index of value",
+    docVi: "Tìm chỉ số đầu tiên của x trong list hoặc chuỗi.",
+    docEn: "Returns the first index where x appears.",
+    example: "[10, 20, 30].index(20)  # 1",
+  },
+  {
+    label: "append",
+    insertText: "append($0)",
+    isSnippet: true,
+    isCallable: true,
     category: "method",
     signature: "list.append(x) -> None",
     detailVi: "Thêm một phần tử vào cuối danh sách (list)",
@@ -371,12 +541,39 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
     example: "ds = [1, 2]\nds.append(3)  # [1, 2, 3]",
   },
   {
-    label: "pop",
-    insertText: "pop()",
-    isSnippet: false,
+    label: "insert",
+    insertText: "insert($0)",
+    isSnippet: true,
+    isCallable: true,
     category: "method",
-    signature: "list.pop([index]) -> item",
-    detailVi: "Lấy ra và xóa phần tử cuối cùng của danh sách",
+    signature: "list.insert(index, x) -> None",
+    detailVi: "Chèn phần tử x vào vị trí index trong danh sách",
+    detailEn: "Insert object before index",
+    docVi: "Chèn phần tử mới vào đúng vị trí chỉ định trong list.",
+    docEn: "Inserts an item at a given position.",
+    example: "ds = [1, 3]\nds.insert(1, 2)  # [1, 2, 3]",
+  },
+  {
+    label: "remove",
+    insertText: "remove($0)",
+    isSnippet: true,
+    isCallable: true,
+    category: "method",
+    signature: "list.remove(x) -> None",
+    detailVi: "Xóa phần tử đầu tiên có giá trị bằng x khỏi danh sách",
+    detailEn: "Remove first occurrence of value",
+    docVi: "Xóa phần tử x đầu tiên tìm thấy trong list.",
+    docEn: "Removes the first item whose value equals x.",
+    example: "ds = [1, 2, 3]\nds.remove(2)  # [1, 3]",
+  },
+  {
+    label: "pop",
+    insertText: "pop($0)",
+    isSnippet: true,
+    isCallable: true,
+    category: "method",
+    signature: "list.pop(index=-1) -> item",
+    detailVi: "Lấy ra và xóa phần tử cuối (hoặc tại vị trí index) của danh sách",
     detailEn: "Remove and return item at index (default last)",
     docVi: "Thường dùng trong cấu trúc Ngăn xếp (Stack).",
     docEn: "Removes and returns the last element from the list.",
@@ -384,8 +581,9 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
   },
   {
     label: "sort",
-    insertText: "sort()",
-    isSnippet: false,
+    insertText: "sort($0)",
+    isSnippet: true,
+    isCallable: true,
     category: "method",
     signature: "list.sort(reverse=False) -> None",
     detailVi: "Sắp xếp trực tiếp danh sách theo thứ tự tăng dần",
@@ -395,9 +593,23 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
     example: "nums = [3, 1, 2]\nnums.sort()  # [1, 2, 3]",
   },
   {
+    label: "reverse",
+    insertText: "reverse()",
+    isSnippet: false,
+    isCallable: true,
+    category: "method",
+    signature: "list.reverse() -> None",
+    detailVi: "Đảo ngược trực tiếp thứ tự các phần tử trong danh sách",
+    detailEn: "Reverse the elements of the list in-place",
+    docVi: "Đảo ngược trực tiếp trên list hiện tại.",
+    docEn: "Reverses the list in place.",
+    example: "nums = [1, 2, 3]\nnums.reverse()  # [3, 2, 1]",
+  },
+  {
     label: "items",
     insertText: "items()",
     isSnippet: false,
+    isCallable: true,
     category: "method",
     signature: "dict.items() -> (key, value)",
     detailVi: "Lấy danh sách các cặp (khóa, giá_trị) của từ điển",
@@ -407,71 +619,163 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
     example: "for k, v in dem.items():\n    print(k, v)",
   },
   {
-    label: "get",
-    insertText: "get(${1:key}, ${2:0})",
-    isSnippet: true,
+    label: "keys",
+    insertText: "keys()",
+    isSnippet: false,
+    isCallable: true,
     category: "method",
-    signature: "dict.get(key, default=0)",
-    detailVi: "Lấy giá trị từ dict theo key, nếu chưa có trả về 0",
+    signature: "dict.keys()",
+    detailVi: "Lấy tất cả các khóa (key) của từ điển",
+    detailEn: "Return dictionary's keys",
+    docVi: "Trả về danh sách các khóa có trong dict.",
+    docEn: "Returns a view of all keys in the dictionary.",
+    example: "for k in diem.keys():\n    print(k)",
+  },
+  {
+    label: "values",
+    insertText: "values()",
+    isSnippet: false,
+    isCallable: true,
+    category: "method",
+    signature: "dict.values()",
+    detailVi: "Lấy tất cả các giá trị (value) của từ điển",
+    detailEn: "Return dictionary's values",
+    docVi: "Trả về danh sách các giá trị có trong dict.",
+    docEn: "Returns a view of all values in the dictionary.",
+    example: "print(sum(diem.values()))",
+  },
+  {
+    label: "get",
+    insertText: "get($0)",
+    isSnippet: true,
+    isCallable: true,
+    category: "method",
+    signature: "dict.get(key, default=None)",
+    detailVi: "Lấy giá trị từ dict theo key, nếu chưa có trả về default",
     detailEn: "Return the value for key if present, else default",
-    docVi: "Giúp tránh lỗi khi tra cứu từ điển.",
+    docVi: "Giúp tránh lỗi KeyError khi tra cứu từ điển.",
     docEn: "Safely retrieves a key from a dictionary.",
     example: "so_lan = dem.get(tu, 0) + 1",
   },
-
-  // --- KEYWORDS & SNIPPETS FOR STUDENTS ---
   {
-    label: "for_range",
-    insertText: "for ${1:i} in range(${2:n}):\n    ${3:print(i)}",
+    label: "isdigit",
+    insertText: "isdigit()",
+    isSnippet: false,
+    isCallable: true,
+    category: "method",
+    signature: "str.isdigit() -> bool",
+    detailVi: "Kiểm tra chuỗi có phải toàn chữ số không",
+    detailEn: "Return True if all characters are digits",
+    docVi: "Trả về True nếu tất cả ký tự trong chuỗi đều là chữ số 0-9.",
+    docEn: "Checks if all characters in the string are digits.",
+    example: '"123".isdigit()  # True',
+  },
+  {
+    label: "isalpha",
+    insertText: "isalpha()",
+    isSnippet: false,
+    isCallable: true,
+    category: "method",
+    signature: "str.isalpha() -> bool",
+    detailVi: "Kiểm tra chuỗi có phải toàn chữ cái không",
+    detailEn: "Return True if all characters are alphabetic",
+    docVi: "Trả về True nếu tất cả ký tự trong chuỗi đều là chữ cái.",
+    docEn: "Checks if all characters in the string are alphabetic.",
+    example: '"abc".isalpha()  # True',
+  },
+  {
+    label: "startswith",
+    insertText: "startswith($0)",
     isSnippet: true,
-    category: "snippet",
-    signature: "for i in range(n):",
-    detailVi: "Vòng lặp for chạy từ 0 đến n - 1",
-    detailEn: "For loop over range(n) snippet",
-    docVi: "Cấu trúc vòng lặp lặp lại n lần với biến chạy i từ 0 đến n-1.",
-    docEn: "Standard Python for-loop iterating over a range.",
+    isCallable: true,
+    category: "method",
+    signature: "str.startswith(prefix) -> bool",
+    detailVi: "Kiểm tra chuỗi có bắt đầu bằng prefix không",
+    detailEn: "Return True if string starts with prefix",
+    docVi: "Trả về True/False tùy chuỗi có bắt đầu bằng chuỗi con cho trước.",
+    docEn: "Checks whether the string starts with the specified prefix.",
+    example: '"python".startswith("py")  # True',
+  },
+  {
+    label: "endswith",
+    insertText: "endswith($0)",
+    isSnippet: true,
+    isCallable: true,
+    category: "method",
+    signature: "str.endswith(suffix) -> bool",
+    detailVi: "Kiểm tra chuỗi có kết thúc bằng suffix không",
+    detailEn: "Return True if string ends with suffix",
+    docVi: "Trả về True/False tùy chuỗi có kết thúc bằng chuỗi con cho trước.",
+    docEn: "Checks whether the string ends with the specified suffix.",
+    example: '"bai1.py".endswith(".py")  # True',
+  },
+
+  // --- KEYWORDS (Plain keywords — never overwrite with fake boilerplate!) ---
+  {
+    label: "if",
+    insertText: "if ",
+    isSnippet: false,
+    category: "keyword",
+    signature: "if dieu_kien:",
+    detailVi: "Câu lệnh rẽ nhánh điều kiện (Nếu...)",
+    detailEn: "Conditional if statement",
+    docVi: "Thực hiện khối lệnh bên dưới nếu điều kiện đúng.",
+    docEn: "Executes block if condition evaluates to True.",
+    example: "if x > 0:\n    print('Dương')",
+  },
+  {
+    label: "elif",
+    insertText: "elif ",
+    isSnippet: false,
+    category: "keyword",
+    signature: "elif dieu_kien:",
+    detailVi: "Điều kiện phụ (Ngược lại nếu...)",
+    detailEn: "Else-if conditional branch",
+    docVi: "Kiểm tra điều kiện tiếp theo khi nhánh if trước đó sai.",
+    docEn: "Checks another condition if previous if/elif branches were False.",
+    example: "if x > 0:\n    print('+')\nelif x < 0:\n    print('-')",
+  },
+  {
+    label: "else",
+    insertText: "else:",
+    isSnippet: false,
+    category: "keyword",
+    signature: "else:",
+    detailVi: "Nhánh ngược lại khi tất cả điều kiện trên đều sai",
+    detailEn: "Fallback conditional branch",
+    docVi: "Thực hiện khi các điều kiện if/elif phía trên đều sai.",
+    docEn: "Executes when all preceding conditions are False.",
+    example: "if a > b:\n    print(a)\nelse:\n    print(b)",
+  },
+  {
+    label: "for",
+    insertText: "for ",
+    isSnippet: false,
+    category: "keyword",
+    signature: "for i in iterable:",
+    detailVi: "Vòng lặp for duyệt dãy số hoặc danh sách",
+    detailEn: "For loop statement",
+    docVi: "Lặp qua từng phần tử trong range(), list, hoặc chuỗi.",
+    docEn: "Iterates over items of a sequence.",
     example: "for i in range(5):\n    print(i)",
   },
   {
-    label: "for_in",
-    insertText: "for ${1:x} in ${2:danh_sach}:\n    ${3:print(x)}",
-    isSnippet: true,
-    category: "snippet",
-    signature: "for x in danh_sach:",
-    detailVi: "Vòng lặp for duyệt từng phần tử trong danh sách",
-    detailEn: "For-each loop over list or string",
-    docVi: "Duyệt trực tiếp qua từng phần tử có trong danh sách hoặc từng ký tự trong chuỗi.",
-    docEn: "Iterates directly over items of a sequence.",
-    example: "for x in [10, 20, 30]:\n    print(x)",
-  },
-  {
     label: "while",
-    insertText: "while ${1:dieu_kien}:\n    ${2:pass}",
-    isSnippet: true,
+    insertText: "while ",
+    isSnippet: false,
     category: "keyword",
     signature: "while dieu_kien:",
     detailVi: "Vòng lặp while (lặp khi điều kiện còn đúng)",
-    detailEn: "While loop block",
-    docVi: "Thực hiện khối lệnh bên trong chừng nào điều kiện kiểm tra vẫn đúng.",
+    detailEn: "While loop statement",
+    docVi:
+      "Thực hiện khối lệnh bên trong chừng nào điều kiện kiểm tra vẫn đúng.",
     docEn: "Repeats a block of code while a condition is true.",
     example: "while n > 0:\n    n -= 1",
   },
   {
-    label: "if_else",
-    insertText: "if ${1:dieu_kien}:\n    ${2:pass}\nelse:\n    ${3:pass}",
-    isSnippet: true,
-    category: "snippet",
-    signature: "if ...: ... else: ...",
-    detailVi: "Câu lệnh điều kiện if - else (Nếu ... thì ... ngược lại ...)",
-    detailEn: "If-Else conditional block",
-    docVi: "Kiểm tra điều kiện đúng/sai để thực hiện nhánh lệnh tương ứng.",
-    docEn: "Conditional branching statement.",
-    example: "if a > b:\n    print(a)\nelse:\n    print(b)",
-  },
-  {
     label: "def",
-    insertText: "def ${1:ten_ham}(${2:a, b}):\n    return ${3:a + b}",
-    isSnippet: true,
+    insertText: "def ",
+    isSnippet: false,
     category: "keyword",
     signature: "def ten_ham(tham_so):",
     detailVi: "Định nghĩa một hàm mới trong Python",
@@ -481,14 +785,248 @@ export const PYTHON_KNOWLEDGE_BASE: PythonDocItem[] = [
     example: "def tinh_tong(a, b):\n    return a + b",
   },
   {
-    label: "Counter",
-    insertText: "from collections import Counter",
+    label: "return",
+    insertText: "return ",
+    isSnippet: false,
+    category: "keyword",
+    signature: "return gia_tri",
+    detailVi: "Trả kết quả về từ trong hàm",
+    detailEn: "Return a value from a function",
+    docVi: "Kết thúc hàm và trả về giá trị cho nơi gọi hàm.",
+    docEn: "Exits a function and optionally passes back a value.",
+    example: "def binh_phuong(x):\n    return x * x",
+  },
+  {
+    label: "break",
+    insertText: "break",
+    isSnippet: false,
+    category: "keyword",
+    signature: "break",
+    detailVi: "Thoát ngay lập tức khỏi vòng lặp hiện tại",
+    detailEn: "Exit the nearest enclosing loop",
+    docVi: "Dừng vòng lặp for/while ngay khi gặp lệnh break.",
+    docEn: "Terminates the current loop immediately.",
+    example: "if x == 0:\n    break",
+  },
+  {
+    label: "continue",
+    insertText: "continue",
+    isSnippet: false,
+    category: "keyword",
+    signature: "continue",
+    detailVi: "Bỏ qua lượt lặp hiện tại, sang lượt tiếp theo",
+    detailEn: "Skip to next iteration of loop",
+    docVi: "Bỏ qua phần code còn lại trong lượt lặp này và sang lượt kế tiếp.",
+    docEn: "Continues with the next cycle of the nearest enclosing loop.",
+    example: "if x < 0:\n    continue",
+  },
+  {
+    label: "pass",
+    insertText: "pass",
+    isSnippet: false,
+    category: "keyword",
+    signature: "pass",
+    detailVi: "Lệnh rỗng (không làm gì cả)",
+    detailEn: "Null operation placeholder",
+    docVi: "Dùng làm chỗ giữ vị trí cho khối lệnh chưa viết xong.",
+    docEn: "Does nothing; used when a statement is syntactically required.",
+    example: "if x > 0:\n    pass",
+  },
+  {
+    label: "import",
+    insertText: "import ",
+    isSnippet: false,
+    category: "keyword",
+    signature: "import ten_thu_vien",
+    detailVi: "Nạp thư viện vào chương trình (VD: import math)",
+    detailEn: "Import a module",
+    docVi: "Cho phép sử dụng các hàm trong thư viện chuẩn của Python.",
+    docEn: "Imports a Python module.",
+    example: "import math\nprint(math.sqrt(16))",
+  },
+  {
+    label: "from",
+    insertText: "from ",
+    isSnippet: false,
+    category: "keyword",
+    signature: "from thu_vien import ham",
+    detailVi: "Nạp hàm cụ thể từ thư viện",
+    detailEn: "Import specific symbols from a module",
+    docVi: "Ví dụ: from math import sqrt, gcd.",
+    docEn: "Imports specific attributes from a module.",
+    example: "from math import sqrt\nprint(sqrt(25))",
+  },
+  {
+    label: "True",
+    insertText: "True",
+    isSnippet: false,
+    category: "keyword",
+    signature: "True",
+    detailVi: "Giá trị logic Đúng",
+    detailEn: "Boolean True constant",
+    docVi: "Hằng số logic đại diện cho giá trị Đúng.",
+    docEn: "Boolean constant representing truth.",
+    example: "is_valid = True",
+  },
+  {
+    label: "False",
+    insertText: "False",
+    isSnippet: false,
+    category: "keyword",
+    signature: "False",
+    detailVi: "Giá trị logic Sai",
+    detailEn: "Boolean False constant",
+    docVi: "Hằng số logic đại diện cho giá trị Sai.",
+    docEn: "Boolean constant representing falsehood.",
+    example: "found = False",
+  },
+  {
+    label: "None",
+    insertText: "None",
+    isSnippet: false,
+    category: "keyword",
+    signature: "None",
+    detailVi: "Giá trị rỗng / không có dữ liệu",
+    detailEn: "Null / absence of value",
+    docVi: "Đại diện cho việc không có giá trị.",
+    docEn: "Sole value of NoneType, representing absence of a value.",
+    example: "ket_qua = None",
+  },
+  {
+    label: "and",
+    insertText: "and ",
+    isSnippet: false,
+    category: "keyword",
+    signature: "a and b",
+    detailVi: "Toán tử logic VÀ (đúng khi cả hai đều đúng)",
+    detailEn: "Logical AND operator",
+    docVi: "Kết hợp hai điều kiện: đúng chỉ khi cả hai cùng đúng.",
+    docEn: "Returns True if both operands are truthy.",
+    example: "if a > 0 and b > 0:\n    print('Cả hai dương')",
+  },
+  {
+    label: "or",
+    insertText: "or ",
+    isSnippet: false,
+    category: "keyword",
+    signature: "a or b",
+    detailVi: "Toán tử logic HOẶC (đúng khi ít nhất một vế đúng)",
+    detailEn: "Logical OR operator",
+    docVi: "Kết hợp hai điều kiện: đúng khi ít nhất một điều kiện đúng.",
+    docEn: "Returns True if at least one operand is truthy.",
+    example: "if a == 0 or b == 0:\n    print('Có số 0')",
+  },
+  {
+    label: "not",
+    insertText: "not ",
+    isSnippet: false,
+    category: "keyword",
+    signature: "not a",
+    detailVi: "Toán tử logic PHỦ ĐỊNH",
+    detailEn: "Logical NOT operator",
+    docVi: "Đảo ngược giá trị đúng/sai của điều kiện.",
+    docEn: "Inverts the truth value of an expression.",
+    example: "if not found:\n    print('Không thấy')",
+  },
+  {
+    label: "in",
+    insertText: "in ",
+    isSnippet: false,
+    category: "keyword",
+    signature: "x in container",
+    detailVi: "Kiểm tra phần tử có nằm trong danh sách/chuỗi hay không",
+    detailEn: "Membership test / loop operator",
+    docVi: "Dùng trong vòng lặp for hoặc kiểm tra tồn tại.",
+    docEn: "Tests membership or iterates in a for loop.",
+    example: "if 'a' in s:\n    print('Có chữ a')",
+  },
+
+  // --- EXPLICIT SNIPPETS (Opt-in templates with distinct labels) ---
+  {
+    label: "print_fstring",
+    insertText: 'print(f"${1:Kết quả}: {${2:x}}")',
+    isSnippet: true,
+    category: "snippet",
+    signature: 'print(f"...{biến}...")',
+    detailVi: "Mẫu in chuỗi kèm giá trị biến (f-string)",
+    detailEn: "Print formatted f-string snippet",
+    docVi: "Chèn nhanh lệnh print sử dụng f-string để ghép biến vào chuỗi.",
+    docEn: "Quickly print variables inside a formatted string.",
+    example: 'a = 10\nb = 5\nprint(f"Tổng là: {a + b}")',
+  },
+  {
+    label: "map_int_input",
+    insertText: "map(int, input().split())",
+    isSnippet: false,
+    category: "snippet",
+    signature: "a, b = map(int, input().split())",
+    detailVi: "Mẫu đọc nhiều số nguyên trên cùng 1 dòng",
+    detailEn: "Read multiple integers from one line",
+    docVi: "Tách 1 dòng gồm nhiều số nguyên cách nhau bởi dấu cách.",
+    docEn: "Reads space-separated integers from a single input line.",
+    example: "a, b = map(int, input().split())",
+  },
+  {
+    label: "for_range",
+    insertText: "for ${1:i} in range(${2:n}):\n    $0",
+    isSnippet: true,
+    category: "snippet",
+    signature: "for i in range(n):",
+    detailVi: "Mẫu vòng lặp for chạy từ 0 đến n - 1",
+    detailEn: "For loop over range(n) snippet",
+    docVi: "Cấu trúc vòng lặp lặp lại n lần với biến chạy i từ 0 đến n-1.",
+    docEn: "Standard Python for-loop iterating over a range.",
+    example: "for i in range(5):\n    print(i)",
+  },
+  {
+    label: "for_in",
+    insertText: "for ${1:x} in ${2:ds}:\n    $0",
+    isSnippet: true,
+    category: "snippet",
+    signature: "for x in ds:",
+    detailVi: "Mẫu vòng lặp for duyệt từng phần tử trong danh sách",
+    detailEn: "For-each loop over list or string",
+    docVi: "Duyệt trực tiếp qua từng phần tử có trong danh sách hoặc chuỗi.",
+    docEn: "Iterates directly over items of a sequence.",
+    example: "for x in [10, 20, 30]:\n    print(x)",
+  },
+  {
+    label: "if_else",
+    insertText: "if ${1:dieu_kien}:\n    ${2:pass}\nelse:\n    $0",
+    isSnippet: true,
+    category: "snippet",
+    signature: "if ...: ... else: ...",
+    detailVi: "Mẫu câu lệnh điều kiện if - else",
+    detailEn: "If-Else conditional block",
+    docVi: "Kiểm tra điều kiện đúng/sai để thực hiện nhánh lệnh tương ứng.",
+    docEn: "Conditional branching statement.",
+    example: "if a > b:\n    print(a)\nelse:\n    print(b)",
+  },
+
+  // --- MODULES ---
+  {
+    label: "math",
+    insertText: "math",
     isSnippet: false,
     category: "module",
-    signature: "Counter(iterable)",
+    signature: "import math",
+    detailVi: "Thư viện toán học (sqrt, gcd, pi, floor, ceil...)",
+    detailEn: "Standard math module",
+    docVi: "Cung cấp các hàm toán học: math.sqrt(), math.gcd(), math.pi...",
+    docEn: "Provides mathematical functions like sqrt, gcd, floor, ceil.",
+    example: "import math\nprint(math.sqrt(16))",
+  },
+  {
+    label: "Counter",
+    insertText: "Counter($0)",
+    isSnippet: true,
+    isCallable: true,
+    category: "module",
+    signature: "Counter(iterable)  # from collections import Counter",
     detailVi: "Công cụ đếm số lần xuất hiện của các phần tử",
     detailEn: "Count hashable objects from collections module",
-    docVi: "Tự động đếm số lần xuất hiện của mỗi phần tử trong danh sách hoặc chuỗi.",
+    docVi:
+      "Tự động đếm số lần xuất hiện của mỗi phần tử. Cần thêm: from collections import Counter.",
     docEn: "Dict subclass for counting hashable objects.",
     example: "from collections import Counter\nc = Counter(['a', 'b', 'a'])",
   },
@@ -499,30 +1037,134 @@ interface ExtractedStudentSymbol {
   kind: "variable" | "function" | "parameter";
   line: number;
   preview: string;
+  params?: string;
 }
 
 /**
- * Scans the student's Python code in real time to extract variables (e.g. so_gio, so_dien, tong=...),
- * loop variables (for i in ...), and user-defined functions (def tinh_tong(a, b):)
+ * Checks whether the cursor position on the current line is inside a comment (#...)
+ * or inside a regular string literal ("..." or '...').
+ * Allows completion inside f-string interpolation braces `{...}`.
+ */
+function isInsideCommentOrPlainString(linePrefix: string): boolean {
+  let inSingle = false;
+  let inDouble = false;
+  let isFString = false;
+  let braceDepth = 0;
+
+  for (let i = 0; i < linePrefix.length; i++) {
+    const ch = linePrefix[i];
+
+    if (inSingle || inDouble) {
+      if (ch === "\\") {
+        i++; // skip escaped character
+        continue;
+      }
+      if (isFString) {
+        if (ch === "{") {
+          if (linePrefix[i + 1] === "{") {
+            i++;
+          } else {
+            braceDepth++;
+          }
+          continue;
+        }
+        if (ch === "}" && braceDepth > 0) {
+          braceDepth--;
+          continue;
+        }
+      }
+      if (braceDepth === 0) {
+        if (inSingle && ch === "'") {
+          inSingle = false;
+          isFString = false;
+        } else if (inDouble && ch === '"') {
+          inDouble = false;
+          isFString = false;
+        }
+      }
+    } else {
+      if (ch === "#") {
+        return true; // Rest of line is a comment
+      }
+      if (ch === "'" || ch === '"') {
+        // Check for f-string prefix (f, F, rf, fr, etc.)
+        const prev = i > 0 ? linePrefix[i - 1] : "";
+        const prev2 = i > 1 ? linePrefix[i - 2] : "";
+        isFString =
+          prev === "f" ||
+          prev === "F" ||
+          ((prev === "r" || prev === "R") &&
+            (prev2 === "f" || prev2 === "F"));
+        if (ch === "'") inSingle = true;
+        else inDouble = true;
+        braceDepth = 0;
+      }
+    }
+  }
+
+  if (inSingle || inDouble) {
+    // Inside string: only allow completion when inside f-string {...} expression
+    return !(isFString && braceDepth > 0);
+  }
+  return false;
+}
+
+/**
+ * Strips comments and string contents from a single line of Python code
+ * so symbol extraction never mistakes words inside strings/comments for variables.
+ */
+function stripCommentsFromLine(rawLine: string): string {
+  let inSingle = false;
+  let inDouble = false;
+  for (let i = 0; i < rawLine.length; i++) {
+    const ch = rawLine[i];
+    if (inSingle || inDouble) {
+      if (ch === "\\") {
+        i++;
+        continue;
+      }
+      if (inSingle && ch === "'") inSingle = false;
+      else if (inDouble && ch === '"') inDouble = false;
+    } else {
+      if (ch === "#") {
+        return rawLine.slice(0, i);
+      }
+      if (ch === "'") inSingle = true;
+      else if (ch === '"') inDouble = true;
+    }
+  }
+  return rawLine;
+}
+
+/**
+ * Scans the student's Python code in real time to extract real variables
+ * (assignments, for-loops, imports) and user-defined functions/parameters.
  */
 function extractStudentSymbols(
   code: string,
-  currentLineNumber: number
+  currentLineNumber: number,
+  currentWord: string
 ): ExtractedStudentSymbol[] {
   const lines = code.split(/\r?\n/);
   const symbolsMap = new Map<string, ExtractedStudentSymbol>();
 
-  // Pass 1: Parse structured lines (assignments, loops, function definitions)
   lines.forEach((rawLine, index) => {
     const lineNum = index + 1;
-    const line = rawLine.replace(/#.*$/, "").trim();
+    const line = stripCommentsFromLine(rawLine).trim();
     if (!line) return;
 
     // 1. Match variable assignments: e.g. "so_gio = ...", "a, b = 10, 20", "tong += x"
     const assignMatch = line.match(
       /^([a-zA-Z_][a-zA-Z0-9_]*(?:\s*,\s*[a-zA-Z_][a-zA-Z0-9_]*)*)\s*(?::[^=]+)?(?:\+|-|\*|\/|\/\/|%|&|\||\^)?=\s*(.+)$/
     );
-    if (assignMatch && !line.startsWith("if ") && !line.startsWith("while ")) {
+    if (
+      assignMatch &&
+      !line.startsWith("if ") &&
+      !line.startsWith("elif ") &&
+      !line.startsWith("while ") &&
+      !line.startsWith("return ") &&
+      !line.includes("==")
+    ) {
       const lhsVars = assignMatch[1].split(",").map((s) => s.trim());
       const rhsPreview = assignMatch[2].trim();
 
@@ -580,17 +1222,20 @@ function extractStudentSymbols(
         kind: "function",
         line: lineNum,
         preview: `def ${fnName}(${rawParams})`,
+        params: rawParams,
       });
 
       rawParams.split(",").forEach((paramChunk) => {
         const cleanParam = paramChunk
+          .replace(/^\*+/, "")
           .split(":")[0]
           .split("=")[0]
           .trim();
         if (
           cleanParam &&
           cleanParam !== "self" &&
-          /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(cleanParam)
+          /^[a-zA-Z_][a-zA-Z0-9_]*$/.test(cleanParam) &&
+          !PYTHON_RESERVED_WORDS.has(cleanParam)
         ) {
           symbolsMap.set(cleanParam, {
             name: cleanParam,
@@ -601,32 +1246,103 @@ function extractStudentSymbols(
         }
       });
     }
+
+    // 4. Match imported names: e.g. "import math", "import math as m", "from math import sqrt, gcd"
+    const importMatch = line.match(/^import\s+(.+)$/);
+    if (importMatch) {
+      importMatch[1].split(",").forEach((part) => {
+        const aliasMatch = part.trim().match(/^[\w.]+\s+as\s+([a-zA-Z_]\w*)$/);
+        const name = aliasMatch ? aliasMatch[1] : part.trim().split(".")[0];
+        if (name && /^[a-zA-Z_]\w*$/.test(name) && !PYTHON_RESERVED_WORDS.has(name)) {
+          symbolsMap.set(name, {
+            name,
+            kind: "variable",
+            line: lineNum,
+            preview: line,
+          });
+        }
+      });
+    }
+
+    const fromImportMatch = line.match(/^from\s+[\w.]+\s+import\s+(.+)$/);
+    if (fromImportMatch) {
+      fromImportMatch[1].split(",").forEach((part) => {
+        const aliasMatch = part.trim().match(/^(\w+)\s+as\s+([a-zA-Z_]\w*)$/);
+        const name = aliasMatch ? aliasMatch[2] : part.trim();
+        if (name && /^[a-zA-Z_]\w*$/.test(name) && !PYTHON_RESERVED_WORDS.has(name)) {
+          symbolsMap.set(name, {
+            name,
+            kind: "function",
+            line: lineNum,
+            preview: line,
+          });
+        }
+      });
+    }
   });
 
-  // Pass 2: Identifier scanner — scan all words in student code to ensure any created variable
-  // is never missed, even if code is intermediate or syntax is incomplete
-  const identRegex = /\b([a-zA-Z_][a-zA-Z0-9_]*)\b/g;
-  let m;
-  while ((m = identRegex.exec(code)) !== null) {
-    const ident = m[1];
-    if (
-      ident.length >= 2 &&
-      !PYTHON_RESERVED_WORDS.has(ident) &&
-      !symbolsMap.has(ident)
-    ) {
-      const isBuiltin = PYTHON_KNOWLEDGE_BASE.some((kb) => kb.label === ident);
-      if (!isBuiltin) {
-        symbolsMap.set(ident, {
-          name: ident,
-          kind: "variable",
-          line: 1,
-          preview: `Biến ${ident}`,
-        });
-      }
+  // Never suggest the incomplete identifier currently being typed on the active line
+  if (currentWord) {
+    const existing = symbolsMap.get(currentWord);
+    if (existing && existing.line === currentLineNumber) {
+      symbolsMap.delete(currentWord);
     }
   }
 
   return Array.from(symbolsMap.values());
+}
+
+/**
+ * Parses active function call and active parameter index before cursor for Signature Help.
+ */
+function findActiveCall(
+  lineUntilPos: string
+): { fnName: string; activeParameter: number } | null {
+  let depth = 0;
+  let commaCount = 0;
+  let inSingle = false;
+  let inDouble = false;
+
+  for (let i = lineUntilPos.length - 1; i >= 0; i--) {
+    const ch = lineUntilPos[i];
+    if (ch === "'" && !inDouble) {
+      inSingle = !inSingle;
+      continue;
+    }
+    if (ch === '"' && !inSingle) {
+      inDouble = !inDouble;
+      continue;
+    }
+    if (inSingle || inDouble) continue;
+
+    if (ch === ")" || ch === "]" || ch === "}") {
+      depth++;
+    } else if (ch === "[" || ch === "{") {
+      if (depth > 0) depth--;
+    } else if (ch === "(") {
+      if (depth === 0) {
+        const beforeParen = lineUntilPos.slice(0, i);
+        const fnMatch = beforeParen.match(/([a-zA-Z_][a-zA-Z0-9_]*)\s*$/);
+        if (!fnMatch) return null;
+        return { fnName: fnMatch[1], activeParameter: commaCount };
+      }
+      depth--;
+    } else if (ch === "," && depth === 0) {
+      commaCount++;
+    }
+  }
+
+  return null;
+}
+
+function parseSignatureParameters(signature: string): { label: string }[] {
+  const match = signature.match(/\(([^)]*)\)/);
+  if (!match || !match[1].trim()) return [];
+  return match[1]
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map((label) => ({ label }));
 }
 
 export function registerPythonIntellisense(
@@ -637,16 +1353,26 @@ export function registerPythonIntellisense(
   intellisenseDisposable = [];
 
   // 1. Completion Item Provider
-  // Triggers on word typing as well as ".", "(", ",", "{" (so typing inside print(...) immediately triggers)
+  // Only trigger automatically on "." (method access). Typing words triggers via quickSuggestions.
+  // Do NOT trigger on "(" or "," — those belong to Signature Help!
   const completionProvider = monaco.languages.registerCompletionItemProvider(
     "python",
     {
-      triggerCharacters: [".", "(", ",", "{"],
+      triggerCharacters: ["."],
       provideCompletionItems: (model: any, position: any) => {
-        const word = model.getWordUntilPosition(position);
         const lineContent: string = model.getLineContent(position.lineNumber);
         const linePrefix = lineContent.slice(0, position.column - 1);
-        const isDotAccess = linePrefix.trimEnd().endsWith(".");
+
+        // Do not annoy student with code suggestions inside comments or plain strings
+        if (isInsideCommentOrPlainString(linePrefix)) {
+          return { suggestions: [] };
+        }
+
+        const word = model.getWordUntilPosition(position);
+        const beforeWord = lineContent.slice(0, word.startColumn - 1);
+        const afterWord = lineContent.slice(word.endColumn - 1);
+        const isDotAccess = beforeWord.trimEnd().endsWith(".");
+        const hasParenAfter = afterWord.trimStart().startsWith("(");
 
         const range = {
           startLineNumber: position.lineNumber,
@@ -657,13 +1383,13 @@ export function registerPythonIntellisense(
 
         const suggestions: any[] = [];
 
-        // A. Extract Student's Own Variables & Functions from Current Code
-        // Focus strictly on student variables so typing "so" immediately autocompletes "so_gio", "so_dien", "so_tien"
+        // A. Student's Own Variables & Functions from Current Code
         if (!isDotAccess) {
           const fullCode: string = model.getValue();
           const studentSymbols = extractStudentSymbols(
             fullCode,
-            position.lineNumber
+            position.lineNumber,
+            word.word
           );
 
           studentSymbols.forEach((sym) => {
@@ -675,6 +1401,8 @@ export function registerPythonIntellisense(
                 : lang === "vi"
                 ? `Biến đã tạo (${sym.preview})`
                 : `Your variable (${sym.preview})`;
+
+            const insertFnWithParen = sym.kind === "function" && !hasParenAfter;
 
             suggestions.push({
               label: {
@@ -696,26 +1424,22 @@ export function registerPythonIntellisense(
               documentation: {
                 value: `**\`${sym.preview}\`**\n\n${
                   lang === "vi"
-                    ? `Biến đã khai báo trong bài làm của bạn (Dòng ${sym.line}).`
-                    : `Variable defined in your code (Line ${sym.line}).`
+                    ? `Khai báo trong bài làm của bạn (Dòng ${sym.line}).`
+                    : `Defined in your code (Line ${sym.line}).`
                 }`,
               },
-              insertText:
-                sym.kind === "function" ? `${sym.name}($1)` : sym.name,
-              insertTextRules:
-                sym.kind === "function"
-                  ? monaco.languages.CompletionItemInsertTextRule
-                      .InsertAsSnippet
-                  : undefined,
+              insertText: insertFnWithParen ? `${sym.name}($0)` : sym.name,
+              insertTextRules: insertFnWithParen
+                ? monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet
+                : undefined,
               filterText: sym.name,
-              // Highest priority ("00_...") so student variables appear at the VERY TOP of autocomplete!
               sortText: `00_${sym.name}`,
               range,
             });
           });
         }
 
-        // C. Built-in Python Functions, Keywords, Snippets (and Methods only after '.')
+        // B. Built-in Python Functions, Keywords, Snippets (and Methods only after '.')
         const knowledgeItems = PYTHON_KNOWLEDGE_BASE.filter((item) =>
           isDotAccess
             ? item.category === "method"
@@ -724,18 +1448,31 @@ export function registerPythonIntellisense(
 
         knowledgeItems.forEach((item) => {
           let kind = monaco.languages.CompletionItemKind.Function;
+          let sortPrefix = "10_";
           if (item.category === "keyword") {
             kind = monaco.languages.CompletionItemKind.Keyword;
+            sortPrefix = "15_";
           } else if (item.category === "snippet") {
             kind = monaco.languages.CompletionItemKind.Snippet;
+            sortPrefix = "25_";
           } else if (item.category === "method") {
             kind = monaco.languages.CompletionItemKind.Method;
+            sortPrefix = "10_";
           } else if (item.category === "module") {
             kind = monaco.languages.CompletionItemKind.Module;
+            sortPrefix = "20_";
           }
 
           const detail = lang === "vi" ? item.detailVi : item.detailEn;
           const doc = lang === "vi" ? item.docVi : item.docEn;
+
+          // If "(" already exists immediately after the word (e.g. editing "print()"),
+          // only insert the identifier name so we never produce "print()()".
+          const avoidDoubleParen = item.isCallable && hasParenAfter;
+          const finalInsertText = avoidDoubleParen
+            ? item.label
+            : item.insertText;
+          const useSnippetRule = !avoidDoubleParen && Boolean(item.isSnippet);
 
           suggestions.push({
             label: {
@@ -747,11 +1484,11 @@ export function registerPythonIntellisense(
             documentation: {
               value: `**${item.signature}**\n\n${doc}\n\n\`\`\`python\n${item.example}\n\`\`\``,
             },
-            insertText: item.insertText,
-            insertTextRules: item.isSnippet
+            insertText: finalInsertText,
+            insertTextRules: useSnippetRule
               ? monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet
               : undefined,
-            sortText: `10_${item.label}`,
+            sortText: `${sortPrefix}${item.label}`,
             range,
           });
         });
@@ -761,7 +1498,7 @@ export function registerPythonIntellisense(
     }
   );
 
-  // 2. Signature Help Provider
+  // 2. Signature Help Provider (shows parameter hints when typing "(" or ",")
   const signatureProvider = monaco.languages.registerSignatureHelpProvider(
     "python",
     {
@@ -771,36 +1508,80 @@ export function registerPythonIntellisense(
           .getLineContent(position.lineNumber)
           .slice(0, position.column - 1);
 
-        const match = lineUntilPos.match(
-          /([a-zA-Z_][a-zA-Z0-9_]*)\s*\([^()]*$/
-        );
-        if (!match) return null;
+        if (isInsideCommentOrPlainString(lineUntilPos)) return null;
 
-        const fnName = match[1];
+        const call = findActiveCall(lineUntilPos);
+        if (!call) return null;
+
         const found = PYTHON_KNOWLEDGE_BASE.find(
-          (item) => item.label === fnName
+          (item) => item.label === call.fnName
         );
-        if (!found) return null;
 
-        const detail = lang === "vi" ? found.detailVi : found.detailEn;
-        const doc = lang === "vi" ? found.docVi : found.docEn;
+        if (found) {
+          const detail = lang === "vi" ? found.detailVi : found.detailEn;
+          const doc = lang === "vi" ? found.docVi : found.docEn;
+          const params = parseSignatureParameters(found.signature);
+          const activeParameter =
+            params.length > 0
+              ? Math.min(call.activeParameter, params.length - 1)
+              : 0;
 
-        return {
-          value: {
-            activeSignature: 0,
-            activeParameter: 0,
-            signatures: [
-              {
-                label: found.signature,
-                documentation: {
-                  value: `**${detail}**\n\n${doc}\n\n\`\`\`python\n${found.example}\n\`\`\``,
+          return {
+            value: {
+              activeSignature: 0,
+              activeParameter,
+              signatures: [
+                {
+                  label: found.signature,
+                  documentation: {
+                    value: `**${detail}**\n\n${doc}\n\n\`\`\`python\n${found.example}\n\`\`\``,
+                  },
+                  parameters: params,
                 },
-                parameters: [],
-              },
-            ],
-          },
-          dispose: () => {},
-        };
+              ],
+            },
+            dispose: () => {},
+          };
+        }
+
+        // Also support Signature Help for student's own def functions
+        const studentFns = extractStudentSymbols(
+          model.getValue(),
+          position.lineNumber,
+          ""
+        ).filter((s) => s.kind === "function" && s.name === call.fnName);
+
+        if (studentFns.length > 0) {
+          const fn = studentFns[0];
+          const sig = `${fn.name}(${fn.params || ""})`;
+          const params = parseSignatureParameters(sig);
+          const activeParameter =
+            params.length > 0
+              ? Math.min(call.activeParameter, params.length - 1)
+              : 0;
+
+          return {
+            value: {
+              activeSignature: 0,
+              activeParameter,
+              signatures: [
+                {
+                  label: sig,
+                  documentation: {
+                    value:
+                      lang === "vi"
+                        ? `Hàm bạn đã định nghĩa ở dòng ${fn.line}.`
+                        : `Function you defined on line ${fn.line}.`,
+                  },
+                  parameters: params,
+                },
+              ],
+            },
+            dispose: () => {},
+          };
+        }
+
+        return null;
       },
     }
   );
@@ -829,7 +1610,9 @@ export function registerPythonIntellisense(
         contents: [
           { value: `**\`${found.signature}\`**` },
           { value: `${detail}\n\n${doc}` },
-          { value: `\`\`\`python\n# Ví dụ / Example:\n${found.example}\n\`\`\`` },
+          {
+            value: `\`\`\`python\n# Ví dụ / Example:\n${found.example}\n\`\`\``,
+          },
         ],
       };
     },
