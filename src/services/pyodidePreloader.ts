@@ -90,7 +90,11 @@ export async function preloadPyodide(): Promise<void> {
         cache: "force-cache",
       });
 
-      if (response.ok && cache) {
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} (${asset.url.split("/").pop()})`);
+      }
+
+      if (cache) {
         try {
           // Clone and store in cache with long-lived headers
           const headers = new Headers(response.headers);

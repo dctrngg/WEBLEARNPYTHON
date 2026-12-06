@@ -39,14 +39,26 @@ import {
 } from "../services/pythonErrorTranslator";
 import { diagnose } from "../services/answerDiagnostic";
 import {
+  computeOutputDiff,
+  visualizeWhitespace,
+} from "../services/outputDiff";
+import { getProgressiveHints } from "../services/assignmentHints";
+import {
+  ArrowRight,
+  BookOpen,
+  Code2,
   Eraser,
+  Lightbulb,
   ListChecks,
   Loader2,
+  Maximize2,
+  Minimize2,
   Play,
   RotateCcw,
   Save,
   ScanSearch,
   Send,
+  Sparkles,
   Square,
   TerminalSquare,
 } from "lucide-react";
@@ -139,6 +151,38 @@ export const StudentWorkspacePage: React.FC = () => {
   const [translatedError, setTranslatedError] = useState<TranslatedError | null>(
     null
   );
+  const errorDecorationsRef = useRef<string[]>([]);
+
+  // Progressive Hints state (resets per assignment)
+  const [revealedHintsCount, setRevealedHintsCount] = useState<number>(0);
+
+  // Focus Mode (Fullscreen Code Editor) & Compact Responsive Tabs (< 1024px)
+  const [isFocusMode, setIsFocusMode] = useState<boolean>(false);
+  const [isCompactViewport, setIsCompactViewport] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth < 1024 : false
+  );
+  const [mobileActivePane, setMobileActivePane] = useState<
+    "PROBLEM" | "CODE" | "OUTPUT"
+  >("PROBLEM");
+
+  useEffect(() => {
+    const onResize = () => {
+      setIsCompactViewport(window.innerWidth < 1024);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  useEffect(() => {
+    if (!isFocusMode) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsFocusMode(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isFocusMode]);
 
   // Feature 3: Step-by-Step Variable Tracer state
   const [isTracing, setIsTracing] = useState<boolean>(false);
@@ -271,6 +315,8 @@ export const StudentWorkspacePage: React.FC = () => {
     if (!selectedAssignment) return;
     isInitialLoadRef.current = true;
     setTestResults(null);
+    setRevealedHintsCount(0);
+    setTranslatedError(null);
     let initTimer: ReturnType<typeof setTimeout> | null = null;
 
     const tr = tRef.current;
@@ -455,14 +501,36 @@ export const StudentWorkspacePage: React.FC = () => {
   useEffect(() => {
     if (inputPrompt !== null) {
       setActiveBottomTab("CONSOLE");
+      setIsFocusMode(false);
+      if (isCompactViewport) setMobileActivePane("OUTPUT");
       setTimeout(() => {
         stdinInputRef.current?.focus();
       }, 50);
     }
-  }, [inputPrompt]);
+  }, [inputPrompt, isCompactViewport]);
+
+  // Clear Monaco error squiggles & line highlight
+  const clearEditorErrorMarkers = useCallback(() => {
+    const editor = editorRef.current;
+    const monaco = monacoRef.current;
+    if (!editor || !monaco) return;
+    const model = editor.getModel();
+    if (model) {
+      monaco.editor.setModelMarkers(model, "python-runtime", []);
+    }
+    if (errorDecorationsRef.current.length > 0) {
+      errorDecorationsRef.current = editor.deltaDecorations(
+        errorDecorationsRef.current,
+        []
+      );
+    }
+  }, []);
 
   // Jump to specific code line in Monaco Editor
   const handleJumpToLine = (lineNum: number) => {
+    if (isCompactViewport) {
+      setMobileActivePane("CODE");
+    }
     if (editorRef.current) {
       editorRef.current.focus();
       editorRef.current.revealLineInCenter(lineNum);
@@ -486,6 +554,55 @@ export const StudentWorkspacePage: React.FC = () => {
       setTranslatedError(null);
     }
   }, [consoleLogs]);
+
+  // Sync Monaco Editor error marker (red underline + hover tooltip) & line highlight with translatedError
+  useEffect(() => {
+    const editor = editorRef.current;
+    const monaco = monacoRef.current;
+    if (!editor || !monaco) return;
+    const model = editor.getModel();
+    if (!model) return;
+
+    if (!translatedError || !translatedError.lineNumber) {
+      clearEditorErrorMarkers();
+      return;
+    }
+
+    const totalLines = model.getLineCount();
+    const safeLine = Math.min(Math.max(1, translatedError.lineNumber), totalLines);
+    const maxCol = Math.max(2, model.getLineMaxColumn(safeLine));
+
+    monaco.editor.setModelMarkers(model, "python-runtime", [
+      {
+        startLineNumber: safeLine,
+        startColumn: 1,
+        endLineNumber: safeLine,
+        endColumn: maxCol,
+        severity: monaco.MarkerSeverity.Error,
+        message: `${translatedError.titleVi}\n💡 ${translatedError.suggestionVi}`,
+        source: "Python",
+      },
+    ]);
+
+    errorDecorationsRef.current = editor.deltaDecorations(
+      errorDecorationsRef.current,
+      [
+        {
+          range: new monaco.Range(safeLine, 1, safeLine, 1),
+          options: {
+            isWholeLine: true,
+            className: "monaco-error-line-highlight",
+            glyphMarginClassName: "monaco-error-glyph-margin",
+            hoverMessage: {
+              value: `**${translatedError.titleVi}**\n\n${translatedError.suggestionVi}`,
+            },
+          },
+        },
+      ]
+    );
+
+    editor.revealLineInCenter(safeLine);
+  }, [translatedError, clearEditorErrorMarkers]);
 
   // Monaco line decoration for active step in Tracer
   useEffect(() => {
@@ -572,12 +689,14 @@ export const StudentWorkspacePage: React.FC = () => {
     setIsTraceLoading(true);
     setTraceInputModalOpen(false);
     setIsAutoPlaying(false);
+    setIsFocusMode(false);
 
     const res = await traceCode(code, inputLines);
     setIsTraceLoading(false);
 
     if (res.error) {
       setActiveBottomTab("CONSOLE");
+      if (isCompactViewport) setMobileActivePane("OUTPUT");
       const trans = parseAndTranslatePythonError(res.error, code);
       setTranslatedError(trans);
       pushToast(trans?.descriptionVi || res.error, "danger");
@@ -599,6 +718,7 @@ export const StudentWorkspacePage: React.FC = () => {
     setCurrentStepIdx(0);
     setIsTracing(true);
     setActiveBottomTab("TRACER");
+    if (isCompactViewport) setMobileActivePane("OUTPUT");
     pushToast(
       t(
         `Đã ghi nhận ${res.steps.length} bước thực thi. Hãy quan sát bảng biến đổi giá trị bên dưới!`,
@@ -645,12 +765,23 @@ export const StudentWorkspacePage: React.FC = () => {
     setSelectedAssignment(asgn);
     navigate(`/workspace/${asgn.id}`, { replace: true });
     setLeftSectionMode("PROBLEM");
+    setRevealedHintsCount(0);
+    setTranslatedError(null);
+    clearEditorErrorMarkers();
+    if (isCompactViewport) {
+      setMobileActivePane("PROBLEM");
+    }
   };
 
   const handleRunCode = () => {
     handleStopTracing();
     setTranslatedError(null);
+    clearEditorErrorMarkers();
+    setIsFocusMode(false);
     setActiveBottomTab("CONSOLE");
+    if (isCompactViewport) {
+      setMobileActivePane("OUTPUT");
+    }
     runCode(editorRef.current ? editorRef.current.getValue() : codeRef.current);
   };
   handleRunCodeRef.current = handleRunCode;
@@ -674,6 +805,7 @@ export const StudentWorkspacePage: React.FC = () => {
   const handleSubmitAndGrade = async () => {
     handleStopTracing();
     setTranslatedError(null);
+    clearEditorErrorMarkers();
     if (!selectedAssignment || isGrading) return;
     if (selectedAssignment.testCases.length === 0) {
       pushToast(
@@ -687,8 +819,12 @@ export const StudentWorkspacePage: React.FC = () => {
     }
     const targetAsgn = selectedAssignment;
     const submittedCode = code;
+    setIsFocusMode(false);
     setIsGrading(true);
     setActiveBottomTab("TEST_CASES");
+    if (isCompactViewport) {
+      setMobileActivePane("OUTPUT");
+    }
 
     const results = await runTests(submittedCode, targetAsgn.testCases);
     setIsGrading(false);
@@ -699,10 +835,30 @@ export const StudentWorkspacePage: React.FC = () => {
       return;
     }
 
+    // Highlight first syntax/runtime error line in Monaco if a test errored out
+    const firstStderrResult = results.find((r) => r.stderr);
+    if (firstStderrResult?.stderr) {
+      const trans = parseAndTranslatePythonError(
+        firstStderrResult.stderr,
+        submittedCode
+      );
+      if (trans) setTranslatedError(trans);
+    }
+
     const passedCount = results.filter((r) => r.passed).length;
     const totalCount = results.length;
     const allPassed = totalCount > 0 && passedCount === totalCount;
     const finalStatus: SubmissionStatus = allPassed ? "passed" : "failed";
+
+    if (allPassed) {
+      pushToast(
+        t(
+          `🎉 Xuất sắc! Em đã vượt qua 100% (${passedCount}/${totalCount} test)!`,
+          `🎉 Awesome! You passed 100% (${passedCount}/${totalCount} tests)!`
+        ),
+        "success"
+      );
+    }
 
     await persistCodeToCloud(
       submittedCode,
@@ -926,6 +1082,55 @@ export const StudentWorkspacePage: React.FC = () => {
   const hiddenTestCount =
     localizedSelected?.testCases.filter((tc) => tc.isHidden).length || 0;
 
+  const progressiveHints = localizedSelected
+    ? getProgressiveHints(localizedSelected)
+    : [];
+
+  // Compute next recommended assignment for "Làm bài tiếp theo →" button
+  const nextAssignment: Assignment | null = (() => {
+    if (!selectedAssignment || assignments.length <= 1) return null;
+    const currentIdx = assignments.findIndex((a) => a.id === selectedAssignment.id);
+    // 1. Prefer next unfinished assignment in the same lesson
+    const sameLessonAfter = assignments
+      .slice(currentIdx + 1)
+      .find(
+        (a) =>
+          a.lessonId === selectedAssignment.lessonId &&
+          userSubmissionsMap[a.id]?.status !== "passed"
+      );
+    if (sameLessonAfter) return sameLessonAfter;
+
+    const sameLessonAny = assignments.find(
+      (a) =>
+        a.id !== selectedAssignment.id &&
+        a.lessonId === selectedAssignment.lessonId &&
+        userSubmissionsMap[a.id]?.status !== "passed"
+    );
+    if (sameLessonAny) return sameLessonAny;
+
+    // 2. Next unfinished assignment overall
+    const overallAfter = assignments
+      .slice(currentIdx + 1)
+      .find((a) => userSubmissionsMap[a.id]?.status !== "passed");
+    if (overallAfter) return overallAfter;
+
+    // 3. Fallback: simply the next assignment in order
+    return currentIdx >= 0 && currentIdx + 1 < assignments.length
+      ? assignments[currentIdx + 1]
+      : null;
+  })();
+
+  const showProblemPanel = isCompactViewport
+    ? mobileActivePane === "PROBLEM"
+    : isLeftPaneOpen && !isFocusMode;
+  const showCodePanel = isCompactViewport
+    ? mobileActivePane === "CODE"
+    : true;
+  const showOutputPanel = isCompactViewport
+    ? mobileActivePane === "OUTPUT"
+    : !isFocusMode;
+  const showRightColumn = showCodePanel || showOutputPanel;
+
   const formatStatusLabel = (st: SubmissionStatus) => {
     if (st === "passed") return t("✓ Đã hoàn thành", "✓ Passed");
     if (st === "failed") return t("✕ Chưa đạt", "✕ Failed");
@@ -950,6 +1155,55 @@ export const StudentWorkspacePage: React.FC = () => {
         onOpenCheatSheet={() => setCheatSheetOpen(true)}
       />
 
+      {/* Compact Viewport Tab Switcher (< 1024px: Mobile / Tablet / 1366 split) */}
+      {isCompactViewport && (
+        <div
+          role="tablist"
+          aria-label={t("Chuyển vùng làm việc", "Switch workspace pane")}
+          className="px-2 py-1.5 bg-subtle border-b border-grid grid grid-cols-3 gap-1 shrink-0"
+        >
+          {(
+            [
+              { id: "PROBLEM", icon: BookOpen, label: t("Đề bài", "Problem") },
+              { id: "CODE", icon: Code2, label: t("Viết code", "Code") },
+              { id: "OUTPUT", icon: TerminalSquare, label: t("Kết quả", "Output") },
+            ] as const
+          ).map(({ id, icon: Icon, label }) => {
+            const active = mobileActivePane === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setMobileActivePane(id)}
+                className={`h-9 px-2 text-xs font-semibold flex items-center justify-center gap-1.5 rounded-[8px] transition-colors ${
+                  active
+                    ? "bg-brand text-on-brand shadow-card"
+                    : "bg-surface text-secondary hover:text-primary border border-grid"
+                }`}
+              >
+                <Icon size={14} />
+                <span>{label}</span>
+                {id === "OUTPUT" && testResults && testResults.length > 0 && (
+                  <span
+                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold tabular-nums ${
+                      active
+                        ? "bg-white/20 text-white"
+                        : testResults.every((r) => r.passed)
+                        ? "bg-success-soft text-success"
+                        : "bg-danger-soft text-danger"
+                    }`}
+                  >
+                    {testResults.filter((r) => r.passed).length}/{testResults.length}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
       {/* 2. Main Full-Viewport 3-Pane Split Layout */}
       <div className="flex-1 min-h-0 overflow-hidden bg-grid">
         <PanelGroup
@@ -957,12 +1211,12 @@ export const StudentWorkspacePage: React.FC = () => {
           className="h-full w-full"
         >
           {/* LEFT PANE: Exercise Selector + Problem Specification */}
-          {isLeftPaneOpen && (
+          {showProblemPanel && (
             <>
               <Panel
                 id="problem-pane"
                 order={1}
-                defaultSize={50}
+                defaultSize={showRightColumn ? 46 : 100}
                 minSize={20}
                 className="bg-surface flex flex-col h-full min-w-0"
               >
@@ -1233,6 +1487,68 @@ export const StudentWorkspacePage: React.FC = () => {
                       </div>
                     ))}
                   </div>
+
+                  {/* Progressive Hints (Gợi ý mở dần - 0 Firebase cost) */}
+                  {progressiveHints.length > 0 && (
+                    <div className="pt-2 space-y-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 font-mono text-xs text-amber-500 font-bold">
+                          <Lightbulb size={15} />
+                          <span>
+                            {t("Gợi ý mở dần (khi bí ý tưởng)", "Progressive Hints")}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          {revealedHintsCount > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setRevealedHintsCount(0)}
+                              className="text-[11px] font-mono text-muted hover:text-primary transition-colors"
+                            >
+                              {t("Ẩn gợi ý", "Hide")}
+                            </button>
+                          )}
+                          {revealedHintsCount < progressiveHints.length && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setRevealedHintsCount((c) =>
+                                  Math.min(c + 1, progressiveHints.length)
+                                )
+                              }
+                              className="px-2.5 py-1 bg-amber-500/10 border border-amber-500/40 text-amber-500 hover:bg-amber-500 hover:text-black font-mono text-[11px] font-semibold transition-colors"
+                            >
+                              💡{" "}
+                              {t(
+                                `Xem gợi ý (${revealedHintsCount}/${progressiveHints.length})`,
+                                `Show hint (${revealedHintsCount}/${progressiveHints.length})`
+                              )}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {revealedHintsCount > 0 && (
+                        <div className="space-y-2">
+                          {progressiveHints
+                            .slice(0, revealedHintsCount)
+                            .map((hint) => (
+                              <div
+                                key={hint.level}
+                                className="p-3 rounded-[10px] bg-amber-500/10 border border-amber-500/30 text-xs leading-relaxed animate-in fade-in duration-150"
+                              >
+                                <div className="font-bold text-amber-500 mb-1">
+                                  {lang === "vi" ? hint.titleVi : hint.titleEn}
+                                </div>
+                                <p className="text-primary">
+                                  {lang === "vi" ? hint.contentVi : hint.contentEn}
+                                </p>
+                              </div>
+                            ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </>
               ) : (
                 <div className="font-mono text-xs text-muted">
@@ -1246,38 +1562,69 @@ export const StudentWorkspacePage: React.FC = () => {
           </Panel>
 
           {/* 1px Vertical Structural Hairline Handle */}
-          <PanelResizeHandle className="w-[1px] bg-grid hover:bg-brand transition-colors cursor-col-resize" />
+          {showRightColumn && (
+            <PanelResizeHandle className="w-[1px] bg-grid hover:bg-brand transition-colors cursor-col-resize" />
+          )}
         </>
       )}
 
       {/* CENTER + RIGHT/BOTTOM PANES: Monaco Editor & Interactive Terminal */}
-      <Panel id="editor-pane" order={2} defaultSize={50} minSize={25} className="min-w-0">
+      {showRightColumn && (
+      <Panel id="editor-pane" order={2} defaultSize={showProblemPanel ? 54 : 100} minSize={25} className="min-w-0">
         <PanelGroup direction="vertical" className="h-full w-full">
               {/* CENTER PANE: Monaco Code Editor */}
+              {showCodePanel && (
               <Panel
-                defaultSize={62}
+                id="code-panel"
+                order={1}
+                defaultSize={showOutputPanel ? 62 : 100}
                 minSize={28}
                 className="bg-terminal flex flex-col"
               >
                 {/* Row 1: Primary Editor Action Toolbar (Responsive for high browser zoom / scaling) */}
                 <div className="min-h-[44px] h-auto py-1.5 px-3 bg-surface border-b border-grid flex flex-wrap items-center justify-between font-mono text-xs shrink-0 gap-1.5 sm:gap-2">
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
-                    {/* Nút Thu gọn / Mở rộng Đề bài */}
-                    <button
-                      type="button"
-                      onClick={toggleLeftPane}
-                      title={
-                        isLeftPaneOpen
-                          ? t("Thu gọn đề bài để mở rộng khung code", "Collapse problem panel")
-                          : t("Mở lại đề bài tập", "Show problem panel")
-                      }
-                      className="neo-btn px-2.5 py-1 bg-subtle border border-grid hover:border-brand text-secondary hover:text-primary transition-colors flex items-center gap-1.5 shrink-0"
-                    >
-                      <span className="text-brand font-bold">{isLeftPaneOpen ? "◀" : "▶"}</span>
-                      <span className="font-semibold text-xs">
-                        {isLeftPaneOpen ? t("Ẩn đề", "Hide problem") : t("Xem đề", "Show problem")}
-                      </span>
-                    </button>
+                    {/* Nút Thu gọn / Mở rộng Đề bài (Desktop) */}
+                    {!isCompactViewport && !isFocusMode && (
+                      <button
+                        type="button"
+                        onClick={toggleLeftPane}
+                        title={
+                          isLeftPaneOpen
+                            ? t("Thu gọn đề bài để mở rộng khung code", "Collapse problem panel")
+                            : t("Mở lại đề bài tập", "Show problem panel")
+                        }
+                        className="neo-btn px-2.5 py-1 bg-subtle border border-grid hover:border-brand text-secondary hover:text-primary transition-colors flex items-center gap-1.5 shrink-0"
+                      >
+                        <span className="text-brand font-bold">{isLeftPaneOpen ? "◀" : "▶"}</span>
+                        <span className="font-semibold text-xs">
+                          {isLeftPaneOpen ? t("Ẩn đề", "Hide problem") : t("Xem đề", "Show problem")}
+                        </span>
+                      </button>
+                    )}
+
+                    {/* Nút Chế độ Tập trung (Toàn màn hình Editor) */}
+                    {!isCompactViewport && (
+                      <button
+                        type="button"
+                        onClick={() => setIsFocusMode((prev) => !prev)}
+                        title={
+                          isFocusMode
+                            ? t("Thoát chế độ tập trung (Esc)", "Exit focus mode (Esc)")
+                            : t("Phóng to toàn màn hình khung viết code", "Focus mode (fullscreen editor)")
+                        }
+                        className={`neo-btn px-2.5 py-1 border transition-colors flex items-center gap-1.5 shrink-0 ${
+                          isFocusMode
+                            ? "bg-brand text-on-brand border-brand"
+                            : "bg-subtle border-grid hover:border-brand text-secondary hover:text-primary"
+                        }`}
+                      >
+                        {isFocusMode ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+                        <span className="font-semibold text-xs hidden sm:inline">
+                          {isFocusMode ? t("Thoát tập trung", "Exit focus") : t("Tập trung", "Focus")}
+                        </span>
+                      </button>
+                    )}
 
                     <span className="px-2.5 py-1 bg-subtle border border-grid text-primary font-semibold hidden md:inline shrink-0">
                       🐍 bai_lam.py
@@ -1417,7 +1764,12 @@ export const StudentWorkspacePage: React.FC = () => {
                         : "chroma-carbon-light"
                     }
                     value={code}
-                    onChange={(val) => setCode(val ?? "")}
+                    onChange={(val) => {
+                      setCode(val ?? "");
+                      if (errorDecorationsRef.current.length > 0) {
+                        clearEditorErrorMarkers();
+                      }
+                    }}
                     onMount={handleEditorMount}
                     options={{
                       // Disable Chrome EditContext bug so Spacebar & Vietnamese Unikey/Telex work 100% smoothly
@@ -1473,13 +1825,19 @@ export const StudentWorkspacePage: React.FC = () => {
                   />
                 </div>
               </Panel>
+              )}
 
               {/* 1px Horizontal Structural Hairline Handle */}
-              <PanelResizeHandle className="h-[1px] bg-grid hover:bg-brand transition-colors cursor-row-resize" />
+              {showCodePanel && showOutputPanel && (
+                <PanelResizeHandle className="h-[1px] bg-grid hover:bg-brand transition-colors cursor-row-resize" />
+              )}
 
               {/* BOTTOM PANE: Interactive Terminal & Test Suite Results */}
+              {showOutputPanel && (
               <Panel
-                defaultSize={38}
+                id="output-panel"
+                order={2}
+                defaultSize={showCodePanel ? 38 : 100}
                 minSize={20}
                 className="bg-terminal text-primary flex flex-col"
               >
@@ -1724,45 +2082,69 @@ export const StudentWorkspacePage: React.FC = () => {
                       </div>
                     ) : (
                       <div className="space-y-4">
-                        {/* Summary Banner */}
-                        <div className="neo-box-sm flex flex-wrap items-center justify-between gap-2 p-3 bg-subtle">
-                          <div className="flex items-center gap-3">
-                            <span
-                              className={`text-sm font-semibold ${
-                                testResults.every((r) => r.passed)
-                                  ? "text-emerald-500"
-                                  : "text-brand"
+                        {/* Summary / Celebration Banner */}
+                        {(() => {
+                          const allPassed =
+                            testResults.length > 0 &&
+                            testResults.every((r) => r.passed);
+                          return (
+                            <div
+                              className={`neo-box-sm flex flex-wrap items-center justify-between gap-3 p-3.5 ${
+                                allPassed
+                                  ? "bg-emerald-500/10 border-emerald-500/50"
+                                  : "bg-subtle"
                               }`}
                             >
-                              {testResults.every((r) => r.passed)
-                                ? t(
-                                    "🎉 Chúc mừng! bạn đã làm đúng tất cả các test!",
-                                    "🎉 Congratulations! all test cases passed!"
-                                  )
-                                : t(
-                                    "✕ Một số test chưa đúng, hãy kiểm tra lại kết quả bên dưới",
-                                    "✕ Some test cases failed, check details below"
-                                  )}
-                            </span>
-                            <span className="text-grid-strong">|</span>
-                            <span className="text-secondary font-semibold">
-                              {t("Điểm đạt:", "SCORE:")}{" "}
-                              <strong className="text-primary">
-                                {testResults.filter((r) => r.passed).length} /{" "}
-                                {testResults.length}
-                              </strong>
-                            </span>
-                          </div>
-                          <span className="text-muted">
-                            {t("Thời gian chạy:", "TIME:")}{" "}
-                            {testResults
-                              .reduce((acc, r) => acc + r.durationMs, 0)
-                              .toFixed(1)}
-                            ms
-                          </span>
-                        </div>
+                              <div className="flex flex-wrap items-center gap-3">
+                                <span
+                                  className={`text-sm font-bold flex items-center gap-1.5 ${
+                                    allPassed ? "text-emerald-500" : "text-brand"
+                                  }`}
+                                >
+                                  {allPassed && <Sparkles size={16} />}
+                                  {allPassed
+                                    ? t(
+                                        "🎉 Chúc mừng! Em đã hoàn thành xuất sắc 100% các test!",
+                                        "🎉 Congratulations! All test cases passed!"
+                                      )
+                                    : t(
+                                        "✕ Một số test chưa đúng, hãy xem đối chiếu bên dưới",
+                                        "✕ Some test cases failed, check the diff below"
+                                      )}
+                                </span>
+                                <span className="text-grid-strong">|</span>
+                                <span className="text-secondary font-semibold">
+                                  {t("Điểm đạt:", "SCORE:")}{" "}
+                                  <strong className="text-primary">
+                                    {testResults.filter((r) => r.passed).length} /{" "}
+                                    {testResults.length}
+                                  </strong>
+                                </span>
+                              </div>
 
-                        {/* Top Wrong Answer Diagnostic Highlight */}
+                              <div className="flex items-center gap-2.5">
+                                <span className="text-muted text-[11px]">
+                                  {testResults
+                                    .reduce((acc, r) => acc + r.durationMs, 0)
+                                    .toFixed(1)}
+                                  ms
+                                </span>
+                                {allPassed && nextAssignment && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSelectAssignment(nextAssignment)}
+                                    className="btn btn-sm btn-success"
+                                  >
+                                    <span>{t("Làm bài tiếp theo", "Next exercise")}</span>
+                                    <ArrowRight size={14} />
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })()}
+
+                        {/* Top Wrong Answer Diagnostic Highlight + Visual Output Diff */}
                         {(() => {
                           const firstFailed = testResults.find(
                             (r) => !r.passed && !r.isHidden && !r.stderr
@@ -1772,24 +2154,151 @@ export const StudentWorkspacePage: React.FC = () => {
                             firstFailed.expectedOutput,
                             firstFailed.actualOutput
                           );
+                          const diffSummary = computeOutputDiff(
+                            firstFailed.expectedOutput,
+                            firstFailed.actualOutput
+                          );
+                          const showWs = diffSummary.hasWhitespaceIssue;
+                          const renderText = (s: string) =>
+                            showWs ? visualizeWhitespace(s) : s;
+
                           return (
-                            <div className="neo-box-sm p-3 bg-amber-500/10 border-amber-500/40 text-xs font-sans flex items-start gap-2.5">
-                              <span className="text-amber-500 font-bold text-sm shrink-0">
-                                💡
-                              </span>
-                              <div>
-                                <div className="font-bold text-amber-400">
-                                  Chẩn đoán nhanh (Test #{firstFailed.index}):{" "}
-                                  {diag.titleVi}
-                                </div>
-                                <p className="text-secondary mt-0.5">
-                                  {diag.messageVi}
-                                </p>
-                                {diag.suggestionVi && (
-                                  <p className="text-emerald-400 font-mono text-[11px] mt-1">
-                                    ↳ Gợi ý: {diag.suggestionVi}
+                            <div className="space-y-3">
+                              <div className="neo-box-sm p-3 bg-amber-500/10 border-amber-500/40 text-xs font-sans flex items-start gap-2.5">
+                                <span className="text-amber-500 font-bold text-sm shrink-0">
+                                  💡
+                                </span>
+                                <div>
+                                  <div className="font-bold text-amber-500">
+                                    Chẩn đoán nhanh (Test #{firstFailed.index}):{" "}
+                                    {diag.titleVi}
+                                  </div>
+                                  <p className="text-secondary mt-0.5">
+                                    {diag.messageVi}
                                   </p>
-                                )}
+                                  {diag.suggestionVi && (
+                                    <p className="text-emerald-500 font-mono text-[11px] mt-1">
+                                      ↳ Gợi ý: {diag.suggestionVi}
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Visual Expected vs Actual Diff View */}
+                              <div className="neo-box-sm overflow-hidden bg-surface">
+                                <div className="px-3 py-2 bg-subtle border-b border-grid flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                                  <span className="font-bold text-primary">
+                                    🔍{" "}
+                                    {t(
+                                      `So sánh từng ký tự — Test #${firstFailed.index}`,
+                                      `Visual Output Diff — Test #${firstFailed.index}`
+                                    )}
+                                  </span>
+                                  <div className="flex items-center gap-2 text-[10px] text-muted">
+                                    {showWs && (
+                                      <span className="px-1.5 py-0.5 bg-amber-500/15 text-amber-500 rounded font-semibold">
+                                        {t("· = dấu cách thừa/thiếu", "· = space")}
+                                      </span>
+                                    )}
+                                    <span className="text-emerald-500 font-semibold">
+                                      ■ {t("Đáp án đúng", "Expected")}
+                                    </span>
+                                    <span className="text-rose-500 font-semibold">
+                                      ■ {t("Code em in ra", "Your output")}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <div className="divide-y divide-grid font-code text-xs">
+                                  {diffSummary.lines.map((dl) => (
+                                    <div
+                                      key={dl.lineNumber}
+                                      className={`grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-grid ${
+                                        dl.status === "equal"
+                                          ? "opacity-75"
+                                          : "bg-subtle/20"
+                                      }`}
+                                    >
+                                      {/* Expected line */}
+                                      <div className="px-3 py-1.5 flex items-start gap-2">
+                                        <span className="text-[10px] text-muted select-none w-6 shrink-0 pt-0.5">
+                                          D{dl.lineNumber}
+                                        </span>
+                                        <div className="whitespace-pre-wrap break-all flex-1">
+                                          {dl.status === "extra" ? (
+                                            <span className="text-muted italic text-[11px]">
+                                              {t("(không có dòng này)", "(no line)")}
+                                            </span>
+                                          ) : dl.status === "changed" &&
+                                            dl.expectedParts ? (
+                                            <>
+                                              <span className="text-primary">
+                                                {renderText(dl.expectedParts.prefix)}
+                                              </span>
+                                              {dl.expectedParts.diff && (
+                                                <span className="bg-emerald-500/25 text-emerald-600 dark:text-emerald-300 font-bold rounded px-0.5">
+                                                  {renderText(dl.expectedParts.diff)}
+                                                </span>
+                                              )}
+                                              <span className="text-primary">
+                                                {renderText(dl.expectedParts.suffix)}
+                                              </span>
+                                            </>
+                                          ) : (
+                                            <span
+                                              className={
+                                                dl.status === "missing"
+                                                  ? "bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 font-bold rounded px-0.5"
+                                                  : "text-emerald-600 dark:text-emerald-400"
+                                              }
+                                            >
+                                              {renderText(dl.expected)}
+                                            </span>
+                                          )}
+                                        </div>
+                                      </div>
+
+                                      {/* Actual line */}
+                                      <div className="px-3 py-1.5 flex items-start gap-2">
+                                        <span className="text-[10px] text-muted select-none w-6 shrink-0 pt-0.5">
+                                          D{dl.lineNumber}
+                                        </span>
+                                        <div className="whitespace-pre-wrap break-all flex-1">
+                                          {dl.status === "missing" ? (
+                                            <span className="text-rose-500 italic text-[11px]">
+                                              {t("(bị thiếu dòng này)", "(missing line)")}
+                                            </span>
+                                          ) : dl.status === "changed" &&
+                                            dl.actualParts ? (
+                                            <>
+                                              <span className="text-primary">
+                                                {renderText(dl.actualParts.prefix)}
+                                              </span>
+                                              {dl.actualParts.diff && (
+                                                <span className="bg-rose-500/25 text-rose-600 dark:text-rose-300 font-bold rounded px-0.5">
+                                                  {renderText(dl.actualParts.diff)}
+                                                </span>
+                                              )}
+                                              <span className="text-primary">
+                                                {renderText(dl.actualParts.suffix)}
+                                              </span>
+                                            </>
+                                          ) : (
+                                            <span
+                                              className={
+                                                dl.status === "extra"
+                                                  ? "bg-rose-500/20 text-rose-600 dark:text-rose-300 font-bold rounded px-0.5"
+                                                  : "text-primary"
+                                              }
+                                            >
+                                              {renderText(dl.actual)}
+                                            </span>
+                                          )}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
                               </div>
                             </div>
                           );
@@ -2172,8 +2681,10 @@ export const StudentWorkspacePage: React.FC = () => {
                   </div>
                 )}
               </Panel>
+              )}
             </PanelGroup>
           </Panel>
+      )}
         </PanelGroup>
       </div>
 

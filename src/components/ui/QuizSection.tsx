@@ -1,6 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { QuizQuestion, getQuizzesByLessonId } from "../../services/quizService";
 import { useLanguage } from "../../contexts/LanguageContext";
+import { useAuth } from "../../contexts/AuthContext";
+import {
+  clearLessonQuizAnswers,
+  getQuizUserKey,
+  loadLessonQuizAnswers,
+  saveLessonQuizAnswers,
+} from "../../services/quizProgressStorage";
 
 interface QuizSectionProps {
   lessonId: string;
@@ -12,15 +19,22 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
   lessonCode,
 }) => {
   const { t } = useLanguage();
+  const { user } = useAuth();
+  const userKey = getQuizUserKey(user?.uid);
   const questions: QuizQuestion[] = getQuizzesByLessonId(lessonId);
 
-  // Student answer state: questionId -> selectedIndex (instant feedback per question)
-  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>({});
+  // Student answer state: questionId -> selectedIndex (persisted in localStorage per user & lesson)
+  const [selectedAnswers, setSelectedAnswers] = useState<Record<string, number>>(() =>
+    loadLessonQuizAnswers(userKey, lessonId)
+  );
+  // Review Wrong Answers mode: filter to only questions that were previously answered incorrectly
+  const [reviewWrongIds, setReviewWrongIds] = useState<string[] | null>(null);
 
-  // Reset when lessonId changes
+  // Reload saved progress when lessonId or user changes
   useEffect(() => {
-    setSelectedAnswers({});
-  }, [lessonId]);
+    setSelectedAnswers(loadLessonQuizAnswers(userKey, lessonId));
+    setReviewWrongIds(null);
+  }, [lessonId, userKey]);
 
   if (questions.length === 0) {
     return (
@@ -36,15 +50,56 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
   const handleSelectOption = (qId: string, optIdx: number) => {
     // Lock a question once the student has answered it and seen the correct answer
     if (selectedAnswers[qId] !== undefined) return;
-    setSelectedAnswers((prev) => ({
-      ...prev,
-      [qId]: optIdx,
-    }));
+    setSelectedAnswers((prev) => {
+      const next = {
+        ...prev,
+        [qId]: optIdx,
+      };
+      saveLessonQuizAnswers(userKey, lessonId, next);
+      return next;
+    });
   };
 
   const handleResetQuiz = () => {
     setSelectedAnswers({});
+    setReviewWrongIds(null);
+    clearLessonQuizAnswers(userKey, lessonId);
   };
+
+  const wrongQuestions = questions.filter(
+    (q) =>
+      selectedAnswers[q.id] !== undefined &&
+      selectedAnswers[q.id] !== q.correctIndex
+  );
+
+  const handleStartReviewWrong = () => {
+    if (wrongQuestions.length === 0) return;
+    const ids = wrongQuestions.map((q) => q.id);
+    setSelectedAnswers((prev) => {
+      const next = { ...prev };
+      ids.forEach((id) => {
+        delete next[id];
+      });
+      saveLessonQuizAnswers(userKey, lessonId, next);
+      return next;
+    });
+    setReviewWrongIds(ids);
+  };
+
+  const handleExitReviewMode = () => {
+    setReviewWrongIds(null);
+  };
+
+  const isReviewMode = reviewWrongIds !== null && reviewWrongIds.length > 0;
+  const displayedQuestions = isReviewMode
+    ? questions.filter((q) => reviewWrongIds.includes(q.id))
+    : questions;
+  const reviewRemainingCount = isReviewMode
+    ? displayedQuestions.filter((q) => selectedAnswers[q.id] === undefined).length
+    : 0;
+  const reviewCorrectCount = isReviewMode
+    ? displayedQuestions.filter((q) => selectedAnswers[q.id] === q.correctIndex).length
+    : 0;
 
   const unansweredQuestions = questions.filter(
     (q) => selectedAnswers[q.id] === undefined
@@ -127,6 +182,28 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
             </div>
           </div>
 
+          {isReviewMode ? (
+            <button
+              onClick={handleExitReviewMode}
+              className="neo-btn px-3.5 py-1.5 bg-brand/10 border-brand/40 text-brand hover:bg-brand hover:text-white font-semibold transition-colors"
+            >
+              ← {t("Xem tất cả câu hỏi", "Show all questions")}
+            </button>
+          ) : (
+            wrongCount > 0 && (
+              <button
+                onClick={handleStartReviewWrong}
+                className="neo-btn px-3.5 py-1.5 bg-rose-500/10 border-rose-500/40 text-rose-500 hover:bg-rose-500 hover:text-white font-semibold transition-colors"
+                title={t(
+                  "Làm lại riêng những câu em vừa trả lời sai",
+                  "Retry only the questions you answered incorrectly"
+                )}
+              >
+                🎯 {t(`Ôn lại ${wrongCount} câu sai`, `Review ${wrongCount} wrong`)}
+              </button>
+            )
+          )}
+
           {totalAnswered > 0 && (
             <button
               onClick={handleResetQuiz}
@@ -138,8 +215,51 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
         </div>
       </div>
 
+      {/* Review Wrong Mode Banner */}
+      {isReviewMode && (
+        <div className="px-4 py-3 bg-rose-500/10 border-b border-rose-500/30 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-2 py-0.5 bg-rose-500 text-white font-bold text-[11px]">
+              🎯 {t("CHẾ ĐỘ ÔN CÂU SAI", "WRONG-ANSWER REVIEW")}
+            </span>
+            <span className="text-primary font-semibold">
+              {reviewRemainingCount > 0
+                ? t(
+                    `Đang ôn ${displayedQuestions.length} câu từng làm sai (còn ${reviewRemainingCount} câu chưa chọn).`,
+                    `Reviewing ${displayedQuestions.length} previously missed questions (${reviewRemainingCount} left).`
+                  )
+                : reviewCorrectCount === displayedQuestions.length
+                ? t(
+                    `🎉 Tuyệt vời! Em đã sửa đúng cả ${displayedQuestions.length}/${displayedQuestions.length} câu!`,
+                    `🎉 Awesome! You fixed all ${displayedQuestions.length}/${displayedQuestions.length} questions!`
+                  )
+                : t(
+                    `Đã ôn xong: đúng ${reviewCorrectCount}/${displayedQuestions.length} câu.`,
+                    `Review finished: ${reviewCorrectCount}/${displayedQuestions.length} correct.`
+                  )}
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {reviewRemainingCount === 0 && wrongCount > 0 && (
+              <button
+                onClick={handleStartReviewWrong}
+                className="px-2.5 py-1 bg-rose-500 text-white font-semibold hover:opacity-90 transition-opacity"
+              >
+                ↻ {t(`Ôn tiếp ${wrongCount} câu còn sai`, `Retry ${wrongCount} still wrong`)}
+              </button>
+            )}
+            <button
+              onClick={handleExitReviewMode}
+              className="px-2.5 py-1 bg-surface border border-grid text-primary hover:border-brand hover:text-brand font-semibold transition-colors"
+            >
+              ← {t("Về danh sách đầy đủ", "Back to all")}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Unanswered quick-jump banner when almost done */}
-      {totalAnswered > 0 && !isAllAnswered && unansweredQuestions.length <= 8 && (
+      {!isReviewMode && totalAnswered > 0 && !isAllAnswered && unansweredQuestions.length <= 8 && (
         <div className="px-4 py-2.5 bg-brand/5 border-b border-brand/20 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
           <span className="text-secondary flex items-center gap-1.5">
             <span className="text-brand font-bold">ℹ {t("Còn lại:", "Remaining:")}</span>
@@ -202,18 +322,29 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
             </span>
           </div>
 
-          <button
-            onClick={handleResetQuiz}
-            className="px-3 py-1 bg-surface border border-grid text-primary hover:border-brand hover:text-brand font-semibold transition-colors"
-          >
-            ↻ {t("Làm lại", "Retry")}
-          </button>
+          <div className="flex items-center gap-2">
+            {wrongCount > 0 && !isReviewMode && (
+              <button
+                onClick={handleStartReviewWrong}
+                className="px-3 py-1 bg-rose-500 text-white font-semibold hover:opacity-90 transition-opacity"
+              >
+                🎯 {t(`Ôn lại ${wrongCount} câu sai`, `Review ${wrongCount} wrong`)}
+              </button>
+            )}
+            <button
+              onClick={handleResetQuiz}
+              className="px-3 py-1 bg-surface border border-grid text-primary hover:border-brand hover:text-brand font-semibold transition-colors"
+            >
+              ↻ {t("Làm lại", "Retry")}
+            </button>
+          </div>
         </div>
       )}
 
       {/* Questions list */}
       <div className="p-5 space-y-6">
-        {questions.map((q, qIndex) => {
+        {displayedQuestions.map((q) => {
+          const qIndex = questions.findIndex((item) => item.id === q.id);
           const selected = selectedAnswers[q.id];
           const isAnswered = selected !== undefined;
           const isCorrect = isAnswered && selected === q.correctIndex;

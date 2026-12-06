@@ -9,6 +9,7 @@ import {
   EyeOff,
   Loader2,
   Moon,
+  RotateCcw,
   Sun,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
@@ -106,6 +107,7 @@ export const LoginPage: React.FC = () => {
   ];
 
   const runtimeReady = pyodideStatus.state === "ready";
+  const runtimeError = pyodideStatus.state === "error";
 
   return (
     <div className="min-h-screen bg-background text-primary flex flex-col">
@@ -333,18 +335,40 @@ export const LoginPage: React.FC = () => {
             </p>
           </form>
 
-          <div className="mt-6 pt-4 border-t border-grid flex items-center gap-2 text-xs text-muted">
+          <div
+            className={`mt-6 pt-4 border-t border-grid flex items-center gap-2 text-xs ${
+              runtimeError ? "text-danger" : "text-muted"
+            }`}
+          >
             {runtimeReady ? (
-              <CheckCircle2 size={14} className="text-success" />
+              <CheckCircle2 size={14} className="text-success shrink-0" />
+            ) : runtimeError ? (
+              <AlertCircle size={14} className="text-danger shrink-0" />
             ) : (
-              <Loader2 size={14} className="animate-spin text-warn" />
+              <Loader2 size={14} className="animate-spin text-warn shrink-0" />
             )}
             <span className="flex-1">
               {runtimeReady
                 ? t("Trình chạy Python đã sẵn sàng", "Python runtime ready")
+                : runtimeError
+                ? t(
+                    "Không tải được trình chạy Python (kiểm tra kết nối mạng).",
+                    "Failed to load Python runtime (check connection)."
+                  )
                 : t("Đang chuẩn bị trình chạy Python…", "Preparing Python runtime…")}
             </span>
-            {!runtimeReady && <span className="tabular-nums">{pyodideStatus.progress}%</span>}
+            {runtimeError ? (
+              <button
+                type="button"
+                onClick={() => preloadPyodide()}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] border border-danger/40 bg-danger-soft text-danger font-semibold hover:opacity-90 transition-opacity shrink-0"
+              >
+                <RotateCcw size={12} />
+                <span>{t("Thử tải lại", "Retry")}</span>
+              </button>
+            ) : (
+              !runtimeReady && <span className="tabular-nums">{pyodideStatus.progress}%</span>
+            )}
           </div>
         </section>
       </main>

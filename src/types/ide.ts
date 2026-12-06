@@ -31,6 +31,8 @@ export interface Assignment {
   difficulty: DifficultyLevel;
   starterCode: string;
   testCases: TestCase[];
+  /** Gợi ý mở dần tùy chọn cho bài tập */
+  hints?: string[];
   createdBy: string;
   createdAt: string;
   /** Phiên bản bài mẫu trong mã nguồn để tự động cập nhật bài chuẩn lên Cloud */

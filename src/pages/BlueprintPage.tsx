@@ -14,6 +14,12 @@ import {
   getAssignments,
   getUserSubmissions,
 } from "../services/firestoreService";
+import { ALL_QUIZZES, getQuizzesByLessonId } from "../services/quizService";
+import {
+  getLessonQuizStats,
+  getQuizUserKey,
+  QUIZ_PROGRESS_EVENT,
+} from "../services/quizProgressStorage";
 import { Assignment, Submission } from "../types/ide";
 
 export const BlueprintPage: React.FC = () => {
@@ -33,6 +39,7 @@ export const BlueprintPage: React.FC = () => {
     "curriculum" | "all_exercises"
   >("curriculum");
   const [copiedSample, setCopiedSample] = useState(false);
+  const [quizProgressTick, setQuizProgressTick] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem("chroma_py_curriculum_sidebar");
@@ -67,6 +74,24 @@ export const BlueprintPage: React.FC = () => {
     }
     loadData();
   }, [user]);
+
+  useEffect(() => {
+    const onQuizUpdated = () => setQuizProgressTick((v) => v + 1);
+    window.addEventListener(QUIZ_PROGRESS_EVENT, onQuizUpdated);
+    return () => window.removeEventListener(QUIZ_PROGRESS_EVENT, onQuizUpdated);
+  }, []);
+
+  const quizUserKey = getQuizUserKey(user?.uid);
+  const getQuizStatsForLesson = (lessonId: string) => {
+    void quizProgressTick;
+    return getLessonQuizStats(quizUserKey, lessonId, getQuizzesByLessonId(lessonId));
+  };
+
+  const totalQuizAnswered = PYTHON_CURRICULUM_LESSONS.reduce(
+    (acc, l) => acc + getQuizStatsForLesson(l.id).answered,
+    0
+  );
+  const totalQuizCount = ALL_QUIZZES.length;
 
   const activeLesson: LessonTopic =
     PYTHON_CURRICULUM_LESSONS.find((l) => l.id === selectedLessonId) ||
@@ -150,15 +175,15 @@ export const BlueprintPage: React.FC = () => {
               </button>
             </div>
 
-            {/* Progress pill */}
+            {/* Progress pill (Code + Quiz) */}
             <div className="flex items-center gap-2 px-3 py-1.5 bg-canvas border border-grid text-xs">
               <span className="text-secondary font-semibold">
-                {t("Đã đạt:", "Done:")}
+                {t("Code:", "Code:")}
               </span>
-              <strong className="text-success">
+              <strong className="text-success tabular-nums">
                 {passedTotalCount}/{assignments.length}
               </strong>
-              <div className="w-16 h-2 bg-subtle border border-grid overflow-hidden">
+              <div className="w-14 h-2 bg-subtle border border-grid overflow-hidden">
                 <div
                   className="h-full bg-success transition-all duration-300"
                   style={{
@@ -170,6 +195,17 @@ export const BlueprintPage: React.FC = () => {
                   }}
                 />
               </div>
+              {totalQuizCount > 0 && (
+                <>
+                  <span className="text-grid-strong">|</span>
+                  <span className="text-secondary font-semibold">
+                    {t("TN:", "Quiz:")}
+                  </span>
+                  <strong className="text-brand tabular-nums">
+                    {totalQuizAnswered}/{totalQuizCount}
+                  </strong>
+                </>
+              )}
             </div>
 
             {/* Quick Open IDE */}
@@ -234,6 +270,11 @@ export const BlueprintPage: React.FC = () => {
                     const allDone =
                       lessonAsgns.length > 0 &&
                       passedInLesson === lessonAsgns.length;
+                    const quizStats = getQuizStatsForLesson(lesson.id);
+                    const totalItems = lessonAsgns.length + quizStats.total;
+                    const doneItems = passedInLesson + quizStats.answered;
+                    const lessonPercent =
+                      totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
 
                     return (
                       <button
@@ -257,7 +298,7 @@ export const BlueprintPage: React.FC = () => {
                           </span>
 
                           <span
-                            className={`px-2 py-0.5 border text-[11px] ${
+                            className={`px-2 py-0.5 border text-[11px] tabular-nums ${
                               allDone
                                 ? "border-success/40 bg-success/10 text-success font-semibold"
                                 : passedInLesson > 0
@@ -266,8 +307,10 @@ export const BlueprintPage: React.FC = () => {
                             }`}
                           >
                             {allDone ? "✓ " : ""}
-                            {passedInLesson}/{lessonAsgns.length}{" "}
-                            {t("bài tập", "tasks")}
+                            Code {passedInLesson}/{lessonAsgns.length}
+                            {quizStats.total > 0
+                              ? ` • TN ${quizStats.answered}/${quizStats.total}`
+                              : ""}
                           </span>
                         </div>
 
@@ -279,6 +322,23 @@ export const BlueprintPage: React.FC = () => {
                         <p className="text-sm text-secondary line-clamp-2 leading-relaxed mt-0.5">
                           {lang === "vi" ? lesson.summaryVi : lesson.summaryEn}
                         </p>
+
+                        {/* Per-lesson visual progress bar */}
+                        {totalItems > 0 && (
+                          <div className="mt-1.5 flex items-center gap-2">
+                            <div className="flex-1 h-1.5 bg-canvas border border-grid rounded-full overflow-hidden">
+                              <div
+                                className={`h-full transition-all duration-300 ${
+                                  lessonPercent === 100 ? "bg-success" : "bg-brand"
+                                }`}
+                                style={{ width: `${lessonPercent}%` }}
+                              />
+                            </div>
+                            <span className="text-[10px] font-mono text-muted tabular-nums w-8 text-right">
+                              {lessonPercent}%
+                            </span>
+                          </div>
+                        )}
                       </button>
                     );
                   })}
@@ -608,6 +668,11 @@ export const BlueprintPage: React.FC = () => {
               const passedCount = lessonAsgns.filter(
                 (a) => userSubmissions[a.id]?.status === "passed"
               ).length;
+              const quizStats = getQuizStatsForLesson(lesson.id);
+              const codePercent =
+                lessonAsgns.length > 0
+                  ? Math.round((passedCount / lessonAsgns.length) * 100)
+                  : 0;
 
               return (
                 <div
@@ -630,12 +695,31 @@ export const BlueprintPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 font-mono text-xs">
-                      <span className="px-2.5 py-1 bg-canvas border border-grid text-secondary">
-                        {t("Hoàn thành:", "Completed:")}{" "}
-                        <strong className="text-success">{passedCount}</strong>/
-                        {lessonAsgns.length}
-                      </span>
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
+                      <div className="flex items-center gap-2 px-2.5 py-1 bg-canvas border border-grid text-secondary">
+                        <span>
+                          {t("Code:", "Code:")}{" "}
+                          <strong className="text-success">{passedCount}</strong>/
+                          {lessonAsgns.length}
+                        </span>
+                        <div className="w-14 h-1.5 bg-subtle border border-grid rounded-full overflow-hidden">
+                          <div
+                            className="h-full bg-success transition-all duration-300"
+                            style={{ width: `${codePercent}%` }}
+                          />
+                        </div>
+                        {quizStats.total > 0 && (
+                          <>
+                            <span className="text-grid-strong">|</span>
+                            <span>
+                              {t("TN:", "Quiz:")}{" "}
+                              <strong className="text-brand">
+                                {quizStats.answered}/{quizStats.total}
+                              </strong>
+                            </span>
+                          </>
+                        )}
+                      </div>
                       <button
                         onClick={() => {
                           setSelectedLessonId(lesson.id);
