@@ -1,9 +1,14 @@
-import { QuizQuestion } from "./quizService";
+import {
+  isQuizAnswerCorrect,
+  QuizAnswerValue,
+  QuizQuestion,
+} from "./quizService";
 
 const STORAGE_PREFIX = "chroma_quiz_progress_v1_";
 export const QUIZ_PROGRESS_EVENT = "chroma-quiz-progress-updated";
 
-type AllLessonQuizMap = Record<string, Record<string, number>>;
+type LessonAnswerMap = Record<string, QuizAnswerValue>;
+type AllLessonQuizMap = Record<string, LessonAnswerMap>;
 
 export function getQuizUserKey(uid?: string | null): string {
   return uid && uid.trim() ? uid.trim() : "guest";
@@ -32,7 +37,7 @@ function writeAll(userKey: string, data: AllLessonQuizMap): void {
 export function loadLessonQuizAnswers(
   userKey: string,
   lessonId: string
-): Record<string, number> {
+): LessonAnswerMap {
   const all = readAll(userKey);
   const map = all[lessonId];
   return map && typeof map === "object" ? { ...map } : {};
@@ -41,7 +46,7 @@ export function loadLessonQuizAnswers(
 export function saveLessonQuizAnswers(
   userKey: string,
   lessonId: string,
-  answers: Record<string, number>
+  answers: LessonAnswerMap
 ): void {
   const all = readAll(userKey);
   all[lessonId] = { ...answers };
@@ -77,7 +82,7 @@ export function getLessonQuizStats(
     const picked = answers[q.id];
     if (picked !== undefined) {
       answered += 1;
-      if (picked === q.correctIndex) {
+      if (isQuizAnswerCorrect(q, picked)) {
         correct += 1;
       }
     }
