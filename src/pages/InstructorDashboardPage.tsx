@@ -84,8 +84,9 @@ import {
   Modal,
   useToast,
 } from "../components/ui/Primitives";
+import { QuizManagerTab } from "../components/admin/QuizManagerTab";
 
-type AdminTab = "ASSIGNMENTS" | "SUBMISSIONS" | "OVERVIEW" | "STUDENTS";
+type AdminTab = "ASSIGNMENTS" | "QUIZZES" | "SUBMISSIONS" | "OVERVIEW" | "STUDENTS";
 
 const KNOWN_STANDARD_CLASSES = GRADE_10_CLASSES.filter((c) => c !== "Lớp khác");
 
@@ -151,6 +152,11 @@ const TAB_META: Record<AdminTab, { vi: string; en: string; icon: any }> = {
     vi: "Quản lý Bài tập",
     en: "Assignments",
     icon: Code,
+  },
+  QUIZZES: {
+    vi: "Câu hỏi Ôn tập",
+    en: "Quizzes",
+    icon: CircleCheck,
   },
   SUBMISSIONS: {
     vi: "Bảng điểm & Bài nộp",
@@ -1288,6 +1294,7 @@ export const InstructorDashboardPage: React.FC = () => {
           {(
             [
               "ASSIGNMENTS",
+              "QUIZZES",
               "SUBMISSIONS",
               "OVERVIEW",
               "STUDENTS",
@@ -2520,6 +2527,9 @@ export const InstructorDashboardPage: React.FC = () => {
             </div>
           </div>
         )}
+
+        {/* TAB 5: QUIZ & ANSWER MANAGER (1-DOC BUNDLED OVERRIDES) */}
+        {activeTab === "QUIZZES" && <QuizManagerTab />}
       </BentoSection>
 
       {/* ===================================================================

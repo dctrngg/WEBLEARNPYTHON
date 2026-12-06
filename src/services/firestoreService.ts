@@ -34,12 +34,16 @@ const LS_ASSIGNMENTS_CACHED_AT_KEY = "chroma_py_asgn_cache_time_v16";
 const ASSIGNMENTS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 /** Document gói toàn bộ danh sách bài tập vào 1 doc duy nhất (1 Read thay vì 145 Reads!) */
 const ASSIGNMENTS_BUNDLE_DOC_ID = "__bundle__";
+/** Document gói các bản chỉnh sửa & câu hỏi ôn tập tùy chỉnh của giáo viên (1 Read / 1 Write) */
+export const QUIZ_OVERRIDES_DOC_ID = "__quiz_overrides__";
+const isSystemAssignmentDocId = (id: string) =>
+  id === ASSIGNMENTS_BUNDLE_DOC_ID || id === QUIZ_OVERRIDES_DOC_ID;
 
 async function writeAssignmentsBundleToCloud(list: Assignment[]): Promise<void> {
   if (!isFirebaseConfigured || !db) return;
   try {
     const cleanItems = list
-      .filter((a) => a.id && a.id !== ASSIGNMENTS_BUNDLE_DOC_ID)
+      .filter((a) => a.id && !isSystemAssignmentDocId(a.id))
       .map((a) => stripUndefined(a));
     await setDoc(doc(db, "assignments", ASSIGNMENTS_BUNDLE_DOC_ID), {
       items: cleanItems,
@@ -504,7 +508,7 @@ export async function getAssignments(
       // Fallback nếu __bundle__ chưa được tạo trên Cloud: đọc collection rồi tạo __bundle__
       const snap = await fetchDocs(collection(db, "assignments"), forceRefresh);
       const rawList = snap.docs
-        .filter((d) => d.id !== ASSIGNMENTS_BUNDLE_DOC_ID)
+        .filter((d) => !isSystemAssignmentDocId(d.id))
         .map((d) => ({
           ...(d.data() as Assignment),
           id: d.id,
@@ -553,7 +557,7 @@ export async function syncAssignmentsFromCloud(): Promise<{
   try {
     const snap = await fetchDocs(collection(db, "assignments"), true);
     const rawList = snap.docs
-      .filter((d) => d.id !== ASSIGNMENTS_BUNDLE_DOC_ID)
+      .filter((d) => !isSystemAssignmentDocId(d.id))
       .map((d) => ({
         ...(d.data() as Assignment),
         id: d.id,
@@ -673,7 +677,7 @@ export async function pushAssignmentsToCloud(
     };
 
     for (const remoteDoc of snap.docs) {
-      if (remoteDoc.id === ASSIGNMENTS_BUNDLE_DOC_ID) continue;
+      if (isSystemAssignmentDocId(remoteDoc.id)) continue;
       const data = remoteDoc.data() as Assignment;
       if (!currentIdSet.has(remoteDoc.id)) {
         const tomb = { ...data, id: remoteDoc.id, deleted: true, deletedAt: data.deletedAt || deletedAt };

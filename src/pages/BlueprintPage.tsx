@@ -14,7 +14,14 @@ import {
   getAssignments,
   getUserSubmissions,
 } from "../services/firestoreService";
-import { ALL_QUIZZES, getQuizzesByLessonId } from "../services/quizService";
+import {
+  getEffectiveQuizzes,
+  getQuizzesByLessonId,
+} from "../services/quizService";
+import {
+  loadQuizOverrides,
+  QUIZ_OVERRIDES_EVENT,
+} from "../services/quizOverridesService";
 import {
   getLessonQuizStats,
   getQuizUserKey,
@@ -76,9 +83,14 @@ export const BlueprintPage: React.FC = () => {
   }, [user]);
 
   useEffect(() => {
+    loadQuizOverrides();
     const onQuizUpdated = () => setQuizProgressTick((v) => v + 1);
     window.addEventListener(QUIZ_PROGRESS_EVENT, onQuizUpdated);
-    return () => window.removeEventListener(QUIZ_PROGRESS_EVENT, onQuizUpdated);
+    window.addEventListener(QUIZ_OVERRIDES_EVENT, onQuizUpdated);
+    return () => {
+      window.removeEventListener(QUIZ_PROGRESS_EVENT, onQuizUpdated);
+      window.removeEventListener(QUIZ_OVERRIDES_EVENT, onQuizUpdated);
+    };
   }, []);
 
   const quizUserKey = getQuizUserKey(user?.uid);
@@ -91,7 +103,7 @@ export const BlueprintPage: React.FC = () => {
     (acc, l) => acc + getQuizStatsForLesson(l.id).answered,
     0
   );
-  const totalQuizCount = ALL_QUIZZES.length;
+  const totalQuizCount = getEffectiveQuizzes().length;
 
   const activeLesson: LessonTopic =
     PYTHON_CURRICULUM_LESSONS.find((l) => l.id === selectedLessonId) ||

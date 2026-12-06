@@ -17,6 +17,10 @@ import {
   loadLessonQuizAnswers,
   saveLessonQuizAnswers,
 } from "../../services/quizProgressStorage";
+import {
+  loadQuizOverrides,
+  QUIZ_OVERRIDES_EVENT,
+} from "../../services/quizOverridesService";
 
 interface QuizSectionProps {
   lessonId: string;
@@ -58,7 +62,17 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
   const { t } = useLanguage();
   const { user } = useAuth();
   const userKey = getQuizUserKey(user?.uid);
+  const [overridesTick, setOverridesTick] = useState(0);
+  void overridesTick;
   const staticQuestions: QuizQuestion[] = getQuizzesByLessonId(lessonId);
+
+  useEffect(() => {
+    loadQuizOverrides();
+    const onOverridesUpdated = () => setOverridesTick((v) => v + 1);
+    window.addEventListener(QUIZ_OVERRIDES_EVENT, onOverridesUpdated);
+    return () =>
+      window.removeEventListener(QUIZ_OVERRIDES_EVENT, onOverridesUpdated);
+  }, []);
 
   // Dynamically generated practice questions for current session (0 Firebase cost)
   const [generatedQuestions, setGeneratedQuestions] = useState<QuizQuestion[]>([]);

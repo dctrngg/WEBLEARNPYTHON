@@ -1,5 +1,6 @@
 import rawQuizData from "./quizData.json";
 import { INTERACTIVE_QUIZZES } from "./interactiveQuizData";
+import { getCachedQuizOverrides } from "./quizOverridesService";
 
 export type QuizQuestionType =
   | "mcq"
@@ -43,10 +44,30 @@ const LEGACY_MCQ_QUIZZES: QuizQuestion[] = (rawQuizData as QuizQuestion[]).map(
   })
 );
 
-export const ALL_QUIZZES: QuizQuestion[] = [
+export const BASE_QUIZZES: QuizQuestion[] = [
   ...LEGACY_MCQ_QUIZZES,
   ...INTERACTIVE_QUIZZES,
 ];
+
+export const ALL_QUIZZES: QuizQuestion[] = BASE_QUIZZES;
+
+/**
+ * Returns the live quiz list with instructor overrides, custom questions, and hidden IDs applied.
+ */
+export function getEffectiveQuizzes(): QuizQuestion[] {
+  const bundle = getCachedQuizOverrides();
+  const hiddenSet = new Set(bundle.deletedIds || []);
+  const overrides = bundle.overrides || {};
+
+  const mergedBuiltIn = BASE_QUIZZES.filter((q) => !hiddenSet.has(q.id)).map(
+    (q) => (overrides[q.id] ? { ...q, ...overrides[q.id] } : q)
+  );
+  const customActive = (bundle.custom || []).filter(
+    (q) => q && q.id && !hiddenSet.has(q.id)
+  );
+
+  return [...customActive, ...mergedBuiltIn];
+}
 
 export function getQuizQuestionType(q: QuizQuestion): QuizQuestionType {
   return q.type || "mcq";
@@ -123,15 +144,15 @@ export function getCorrectAnswerDisplay(q: QuizQuestion): string {
 }
 
 /**
- * Get all quizzes (MCQ + Interactive) for a specific lesson topic
+ * Get all quizzes (MCQ + Interactive + Instructor Overrides) for a specific lesson topic
  */
 export function getQuizzesByLessonId(lessonId: string): QuizQuestion[] {
-  return ALL_QUIZZES.filter((q) => q.lessonId === lessonId);
+  return getEffectiveQuizzes().filter((q) => q.lessonId === lessonId);
 }
 
 /**
  * Get quizzes by lesson number (16 to 31)
  */
 export function getQuizzesByLessonNum(lessonNum: number): QuizQuestion[] {
-  return ALL_QUIZZES.filter((q) => q.lessonNum === lessonNum);
+  return getEffectiveQuizzes().filter((q) => q.lessonNum === lessonNum);
 }
