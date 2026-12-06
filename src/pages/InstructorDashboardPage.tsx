@@ -279,7 +279,7 @@ export const InstructorDashboardPage: React.FC = () => {
     try {
       setIsLoading(true);
       const [asgnData, subData, usrData] = await Promise.all([
-        getAssignments(forceRefresh, true),
+        getAssignments(true, true),
         getAllSubmissions(forceRefresh),
         getAllUsers(forceRefresh),
       ]);

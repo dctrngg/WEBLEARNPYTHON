@@ -37,6 +37,8 @@ export interface Assignment {
   createdAt: string;
   /** Phiên bản bài mẫu trong mã nguồn để tự động cập nhật bài chuẩn lên Cloud */
   seedRevision?: number;
+  /** Đánh dấu bài đã được giáo viên chỉnh sửa — không bao giờ bị bài mẫu ghi đè */
+  customizedByAdmin?: boolean;
   /** Xoá mềm: bài đã bị giáo viên xoá, giữ lại để không bị seed khôi phục */
   deleted?: boolean;
   deletedAt?: string;

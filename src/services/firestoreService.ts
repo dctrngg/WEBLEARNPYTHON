@@ -27,11 +27,11 @@ import {
 } from "./seedData";
 
 const LS_USERS_KEY = "chroma_py_users_v9";
-const LS_ASSIGNMENTS_KEY = "chroma_py_assignments_v16_145";
+const LS_ASSIGNMENTS_KEY = "chroma_py_assignments_v17_145";
 const LS_SUBMISSIONS_KEY = "chroma_py_submissions_v11";
-const LS_ASSIGNMENTS_CACHED_AT_KEY = "chroma_py_asgn_cache_time_v16";
-// Cache 12 giờ ở localStorage giúp giảm >95% lượt đọc Firestore khi hàng trăm học sinh vào cùng lúc
-const ASSIGNMENTS_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
+const LS_ASSIGNMENTS_CACHED_AT_KEY = "chroma_py_asgn_cache_time_v17";
+// Cache 3 phút ở localStorage: chỉ tốn 1 Read (__bundle__) khi hết hạn, giúp học sinh luôn thấy đề mới nhất của Admin
+const ASSIGNMENTS_CACHE_TTL_MS = 3 * 60 * 1000;
 /** Document gói toàn bộ danh sách bài tập vào 1 doc duy nhất (1 Read thay vì 145 Reads!) */
 const ASSIGNMENTS_BUNDLE_DOC_ID = "__bundle__";
 /** Document gói các bản chỉnh sửa & câu hỏi ôn tập tùy chỉnh của giáo viên (1 Read / 1 Write) */
@@ -150,9 +150,11 @@ function ensureLocalSeed() {
     "chroma_py_assignments_v13",
     "chroma_py_assignments_v14_145",
     "chroma_py_assignments_v15_145",
+    "chroma_py_assignments_v16_145",
     "chroma_py_asgn_cache_time",
     "chroma_py_asgn_cache_time_v14",
     "chroma_py_asgn_cache_time_v15",
+    "chroma_py_asgn_cache_time_v16",
   ].forEach((k) => {
     try {
       localStorage.removeItem(k);
@@ -408,9 +410,17 @@ function mergeWithSeed(list: Assignment[]): {
   const updatedList = list.map((item) => {
     existingIds.add(item.id);
     const seed = seedMap.get(item.id);
+    // Tuyệt đối KHÔNG ghi đè các bài giáo viên đã tự chỉnh sửa (qua cờ customizedByAdmin hoặc đã đổi tiêu đề sang bài khác)
+    const isAdminCustomized =
+      Boolean(item.customizedByAdmin) ||
+      (Boolean(seed) &&
+        Boolean(item.title) &&
+        item.title.trim() !== seed!.title.trim());
+
     if (
       seed &&
       !item.deleted &&
+      !isAdminCustomized &&
       (seed.seedRevision || 0) > (item.seedRevision || 0)
     ) {
       const upgraded: Assignment = { ...seed, deleted: false };
@@ -471,6 +481,7 @@ export async function getAssignments(
           writeLocalList(LS_ASSIGNMENTS_KEY, all);
           if (allowCloudSeedSync && isFirebaseConfigured && db) {
             void syncSeedUpdatesToCloud(toSync);
+            void writeAssignmentsBundleToCloud(all);
           }
         }
         return activeSorted(all);
@@ -728,6 +739,8 @@ export async function saveAssignment(assignment: Assignment): Promise<Assignment
     ...assignment,
     id,
     deleted: false,
+    customizedByAdmin: true,
+    seedRevision: Math.max(assignment.seedRevision || 0, 999),
     createdAt: assignment.createdAt || new Date().toISOString(),
   };
 
@@ -750,7 +763,8 @@ export async function saveAssignment(assignment: Assignment): Promise<Assignment
     list.push(payload);
   }
   localStorage.setItem(LS_ASSIGNMENTS_KEY, JSON.stringify(list));
-  void writeAssignmentsBundleToCloud(list);
+  localStorage.setItem(LS_ASSIGNMENTS_CACHED_AT_KEY, Date.now().toString());
+  await writeAssignmentsBundleToCloud(list);
   return payload;
 }
 
@@ -776,7 +790,8 @@ export async function deleteAssignmentById(assignmentId: string): Promise<void> 
     list[idx] = { ...list[idx], deleted: true, deletedAt };
   }
   writeLocalList(LS_ASSIGNMENTS_KEY, list);
-  void writeAssignmentsBundleToCloud(list);
+  localStorage.setItem(LS_ASSIGNMENTS_CACHED_AT_KEY, Date.now().toString());
+  await writeAssignmentsBundleToCloud(list);
 }
 
 // --- SUBMISSIONS COLLECTION (docId = ${uid}_${assignmentId}) ---
