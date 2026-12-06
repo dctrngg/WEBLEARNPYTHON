@@ -70,7 +70,7 @@ export const INITIAL_USERS: UserProfile[] = [
 ];
 
 export const INITIAL_ASSIGNMENTS: Assignment[] = [
-{
+  {
     "id": "asgn_16_1",
     "seedRevision": 2,
     "lessonId": "bai_16",
@@ -467,7 +467,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 19.3: Phân loại kiện hàng bưu điện theo khối lượng (Luyện tập Bài 19)",
     "difficulty": "Beginner",
-    "description": "### Đề bài (Logistics bưu cục thông minh)\nMột bưu cục phân loại kiện hàng gửi đi dựa trên cân nặng `m` (đơn vị kg, số thực):\n- Nếu `m <= 2.0`: Phân loại là `Gói bưu phẩm nhẹ`\n- Nếu `2.0 < m <= 10.0`: Phân loại là `Gói bưu phẩm tiêu chuẩn`\n- Nếu `m > 10.0`: Phân loại là `Gói bưu phẩm cồng kềnh`\nHãy viết chương trình nhập khối lượng `m` và in ra phân loại tương ứng.",
+    "description": "### Đề bài (Logistics bưu cục thông minh)\nMột bưu cục phân loại kiện hàng gửi đi dựa trên cân nặng `m` (đơn vị kg, số thực):\n- Nếu `m <= 2.0`: Phân loại là `Gói bưu phẩm nhẹ`\n- Nếu `2.0 < m <= 10.0`: Phân loại là `Gói bưu phẩm tiêu chuẩn`\n- Nếu `m > 10.0`: Phân loại là `Gói bưu phẩm cồng kềnh`\nHãy viết chương trình nhập khối lượng `m` và in ra phân loại tương ứng.\n\n### Dữ liệu vào (Input)\nMột dòng chứa số thực `m` là khối lượng kiện hàng (kg).\n\n### Kết quả ra (Output)\nIn ra đúng 1 dòng theo định dạng: `Phân loại: <Loại bưu phẩm>` (ví dụ: `Phân loại: Gói bưu phẩm nhẹ`).",
     "starterCode": "# Bài 19.3: Phân loại kiện hàng bưu điện\nm = float(input())\n",
     "testCases": [
       {
@@ -487,7 +487,8 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
       }
     ],
     "createdBy": "usr_instructor_01",
-    "createdAt": "2026-11-15T08:00:00.000Z"
+    "createdAt": "2026-11-15T08:00:00.000Z",
+    "seedRevision": 2
   },
   {
     "id": "asgn_19_4",
@@ -495,7 +496,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 19.4: Kiểm tra điều kiện cất cánh thiết bị bay nông nghiệp (Luyện tập Bài 19)",
     "difficulty": "Beginner",
-    "description": "### Đề bài (Nông nghiệp công nghệ cao)\nMột thiết bị bay không người lái (drone) dùng phun phân bón vi sinh cho cánh đồng chỉ được phép cất cánh khi thỏa mãn đồng thời cả 2 điều kiện an toàn:\n1. Tốc độ gió `gio` không vượt quá 20 km/h (`gio <= 20`).\n2. Lượng mưa `mua` bằng 0 mm (`mua == 0`).\nHãy viết chương trình nhập 2 số thực `gio` và `mua`, kiểm tra và in thông báo.",
+    "description": "### Đề bài (Nông nghiệp công nghệ cao)\nMột thiết bị bay không người lái (drone) dùng phun phân bón vi sinh cho cánh đồng chỉ được phép cất cánh khi thỏa mãn đồng thời cả 2 điều kiện an toàn:\n1. Tốc độ gió `gio` không vượt quá 20 km/h (`gio <= 20`).\n2. Lượng mưa `mua` bằng 0 mm (`mua == 0`).\nHãy viết chương trình nhập 2 số thực `gio` và `mua`, kiểm tra và in thông báo.\n\n### Dữ liệu vào (Input)\n- Dòng 1: Số thực `gio` là tốc độ gió (km/h).\n- Dòng 2: Số thực `mua` là lượng mưa (mm).\n\n### Kết quả ra (Output)\n- Nếu thỏa mãn cả 2 điều kiện, in ra: `Trạng thái: Cho phép cất cánh`\n- Ngược lại, in ra: `Trạng thái: Cấm bay do điều kiện thời tiết`",
     "starterCode": "# Bài 19.4: Kiểm tra điều kiện cất cánh drone nông nghiệp\ngio = float(input())\nmua = float(input())\n",
     "testCases": [
       {
@@ -515,7 +516,8 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
       }
     ],
     "createdBy": "usr_instructor_01",
-    "createdAt": "2026-11-15T08:00:00.000Z"
+    "createdAt": "2026-11-15T08:00:00.000Z",
+    "seedRevision": 2
   },
   {
     "id": "asgn_19_5",
@@ -668,7 +670,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 19.10: Tính thuế thu nhập cá nhân lũy tiến từng phần (Luyện tập Bài 19)",
     "difficulty": "Advanced",
-    "description": "### Đề bài (Chính sách thuế & Tài chính cá nhân)\nThu nhập tính thuế `tntt` (triệu VNĐ) được tính thuế lũy tiến từng phần theo 3 bậc đơn giản hóa:\n- Bậc 1 (đến 5 triệu): thuế suất `5%`.\n- Bậc 2 (trên 5 triệu đến 10 triệu): 5 triệu đầu tính 5%, phần từ trên 5 đến 10 triệu tính `10%`.\n- Bậc 3 (trên 10 triệu): 5 triệu đầu tính 5%, 5 triệu tiếp theo tính 10%, phần vượt trên 10 triệu tính `15%`.\nNếu `tntt <= 0` thì tiền thuế bằng 0.\n\n### Dữ liệu vào (Input)\nMột dòng chứa số thực `tntt` là thu nhập tính thuế (đơn vị: triệu VNĐ).\n\n### Kết quả ra (Output)\nIn ra tiền thuế phải nộp (đơn vị: triệu VNĐ, làm tròn 2 chữ số thập phân): `Thuế TNCN: <số tiền> triệu VNĐ`.",
+    "description": "### Đề bài (Chính sách thuế & Tài chính cá nhân)\nThu nhập tính thuế `tntt` (triệu VNĐ) được tính thuế lũy tiến từng phần theo 3 bậc đơn giản hóa:\n- Bậc 1 (đến 5 triệu): thuế suất `5%`.\n- Bậc 2 (trên 5 triệu đến 10 triệu): 5 triệu đầu tính 5%, phần từ trên 5 đến 10 triệu tính `10%`.\n- Bậc 3 (trên 10 triệu): 5 triệu đầu tính 5%, 5 triệu tiếp theo tính 10%, phần vượt trên 10 triệu tính `15%`.\nNếu `tntt <= 0` thì tiền thuế bằng 0.\n\n### Dữ liệu vào (Input)\nMột dòng chứa số thực `tntt` là thu nhập tính thuế (đơn vị: triệu VNĐ).\n\n### Kết quả ra (Output)\nIn ra tiền thuế phải nộp (đơn vị: triệu VNĐ, định dạng cố định 2 chữ số thập phân bằng `:.2f`): `Thuế TNCN: <số tiền> triệu VNĐ` (ví dụ: `Thuế TNCN: 0.20 triệu VNĐ`).",
     "starterCode": "# Bài 19.10: Thuế thu nhập cá nhân lũy tiến\ntntt = float(input())\n",
     "testCases": [
       {
@@ -693,7 +695,8 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
       }
     ],
     "createdBy": "usr_instructor_01",
-    "createdAt": "2026-11-15T08:00:00.000Z"
+    "createdAt": "2026-11-15T08:00:00.000Z",
+    "seedRevision": 2
   },
   {
     "id": "asgn_20_1",
@@ -887,7 +890,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 20.8: Bảng theo dõi tăng trưởng tiền gửi tiết kiệm lãi kép hàng năm (Luyện tập Bài 20)",
     "difficulty": "Intermediate",
-    "description": "### Đề bài (Tài chính cá nhân dài hạn)\nBác Ba gửi ngân hàng số tiền gốc `p` (VNĐ) với lãi suất cố định `r`%/năm. Tiền lãi mỗi năm được tự động nhập gốc để tính lãi cho năm sau (lãi kép). Dùng vòng lặp `for` để tính và in số dư tài khoản sau từng năm qua `n` năm (làm tròn số nguyên).\n\n### Dữ liệu vào (Input)\n- Dòng 1: Số tiền gốc `p` (số nguyên).\n- Dòng 2: Lãi suất `r` (số thực tính theo %, ví dụ 7.0 là 7%).\n- Dòng 3: Số năm `n` (số nguyên dương).\n\n### Kết quả ra (Output)\nIn ra `n` dòng, mỗi dòng theo định dạng: `Năm <i>: <số dư> VNĐ` (số dư lấy phần nguyên).",
+    "description": "### Đề bài (Tài chính cá nhân dài hạn)\nBác Ba gửi ngân hàng số tiền gốc `p` (VNĐ) với lãi suất cố định `r`%/năm. Tiền lãi mỗi năm được tự động nhập gốc để tính lãi cho năm sau (lãi kép). Dùng vòng lặp `for` để tính và in số dư tài khoản sau từng năm qua `n` năm (lấy phần nguyên bằng `int()`).\n\n### Dữ liệu vào (Input)\n- Dòng 1: Số tiền gốc `p` (số nguyên).\n- Dòng 2: Lãi suất `r` (số thực tính theo %, ví dụ 7.0 là 7%).\n- Dòng 3: Số năm `n` (số nguyên dương).\n\n### Kết quả ra (Output)\nIn ra `n` dòng, mỗi dòng theo định dạng: `Năm <i>: <số dư> VNĐ` (số dư lấy phần nguyên).",
     "starterCode": "# Bài 20.8: Bảng tăng trưởng lãi kép\np = int(input())\nr = float(input())\nn = int(input())\n",
     "testCases": [
       {
@@ -902,7 +905,8 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
       }
     ],
     "createdBy": "usr_instructor_01",
-    "createdAt": "2026-11-15T08:00:00.000Z"
+    "createdAt": "2026-11-15T08:00:00.000Z",
+    "seedRevision": 2
   },
   {
     "id": "asgn_20_9",
@@ -2174,7 +2178,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 25.7: Bộ lọc từ khóa nhạy cảm trong bình luận mạng xã hội (Luyện tập Bài 25)",
     "difficulty": "Intermediate",
-    "description": "### Đề bài (Văn hóa ứng xử trên không gian mạng)\nĐể xây dựng môi trường mạng xã hội văn minh, diễn đàn trường học cần tự động thay thế từ khóa nhạy cảm `spam` bằng chuỗi `***`. Hãy sử dụng phương thức `.replace(\"spam\", \"***\")` (xét không phân biệt hoa thường bằng cách xử lý chuỗi thường hoặc thay thế chuẩn) để làm sạch câu bình luận.\n\n### Dữ liệu vào (Input)\nMột dòng chứa nội dung bình luận.\n\n### Kết quả ra (Output)\nIn ra: `Bình luận sau lọc: <nội dung đã thay thế \"spam\" thành \"***\">`.",
+    "description": "### Đề bài (Văn hóa ứng xử trên không gian mạng)\nĐể xây dựng môi trường mạng xã hội văn minh, diễn đàn trường học cần tự động thay thế từ khóa nhạy cảm `spam` bằng chuỗi `***`. Hãy sử dụng phương thức `.replace(\"spam\", \"***\")` để thay thế các từ `spam` (chữ thường) trong câu bình luận, giữ nguyên chữ hoa/thường của các từ còn lại.\n\n### Dữ liệu vào (Input)\nMột dòng chứa nội dung bình luận.\n\n### Kết quả ra (Output)\nIn ra: `Bình luận sau lọc: <nội dung đã thay thế \"spam\" thành \"***\">`.",
     "starterCode": "# Bài 25.7: Lọc từ khóa spam\ncomment = input()\n",
     "testCases": [
       {
@@ -2194,7 +2198,8 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
       }
     ],
     "createdBy": "usr_instructor_01",
-    "createdAt": "2026-11-15T08:00:00.000Z"
+    "createdAt": "2026-11-15T08:00:00.000Z",
+    "seedRevision": 2
   },
   {
     "id": "asgn_25_8",
@@ -2617,7 +2622,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 27.3: Hàm gửi lời chào người dùng với tham số danh xưng mặc định (Luyện tập Bài 27)",
     "difficulty": "Beginner",
-    "description": "### Đề bài (Trợ lý ảo trường học)\nViết hàm `gui_loi_chao(ten, danh_xung=\"Bạn\")` trả về chuỗi chào mừng: `\"Xin chào \" + danh_xung + \" \" + ten + \"! Chúc một ngày học tập tốt lành.\"`. Nếu người dùng không nhập danh xưng (nhập chuỗi rỗng `\"\"`), hàm sẽ tự dùng giá trị mặc định `\"Bạn\"`.\n\n### Dữ liệu vào (Input)\n- Dòng 1: Tên người dùng `ten`.\n- Dòng 2: Danh xưng (ví dụ `Thầy`, `Cô`, hoặc rỗng `NONE` nếu dùng mặc định).\n\n### Kết quả ra (Output)\nIn ra lời chào hoàn chỉnh.",
+    "description": "### Đề bài (Trợ lý ảo trường học)\nViết hàm `gui_loi_chao(ten, danh_xung=\"Bạn\")` trả về chuỗi chào mừng: `\"Xin chào \" + danh_xung + \" \" + ten + \"! Chúc một ngày học tập tốt lành.\"`. Nếu dòng 2 người dùng nhập `\"NONE\"`, chương trình gọi `gui_loi_chao(ten)` để hàm tự dùng giá trị mặc định `\"Bạn\"`.\n\n### Dữ liệu vào (Input)\n- Dòng 1: Tên người dùng `ten`.\n- Dòng 2: Danh xưng (ví dụ `Thầy`, `Cô`, hoặc nhập `NONE` nếu dùng danh xưng mặc định).\n\n### Kết quả ra (Output)\nIn ra lời chào hoàn chỉnh.",
     "starterCode": "# Bài 27.3: Lời chào danh xưng\ndef gui_loi_chao(ten, danh_xung=\"Bạn\"):\n    pass\n\nten = input().strip()\ndx = input().strip()\n",
     "testCases": [
       {
@@ -2637,7 +2642,8 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
       }
     ],
     "createdBy": "usr_instructor_01",
-    "createdAt": "2026-11-15T08:00:00.000Z"
+    "createdAt": "2026-11-15T08:00:00.000Z",
+    "seedRevision": 2
   },
   {
     "id": "asgn_27_4",
@@ -2757,7 +2763,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 27.8: Hàm định dạng hiển thị tiền tệ đa quốc gia với tỷ giá mặc định (Luyện tập Bài 27)",
     "difficulty": "Intermediate",
-    "description": "### Đề bài (Cổng thanh toán quốc tế)\nViết hàm `dinh_dang_tien(so_tien_vnd, don_vi=\"VND\", ty_gia_usd=25000)`:\n- Nếu `don_vi == \"VND\"`: in `<so_tien_vnd> VNĐ`.\n- Nếu `don_vi == \"USD\"`: đổi sang USD bằng `so_tien_vnd / ty_gia_usd` và in ra dạng `<USD làm tròn 2 chữ số> USD`.\n\n### Dữ liệu vào (Input)\n- Dòng 1: Số tiền VNĐ (số nguyên).\n- Dòng 2: Đơn vị quy đổi (`VND` hoặc `USD`).\n\n### Kết quả ra (Output)\nIn ra chuỗi hiển thị tương ứng.",
+    "description": "### Đề bài (Cổng thanh toán quốc tế)\nViết hàm `dinh_dang_tien(so_tien_vnd, don_vi=\"VND\", ty_gia_usd=25000)`:\n- Nếu `don_vi == \"VND\"`: in `Số tiền: <so_tien_vnd> VNĐ`.\n- Nếu `don_vi == \"USD\"`: đổi sang USD bằng `so_tien_vnd / ty_gia_usd` và in ra dạng `Số tiền: <USD định dạng :.2f> USD`.\n\n### Dữ liệu vào (Input)\n- Dòng 1: Số tiền VNĐ (số nguyên).\n- Dòng 2: Đơn vị quy đổi (`VND` hoặc `USD`).\n\n### Kết quả ra (Output)\nIn ra chuỗi hiển thị tương ứng: `Số tiền: <so_tien_vnd> VNĐ` hoặc `Số tiền: <USD làm tròn 2 chữ số thập phân :.2f> USD`.",
     "starterCode": "# Bài 27.8: Định dạng tiền tệ\ndef dinh_dang_tien(so_tien_vnd, don_vi=\"VND\", ty_gia_usd=25000):\n    pass\n\ntien = int(input())\ndv = input().strip()\n",
     "testCases": [
       {
@@ -2777,7 +2783,8 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
       }
     ],
     "createdBy": "usr_instructor_01",
-    "createdAt": "2026-11-15T08:00:00.000Z"
+    "createdAt": "2026-11-15T08:00:00.000Z",
+    "seedRevision": 2
   },
   {
     "id": "asgn_27_9",
@@ -2915,7 +2922,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 28.4: Phân biệt tỷ giá mặc định toàn cục và tỷ giá ưu đãi cục bộ (Luyện tập Bài 28)",
     "difficulty": "Beginner",
-    "description": "### Đề bài (Tài chính ngoại hối)\nBiến toàn cục `ty_gia = 25000` (1 USD = 25000 VNĐ). Trong hàm `doi_ngoai_te(usd, la_vip)`, nếu `la_vip == 1`, định nghĩa một biến cục bộ `ty_gia = 25500` chỉ có tác dụng trong hàm. Nếu không VIP thì dùng `ty_gia` toàn cục. In số tiền quy đổi trong hàm và kiểm tra xem biến toàn cục bên ngoài có bị thay đổi không.\n\n### Dữ liệu vào (Input)\n- Dòng 1: Số tiền USD (số nguyên).\n- Dòng 2: `la_vip` (0 hoặc 1).\n\n### Kết quả ra (Output)\n- Dòng 1: `Tiền quy đổi: <VNĐ> VNĐ`\n- Dòng 2: `Tỷ giá niêm yết hệ thống: 25000`",
+    "description": "### Đề bài (Tài chính ngoại hối)\nBiến toàn cục `ty_gia = 25000` (1 USD = 25000 VNĐ). Trong hàm `doi_ngoai_te(usd, la_vip)`, tạo biến cục bộ `muc_ty_gia = 25500` nếu `la_vip == 1`, ngược lại dùng `muc_ty_gia = ty_gia` (đọc biến toàn cục, không làm thay đổi `ty_gia` bên ngoài). In số tiền quy đổi trong hàm và kiểm tra xem biến toàn cục bên ngoài có bị thay đổi không.\n\n### Dữ liệu vào (Input)\n- Dòng 1: Số tiền USD (số nguyên).\n- Dòng 2: `la_vip` (0 hoặc 1).\n\n### Kết quả ra (Output)\n- Dòng 1: `Tiền quy đổi: <VNĐ> VNĐ`\n- Dòng 2: `Tỷ giá niêm yết hệ thống: 25000`",
     "starterCode": "# Bài 28.4: Biến toàn cục vs cục bộ\nty_gia = 25000\n",
     "testCases": [
       {
@@ -2935,7 +2942,8 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
       }
     ],
     "createdBy": "usr_instructor_01",
-    "createdAt": "2026-11-15T08:00:00.000Z"
+    "createdAt": "2026-11-15T08:00:00.000Z",
+    "seedRevision": 2
   },
   {
     "id": "asgn_28_5",
@@ -3605,7 +3613,7 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
     "glyph": "●",
     "title": "Bài 30.9: Gỡ lỗi logic trong thuật toán tìm kiếm nhị phân (Binary Search) (Luyện tập Bài 30)",
     "difficulty": "Advanced",
-    "description": "### Đề bài (Gỡ lỗi thuật toán nâng cao)\nCho danh sách đã sắp xếp tăng dần. Thuật toán tìm kiếm nhị phân gặp lỗi: khi `target > a[mid]`, lập trình viên viết `low = mid` thay vì `low = mid + 1`, làm vòng lặp bị lặp vô hạn. Hãy sửa lại thuật toán tìm kiếm nhị phân chuẩn và in chỉ số tìm thấy (0-based) hoặc -1 nếu không có.\n\n### Dữ liệu vào (Input)\n- Dòng 1: Danh sách các số nguyên tăng dần cách nhau khoảng trắng.\n- Dòng 2: Số nguyên cần tìm `target`.\n\n### Kết quả ra (Output)\nIn ra: `Vị trí tìm thấy: <chỉ số>` (hoặc `Không tìm thấy` nếu không có).",
+    "description": "### Đề bài (Gỡ lỗi thuật toán nâng cao)\nCho danh sách đã sắp xếp tăng dần. Thuật toán tìm kiếm nhị phân gặp lỗi: khi `target > a[mid]`, lập trình viên viết `low = mid` thay vì `low = mid + 1`, làm vòng lặp bị lặp vô hạn. Hãy sửa lại thuật toán tìm kiếm nhị phân chuẩn trả về chỉ số tìm thấy (0-based) hoặc `-1` nếu không có, rồi in theo định dạng đầu ra bên dưới.\n\n### Dữ liệu vào (Input)\n- Dòng 1: Danh sách các số nguyên tăng dần cách nhau khoảng trắng.\n- Dòng 2: Số nguyên cần tìm `target`.\n\n### Kết quả ra (Output)\nIn ra: `Vị trí tìm thấy: <chỉ số>` (hoặc `Không tìm thấy` nếu không có).",
     "starterCode": "# Bài 30.9: Gỡ lỗi tìm kiếm nhị phân\na = list(map(int, input().split()))\ntarget = int(input())\n",
     "testCases": [
       {
@@ -3625,7 +3633,8 @@ export const INITIAL_ASSIGNMENTS: Assignment[] = [
       }
     ],
     "createdBy": "usr_instructor_01",
-    "createdAt": "2026-11-15T08:00:00.000Z"
+    "createdAt": "2026-11-15T08:00:00.000Z",
+    "seedRevision": 2
   },
   {
     "id": "asgn_30_10",
