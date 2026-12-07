@@ -242,9 +242,12 @@ function normalizeToken(tok) {
 const COMMON_UNITS = [
   "vnd",
   "vnđ",
+  "usd",
   "d",
   "đ",
   "dong",
+  "trieu",
+  "nghin",
   "kwh",
   "gio",
   "h",
@@ -252,11 +255,15 @@ const COMMON_UNITS = [
   "s",
   "phut",
   "m",
+  "m2",
   "cm",
   "mm",
   "km",
+  "km/h",
   "kg",
   "g",
+  "lit",
+  "lit/100km",
   "mb",
   "mb/s",
   "gb",
@@ -271,10 +278,23 @@ const COMMON_UNITS = [
   "hs",
   "goi",
   "phan qua",
+  "quyen",
+  "cuon",
+  "cay",
+  "diem",
+  "buoc",
+  "lan",
+  "luot",
+  "calo",
+  "calo/ngay",
   "do",
   "c",
   "f",
 ];
+
+function stripThousandCommas(str) {
+  return String(str || "").replace(/(\d),(?=\d{3}(?:\b|\D))/g, "$1");
+}
 
 function isTokenEqual(eTok, aTok) {
   const normE = normalizeToken(eTok);
@@ -311,7 +331,7 @@ function isTokenEqual(eTok, aTok) {
  * Dấu "-" chỉ được coi là dấu âm khi không đứng ngay sau chữ/số (VD "3-4" -> [3, 4]).
  */
 function extractNumbers(line) {
-  const src = removeDiacritics(line);
+  const src = stripThousandCommas(removeDiacritics(line));
   const out = [];
   const re = /(^|[^\w.])(-?)(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)/g;
   let m;
@@ -331,7 +351,7 @@ function sameNumbers(a, b) {
 }
 
 function cleanLineTokens(line) {
-  let s = removeDiacritics(line).toLowerCase();
+  let s = stripThousandCommas(removeDiacritics(line)).toLowerCase();
   s = s.replace(/^[=\-*#_]{2,}\s*/, "").replace(/\s*[=\-*#_]{2,}$/, "");
   s = s.replace(/[:;,]/g, " ");
   s = s.replace(/%/g, " % ");

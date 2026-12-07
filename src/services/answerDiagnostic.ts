@@ -62,9 +62,12 @@ function normalizeToken(tok: string): string {
 const COMMON_UNITS = [
   "vnd",
   "vnđ",
+  "usd",
   "d",
   "đ",
   "dong",
+  "trieu",
+  "nghin",
   "kwh",
   "gio",
   "h",
@@ -72,11 +75,15 @@ const COMMON_UNITS = [
   "s",
   "phut",
   "m",
+  "m2",
   "cm",
   "mm",
   "km",
+  "km/h",
   "kg",
   "g",
+  "lit",
+  "lit/100km",
   "mb",
   "mb/s",
   "gb",
@@ -91,10 +98,23 @@ const COMMON_UNITS = [
   "hs",
   "goi",
   "phan qua",
+  "quyen",
+  "cuon",
+  "cay",
+  "diem",
+  "buoc",
+  "lan",
+  "luot",
+  "calo",
+  "calo/ngay",
   "do",
   "c",
   "f",
 ];
+
+function stripThousandCommas(str: string): string {
+  return String(str || "").replace(/(\d),(?=\d{3}(?:\b|\D))/g, "$1");
+}
 
 /**
  * Checks if two tokens are equal, unaccented equivalent, or numerically equivalent
@@ -133,7 +153,7 @@ export function isTokenEqual(eTok: string, aTok: string): boolean {
  * Cleans a line into unaccented, punctuation-free tokens
  */
 export function cleanLineTokens(line: string): string[] {
-  let s = removeDiacritics(line).toLowerCase();
+  let s = stripThousandCommas(removeDiacritics(line)).toLowerCase();
   s = s.replace(/^[=\-*#_]{2,}\s*/, "").replace(/\s*[=\-*#_]{2,}$/, "");
   s = s.replace(/[:;,]/g, " ");
   s = s.replace(/%/g, " % ");
@@ -234,7 +254,7 @@ export function isOutputMatch(expectedRaw: string, actualRaw: string): boolean {
 
   // 4. Value extraction comparison (require matching line count & numbers)
   const extractNumbers = (str: string) =>
-    (str.match(/-?\d+(?:\.\d+)?/g) || []).map((n) => Number(n));
+    (stripThousandCommas(str).match(/-?\d+(?:\.\d+)?/g) || []).map((n) => Number(n));
   const sameNumbers = (a: number[], b: number[]) =>
     a.length === b.length && a.every((n, i) => Math.abs(n - b[i]) < 1e-3);
 

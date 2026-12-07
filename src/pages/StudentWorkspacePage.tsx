@@ -2371,11 +2371,44 @@ export const StudentWorkspacePage: React.FC = () => {
                                     {res.stderr.split("\n").slice(-1)[0]}
                                   </span>
                                 ) : res.isHidden ? (
-                                  <span className="text-muted font-mono">
-                                    {res.passed
-                                      ? t("Khớp đáp án", "Matched")
-                                      : t("Khác đáp án", "Mismatch")}
-                                  </span>
+                                  <div>
+                                    <span
+                                      className={`font-mono ${
+                                        res.passed ? "text-emerald-500" : "text-brand font-semibold"
+                                      }`}
+                                    >
+                                      {res.passed
+                                        ? t("Khớp đáp án", "Matched")
+                                        : t("Khác đáp án", "Mismatch")}
+                                    </span>
+                                    {!res.passed &&
+                                      (() => {
+                                        const diag = diagnose(
+                                          res.expectedOutput,
+                                          res.actualOutput
+                                        );
+                                        const safeHint =
+                                          diag.type === "EMPTY_OUTPUT"
+                                            ? t("Chưa in kết quả ra màn hình.", "No output printed.")
+                                            : diag.type === "MISSING_LINES"
+                                            ? t("In thiếu dòng kết quả so với đáp án.", "Missing output lines.")
+                                            : diag.type === "EXTRA_LINES"
+                                            ? t("In thừa dòng kết quả so với đáp án.", "Extra output lines.")
+                                            : diag.type === "WHITESPACE_OR_NEWLINE"
+                                            ? t("Thừa/thiếu dấu cách hoặc xuống dòng.", "Whitespace/newline mismatch.")
+                                            : diag.type === "CASE_MISMATCH"
+                                            ? t("Sai chữ hoa/chữ thường.", "Case mismatch.")
+                                            : t(
+                                                "Sai giá trị hoặc nhánh điều kiện biên (kiểm tra <=, >=, số âm, số 0 hoặc định dạng chữ).",
+                                                "Different value/branch (check edge cases, conditions, or wording)."
+                                              );
+                                        return (
+                                          <p className="mt-1 text-[10px] font-sans text-amber-500 leading-snug">
+                                            💡 {safeHint}
+                                          </p>
+                                        );
+                                      })()}
+                                  </div>
                                 ) : (
                                   <div>
                                     <span
