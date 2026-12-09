@@ -990,6 +990,14 @@ export const StudentWorkspacePage: React.FC = () => {
     // Register comprehensive Python autocomplete, signature help & hover docs
     registerPythonIntellisense(monaco, lang);
 
+    // Re-measure font metrics once Google Font (JetBrains Mono) finishes loading
+    // to prevent vertical baseline shift / misaligned cursor & line numbers
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        monaco.editor.remeasureFonts();
+      });
+    }
+
     // Clean up any prior listeners if editor remounts
     editorCleanupRef.current?.();
     const disposables: { dispose: () => void }[] = [];
@@ -1775,9 +1783,10 @@ export const StudentWorkspacePage: React.FC = () => {
                       // Disable Chrome EditContext bug so Spacebar & Vietnamese Unikey/Telex work 100% smoothly
                       editContext: false,
                       fontSize: editorFontSize,
-                      fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
+                      fontFamily: "'JetBrains Mono', 'Fira Code', ui-monospace, monospace",
                       fontLigatures: false,
-                      lineHeight: Math.round(editorFontSize * 1.6),
+                      // Let Monaco compute optimal lineHeight automatically so code, cursor & line numbers stay perfectly aligned (and scale with zoom)
+                      lineHeight: 0,
                       mouseWheelZoom: true,
                       minimap: { enabled: false },
                       glyphMargin: true,
