@@ -15,8 +15,37 @@ import {
   HK1_MCQ_QUESTIONS,
   HK1_TRUE_FALSE_QUESTIONS,
 } from "../services/hk1ExamData";
+import {
+  HK1_EXAM_SET2_TITLE,
+  HK1_SET2_MCQ_QUESTIONS,
+  HK1_SET2_TRUE_FALSE_QUESTIONS,
+} from "../services/hk1ExamSet2Data";
 
+type ExamSetId = "set1" | "set2";
 type SectionFilter = "all" | "part1" | "part2";
+
+const EXAM_SETS = {
+  set1: {
+    id: "set1" as const,
+    badgeVi: "ĐỀ 1 · ĐỀ CƯƠNG GỐC",
+    badgeEn: "SET 1 · STUDY GUIDE",
+    tabVi: "Đề 1: Đề cương gốc",
+    tabEn: "Set 1: Study Guide",
+    title: HK1_EXAM_TITLE,
+    mcqs: HK1_MCQ_QUESTIONS,
+    tfs: HK1_TRUE_FALSE_QUESTIONS,
+  },
+  set2: {
+    id: "set2" as const,
+    badgeVi: "ĐỀ 2 · LUYỆN TẬP MỚI",
+    badgeEn: "SET 2 · EXTRA PRACTICE",
+    tabVi: "Đề 2: Đề luyện tập mới",
+    tabEn: "Set 2: Extra Practice",
+    title: HK1_EXAM_SET2_TITLE,
+    mcqs: HK1_SET2_MCQ_QUESTIONS,
+    tfs: HK1_SET2_TRUE_FALSE_QUESTIONS,
+  },
+};
 
 interface ExamProgressState {
   /** questionId -> selected original option index (0..3) */
@@ -27,8 +56,11 @@ interface ExamProgressState {
 
 const EMPTY_PROGRESS: ExamProgressState = { mcq: {}, tf: {} };
 
-function getStorageKey(uid?: string | null): string {
-  return `chroma_hk1_exam_v1_${uid && uid.trim() ? uid.trim() : "guest"}`;
+function getStorageKey(examId: ExamSetId, uid?: string | null): string {
+  const userPart = uid && uid.trim() ? uid.trim() : "guest";
+  return examId === "set1"
+    ? `chroma_hk1_exam_v1_${userPart}`
+    : `chroma_hk1_exam_${examId}_v1_${userPart}`;
 }
 
 function loadProgress(key: string): ExamProgressState {
@@ -71,7 +103,11 @@ function getOptionOrder(qNum: number, seed: number): number[] {
 export const ExamReviewPage: React.FC = () => {
   const { user } = useAuth();
   const { t } = useLanguage();
-  const storageKey = getStorageKey(user?.uid);
+  const [activeSetId, setActiveSetId] = useState<ExamSetId>("set1");
+  const activeSet = EXAM_SETS[activeSetId];
+  const mcqList = activeSet.mcqs;
+  const tfList = activeSet.tfs;
+  const storageKey = getStorageKey(activeSetId, user?.uid);
 
   const [progress, setProgress] = useState<ExamProgressState>(() =>
     loadProgress(storageKey)
@@ -89,6 +125,7 @@ export const ExamReviewPage: React.FC = () => {
     setProgress(loadProgress(storageKey));
     setReviewWrongMcqIds(null);
     setReviewWrongTfKeys(null);
+    setSectionFilter("all");
   }, [storageKey]);
 
   const updateProgress = (
@@ -123,7 +160,7 @@ export const ExamReviewPage: React.FC = () => {
     let mcqCorrect = 0;
     const wrongMcqIds: string[] = [];
 
-    for (const q of HK1_MCQ_QUESTIONS) {
+    for (const q of mcqList) {
       const picked = progress.mcq[q.id];
       if (picked !== undefined) {
         mcqAnswered++;
@@ -136,7 +173,7 @@ export const ExamReviewPage: React.FC = () => {
     let tfCorrect = 0;
     const wrongTfKeys: string[] = [];
 
-    for (const q of HK1_TRUE_FALSE_QUESTIONS) {
+    for (const q of tfList) {
       for (const st of q.statements) {
         const key = `${q.id}_${st.key}`;
         const picked = progress.tf[key];
@@ -148,8 +185,7 @@ export const ExamReviewPage: React.FC = () => {
       }
     }
 
-    const totalItems =
-      HK1_MCQ_QUESTIONS.length + HK1_TRUE_FALSE_QUESTIONS.length * 4;
+    const totalItems = mcqList.length + tfList.length * 4;
     const totalAnswered = mcqAnswered + tfAnswered;
     const totalCorrect = mcqCorrect + tfCorrect;
     const totalWrong = wrongMcqIds.length + wrongTfKeys.length;
@@ -158,10 +194,10 @@ export const ExamReviewPage: React.FC = () => {
       totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
 
     return {
-      mcqTotal: HK1_MCQ_QUESTIONS.length,
+      mcqTotal: mcqList.length,
       mcqAnswered,
       mcqCorrect,
-      tfTotal: HK1_TRUE_FALSE_QUESTIONS.length * 4,
+      tfTotal: tfList.length * 4,
       tfAnswered,
       tfCorrect,
       totalItems,
@@ -173,7 +209,7 @@ export const ExamReviewPage: React.FC = () => {
       progressPct,
       accuracyPct,
     };
-  }, [progress]);
+  }, [progress, mcqList, tfList]);
 
   const isReviewMode =
     reviewWrongMcqIds !== null || reviewWrongTfKeys !== null;
@@ -222,21 +258,21 @@ export const ExamReviewPage: React.FC = () => {
     if (sectionFilter === "part2") return [];
     if (isReviewMode) {
       const set = new Set(reviewWrongMcqIds || []);
-      return HK1_MCQ_QUESTIONS.filter((q) => set.has(q.id));
+      return mcqList.filter((q) => set.has(q.id));
     }
-    return HK1_MCQ_QUESTIONS;
-  }, [sectionFilter, isReviewMode, reviewWrongMcqIds]);
+    return mcqList;
+  }, [sectionFilter, isReviewMode, reviewWrongMcqIds, mcqList]);
 
   const visibleTf = useMemo(() => {
     if (sectionFilter === "part1") return [];
     if (isReviewMode) {
       const set = new Set(reviewWrongTfKeys || []);
-      return HK1_TRUE_FALSE_QUESTIONS.filter((q) =>
+      return tfList.filter((q) =>
         q.statements.some((st) => set.has(`${q.id}_${st.key}`))
       );
     }
-    return HK1_TRUE_FALSE_QUESTIONS;
-  }, [sectionFilter, isReviewMode, reviewWrongTfKeys]);
+    return tfList;
+  }, [sectionFilter, isReviewMode, reviewWrongTfKeys, tfList]);
 
   const scrollToEl = (id: string) => {
     const el = document.getElementById(id);
@@ -253,6 +289,36 @@ export const ExamReviewPage: React.FC = () => {
       />
 
       <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 space-y-5">
+        {/* Exam Set Switcher (Đề 1 vs Đề 2) */}
+        <section className="flex flex-wrap items-center gap-2">
+          {(["set1", "set2"] as const).map((setId) => {
+            const meta = EXAM_SETS[setId];
+            const isSel = activeSetId === setId;
+            return (
+              <button
+                key={setId}
+                type="button"
+                onClick={() => setActiveSetId(setId)}
+                className={`h-11 px-4 rounded-[10px] border text-sm font-bold flex items-center gap-2 transition-all ${
+                  isSel
+                    ? "bg-brand text-on-brand border-brand shadow-card"
+                    : "bg-surface text-secondary border-grid hover:border-brand hover:text-primary"
+                }`}
+              >
+                <ClipboardCheck size={16} />
+                <span>{t(meta.tabVi, meta.tabEn)}</span>
+                <span
+                  className={`text-[11px] px-2 py-0.5 rounded-full ${
+                    isSel ? "bg-white/20 text-white" : "bg-subtle text-muted"
+                  }`}
+                >
+                  40 TN + 20 Đ/S
+                </span>
+              </button>
+            );
+          })}
+        </section>
+
         {/* Hero / Header & Live Score Summary */}
         <section className="card p-5 space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -260,7 +326,7 @@ export const ExamReviewPage: React.FC = () => {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="chip chip-brand">
                   <ClipboardCheck size={13} />
-                  <span>{t("ÔN TẬP HỌC KÌ I", "HK1 EXAM REVIEW")}</span>
+                  <span>{t(activeSet.badgeVi, activeSet.badgeEn)}</span>
                 </span>
                 <span className="text-xs text-muted font-medium">
                   {t(
@@ -270,7 +336,7 @@ export const ExamReviewPage: React.FC = () => {
                 </span>
               </div>
               <h1 className="text-xl sm:text-2xl font-extrabold text-primary tracking-tight">
-                {HK1_EXAM_TITLE}
+                {activeSet.title}
               </h1>
               <p className="text-sm text-secondary">
                 {t(
@@ -452,7 +518,7 @@ export const ExamReviewPage: React.FC = () => {
                       {t("Phần I — 40 câu Trắc nghiệm:", "Part I — 40 MCQs:")}
                     </div>
                     <div className="flex flex-wrap gap-1">
-                      {HK1_MCQ_QUESTIONS.map((q) => {
+                      {mcqList.map((q) => {
                         const picked = progress.mcq[q.id];
                         const answered = picked !== undefined;
                         const ok = answered && picked === q.correctIndex;
@@ -483,7 +549,7 @@ export const ExamReviewPage: React.FC = () => {
                       {t("Phần II — 20 câu Đúng/Sai:", "Part II — 20 True/False:")}
                     </div>
                     <div className="flex flex-wrap gap-1">
-                      {HK1_TRUE_FALSE_QUESTIONS.map((q) => {
+                      {tfList.map((q) => {
                         const answeredCnt = q.statements.filter(
                           (st) => progress.tf[`${q.id}_${st.key}`] !== undefined
                         ).length;
