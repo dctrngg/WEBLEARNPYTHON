@@ -24,6 +24,9 @@ const InstructorDashboardPage = React.lazy(() =>
 const BlueprintPage = React.lazy(() =>
   import("./pages/BlueprintPage").then((m) => ({ default: m.BlueprintPage }))
 );
+const ExamReviewPage = React.lazy(() =>
+  import("./pages/ExamReviewPage").then((m) => ({ default: m.ExamReviewPage }))
+);
 
 const PageLoader: React.FC = () => (
   <div className="min-h-screen bg-background text-primary flex flex-col items-center justify-center font-mono text-xs gap-3">
@@ -74,6 +77,16 @@ export const App: React.FC = () => {
                     element={
                       <ProtectedRoute>
                         <StudentWorkspacePage />
+                      </ProtectedRoute>
+                    }
+                  />
+
+                  {/* HK1 Exam Review Quiz Page (40 MCQ + 20 True/False) */}
+                  <Route
+                    path="/exam-review"
+                    element={
+                      <ProtectedRoute>
+                        <ExamReviewPage />
                       </ProtectedRoute>
                     }
                   />

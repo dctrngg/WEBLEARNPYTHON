@@ -2,6 +2,7 @@ import React from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   BookOpen,
+  ClipboardCheck,
   Code2,
   LayoutDashboard,
   LogOut,
@@ -83,6 +84,13 @@ export const TopNavigationBar: React.FC<TopNavigationBarProps> = () => {
           >
             <Code2 size={16} />
             <span className="hidden sm:inline">{t("Luyện code", "Practice")}</span>
+          </NavLink>
+          <NavLink
+            to="/exam-review"
+            className={({ isActive }) => navItem(isActive)}
+          >
+            <ClipboardCheck size={16} />
+            <span className="hidden sm:inline">{t("Ôn thi HK1", "HK1 Exam")}</span>
           </NavLink>
           {isAdmin && (
             <NavLink
