@@ -377,8 +377,8 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
 
       {/* Format Filter Tabs + Procedural Generator Button */}
       {!isReviewMode && (
-        <div className="px-4 py-2.5 bg-canvas border-b border-grid flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-          <div className="flex flex-wrap items-center gap-1.5">
+        <div className="px-3 sm:px-4 py-2.5 bg-canvas border-b border-grid flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 font-mono text-xs">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap sm:flex-wrap pb-0.5 sm:pb-0">
             {(
               [
                 {
@@ -414,7 +414,7 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTypeFilter(tab.id)}
-                  className={`px-2.5 py-1 border font-semibold transition-colors ${
+                  className={`px-2.5 py-1.5 border font-semibold whitespace-nowrap shrink-0 transition-colors ${
                     active
                       ? "bg-brand text-white border-brand"
                       : "bg-surface text-secondary border-grid hover:border-brand hover:text-primary"
@@ -429,12 +429,12 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
             })}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {generatedQuestions.length > 0 && (
               <button
                 type="button"
                 onClick={handleClearGenerated}
-                className="px-2.5 py-1 bg-surface border border-grid text-muted hover:text-primary transition-colors text-[11px]"
+                className="px-2.5 py-1.5 bg-surface border border-grid text-muted hover:text-primary transition-colors text-[11px] whitespace-nowrap"
               >
                 ✕ {t("Ẩn câu sinh thêm", "Clear generated")}
               </button>
@@ -442,7 +442,7 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
             <button
               type="button"
               onClick={handleGenerateMore}
-              className="px-3 py-1 bg-purple-500/15 border border-purple-500/40 text-purple-500 hover:bg-purple-500 hover:text-white font-semibold transition-colors"
+              className="px-3 py-1.5 bg-purple-500/15 border border-purple-500/40 text-purple-500 hover:bg-purple-500 hover:text-white font-semibold transition-colors whitespace-nowrap"
               title={t(
                 "Tự động sinh 4 câu hỏi mới (Đúng/Sai, Điền chỗ trống, Đoán kết quả) theo đúng nội dung bài này",
                 "Generate 4 fresh practice questions for this lesson"
@@ -596,7 +596,7 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
       )}
 
       {/* Questions list */}
-      <div className="p-5 space-y-6">
+      <div className="p-3 sm:p-5 space-y-4 sm:space-y-6">
         {displayedQuestions.map((q) => {
           const qIndex = allQuestions.findIndex((item) => item.id === q.id);
           const qType = getQuizQuestionType(q);
@@ -609,7 +609,7 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
             <div
               key={q.id}
               id={`quiz-question-${qIndex + 1}`}
-              className={`p-4 bg-canvas transition-all space-y-3 font-mono text-xs ${
+              className={`p-3.5 sm:p-4 bg-canvas transition-all space-y-3 font-mono text-xs ${
                 isAnswered
                   ? isCorrect
                     ? "neo-box-sm border-emerald-500/40"
@@ -695,7 +695,7 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
                         type="button"
                         disabled={isAnswered}
                         onClick={() => commitAnswer(q.id, optIdx)}
-                        className={`p-3.5 border text-left flex items-start gap-2.5 text-sm sm:text-base transition-colors ${optClass}`}
+                        className={`p-3.5 min-h-[44px] border text-left flex items-start gap-2.5 text-sm sm:text-base transition-colors ${optClass}`}
                       >
                         <span className="font-bold shrink-0">[{letter}]</span>
                         <span className="leading-relaxed flex-1">
@@ -745,7 +745,7 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
                         type="button"
                         disabled={isAnswered}
                         onClick={() => commitAnswer(q.id, boolVal)}
-                        className={`py-3 px-4 border text-sm sm:text-base font-bold flex items-center justify-center gap-2 transition-colors ${btnClass}`}
+                        className={`py-3 min-h-[44px] px-4 border text-sm sm:text-base font-bold flex items-center justify-center gap-2 transition-colors ${btnClass}`}
                       >
                         <span>{boolVal ? "✓" : "✕"}</span>
                         <span>

@@ -1043,7 +1043,7 @@ export const InstructorDashboardPage: React.FC = () => {
         engineStatusText={t("Bàn làm việc giáo viên", "Instructor studio")}
       />
 
-      <BentoSection className="max-w-screen-2xl flex-1 w-full py-6 space-y-6">
+      <BentoSection className="max-w-screen-2xl flex-1 w-full py-4 sm:py-6 pb-20 md:pb-6 space-y-5 sm:space-y-6">
         {/* TEACHER ACTION HEADER */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 card bg-surface">
           <div>
@@ -1289,7 +1289,7 @@ export const InstructorDashboardPage: React.FC = () => {
         <div
           role="tablist"
           aria-label={t("Điều hướng chức năng giáo viên", "Instructor tabs")}
-          className="segmented w-full flex-wrap"
+          className="segmented w-full overflow-x-auto no-scrollbar flex-nowrap sm:flex-wrap"
         >
           {(
             [
@@ -1310,7 +1310,7 @@ export const InstructorDashboardPage: React.FC = () => {
                 role="tab"
                 aria-selected={isSel}
                 onClick={() => setActiveTab(tab)}
-                className={`segmented-item flex-1 min-w-[150px] py-2.5 text-sm font-semibold flex items-center justify-center gap-2 ${
+                className={`segmented-item flex-1 min-w-[140px] sm:min-w-[150px] px-3 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 flex items-center justify-center gap-2 ${
                   isSel ? "text-primary bg-surface shadow-sm" : "text-secondary"
                 }`}
               >

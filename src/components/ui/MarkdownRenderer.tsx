@@ -25,7 +25,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
         return (
           <code
             key={idx}
-            className="font-mono text-sm md:text-[15px] bg-subtle text-brand px-1.5 py-0.5 border border-grid font-semibold"
+            className="font-mono text-[13px] sm:text-sm md:text-[15px] bg-subtle text-brand px-1.5 py-0.5 border border-grid font-semibold break-words"
           >
             {part.slice(1, -1)}
           </code>
@@ -48,7 +48,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
         elements.push(
           <pre
             key={`code-${idx}`}
-            className="font-mono text-sm md:text-base bg-subtle text-primary p-4 border border-grid overflow-x-auto my-3.5 leading-relaxed"
+            className="font-mono text-xs sm:text-sm md:text-base bg-subtle text-primary p-3 sm:p-4 border border-grid overflow-x-auto my-3.5 leading-relaxed"
           >
             {codeBuffer.join("\n")}
           </pre>
@@ -102,10 +102,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
       elements.push(
         <div
           key={`li-${idx}`}
-          className="flex items-start gap-2.5 text-base md:text-[17px] text-primary leading-relaxed pl-1 my-2"
+          className="flex items-start gap-2.5 text-[15px] md:text-[17px] text-primary leading-relaxed pl-1 my-2"
         >
           <span className="font-mono text-base text-brand mt-0.5 shrink-0">•</span>
-          <div className="flex-1">{renderInline(trimmed.slice(2))}</div>
+          <div className="flex-1 min-w-0 break-words">{renderInline(trimmed.slice(2))}</div>
         </div>
       );
       return;
@@ -117,12 +117,12 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
         elements.push(
           <div
             key={`oli-${idx}`}
-            className="flex items-start gap-2.5 text-base md:text-[17px] text-primary leading-relaxed pl-1 my-2"
+            className="flex items-start gap-2.5 text-[15px] md:text-[17px] text-primary leading-relaxed pl-1 my-2"
           >
             <span className="font-mono text-sm md:text-base text-brand mt-0.5 shrink-0 font-bold">
               {match[1]}
             </span>
-            <div className="flex-1">{renderInline(match[2])}</div>
+            <div className="flex-1 min-w-0 break-words">{renderInline(match[2])}</div>
           </div>
         );
         return;
@@ -130,7 +130,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
     }
 
     elements.push(
-      <p key={`p-${idx}`} className="text-base md:text-[17px] text-primary leading-relaxed my-2.5">
+      <p key={`p-${idx}`} className="text-[15px] md:text-[17px] text-primary leading-relaxed my-2.5 break-words">
         {renderInline(trimmed)}
       </p>
     );

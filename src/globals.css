@@ -82,6 +82,7 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
   }
 
   body {
@@ -94,6 +95,7 @@
     -moz-osx-font-smoothing: grayscale;
     margin: 0;
     padding: 0;
+    overflow-x: clip;
   }
 
   /* Bo góc mềm cho mọi điều khiển tương tác */
@@ -103,6 +105,19 @@
   textarea,
   a[class*="px-"] {
     border-radius: var(--radius-sm);
+  }
+
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (max-width: 640px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
   }
 
   input,
@@ -506,4 +521,16 @@ code,
   height: 8px !important;
   margin-left: 6px;
   margin-top: 7px;
+}
+
+/* Tiện ích tối ưu giao diện Mobile */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.safe-pb {
+  padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
 }

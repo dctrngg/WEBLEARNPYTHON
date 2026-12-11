@@ -134,8 +134,15 @@ export const BlueprintPage: React.FC = () => {
     setTimeout(() => setCopiedSample(false), 1800);
   };
 
+  const scrollToLessonSection = (sectionId: string) => {
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-canvas text-primary flex flex-col">
+    <div className="min-h-screen bg-canvas text-primary flex flex-col pb-20 md:pb-0">
       <TopNavigationBar
         breadcrumb={t(
           "Tin học 10 // sổ tay kiến thức & bài tập Python",
@@ -162,12 +169,12 @@ export const BlueprintPage: React.FC = () => {
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 font-mono text-xs sm:text-sm">
+          <div className="w-full lg:w-auto flex flex-wrap items-center gap-2 font-mono text-xs sm:text-sm">
             {/* Tab switch */}
-            <div className="flex items-center border border-grid bg-subtle">
+            <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center border border-grid bg-subtle">
               <button
                 onClick={() => setActiveSectionTab("curriculum")}
-                className={`px-3 py-1.5 font-bold transition-colors ${
+                className={`px-3 py-2 sm:py-1.5 font-bold transition-colors text-center ${
                   activeSectionTab === "curriculum"
                     ? "bg-brand text-white"
                     : "text-secondary hover:text-primary hover:bg-surface"
@@ -177,7 +184,7 @@ export const BlueprintPage: React.FC = () => {
               </button>
               <button
                 onClick={() => setActiveSectionTab("all_exercises")}
-                className={`px-3 py-1.5 font-bold transition-colors ${
+                className={`px-3 py-2 sm:py-1.5 font-bold transition-colors text-center ${
                   activeSectionTab === "all_exercises"
                     ? "bg-brand text-white"
                     : "text-secondary hover:text-primary hover:bg-surface"
@@ -188,14 +195,14 @@ export const BlueprintPage: React.FC = () => {
             </div>
 
             {/* Progress pill (Code + Quiz) */}
-            <div className="flex items-center gap-2 px-3 py-1.5 bg-canvas border border-grid text-xs">
+            <div className="flex-1 sm:flex-initial flex items-center justify-center sm:justify-start gap-2 px-3 py-1.5 bg-canvas border border-grid text-xs">
               <span className="text-secondary font-semibold">
                 {t("Code:", "Code:")}
               </span>
               <strong className="text-success tabular-nums">
                 {passedTotalCount}/{assignments.length}
               </strong>
-              <div className="w-14 h-2 bg-subtle border border-grid overflow-hidden">
+              <div className="w-12 sm:w-14 h-2 bg-subtle border border-grid overflow-hidden">
                 <div
                   className="h-full bg-success transition-all duration-300"
                   style={{
@@ -227,14 +234,89 @@ export const BlueprintPage: React.FC = () => {
                   ? `/workspace/${activeLessonExercises[0].id}`
                   : "/workspace"
               }
-              className="neo-btn px-3.5 py-1.5 bg-surface text-brand hover:bg-brand hover:text-white font-bold transition-colors flex items-center gap-1"
+              className="neo-btn px-3 sm:px-3.5 py-1.5 bg-surface text-brand hover:bg-brand hover:text-white font-bold transition-colors flex items-center gap-1"
             >
-              <span>[▶</span>
+              <span>▶</span>
               <span>{t("Phòng IDE", "IDE")}</span>
-              <span>]</span>
             </Link>
           </div>
         </section>
+
+        {/* STICKY MOBILE LESSON SWITCHER & SECTION JUMP PILLS (< lg) */}
+        {activeSectionTab === "curriculum" && (
+          <div className="lg:hidden sticky top-0 z-20 -mx-3 px-3 py-2 bg-surface/95 backdrop-blur border-y border-grid space-y-2 shadow-sm">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                disabled={activeLessonIndex <= 0}
+                onClick={() =>
+                  activeLessonIndex > 0 &&
+                  setSelectedLessonId(
+                    PYTHON_CURRICULUM_LESSONS[activeLessonIndex - 1].id
+                  )
+                }
+                aria-label={t("Bài trước", "Previous lesson")}
+                className="h-10 w-10 shrink-0 bg-subtle border border-grid text-primary font-bold disabled:opacity-35 grid place-items-center"
+              >
+                ◀
+              </button>
+              <select
+                value={activeLesson.id}
+                onChange={(e) => setSelectedLessonId(e.target.value)}
+                aria-label={t("Chọn bài học", "Select lesson")}
+                className="flex-1 min-w-0 h-10 px-2.5 bg-canvas border border-grid text-primary text-sm font-bold focus:outline-none focus:border-brand"
+              >
+                {PYTHON_CURRICULUM_LESSONS.map((l) => {
+                  const lAsgns = getExercisesForLesson(l.id);
+                  const lPassed = lAsgns.filter(
+                    (a) => userSubmissions[a.id]?.status === "passed"
+                  ).length;
+                  const lQuiz = getQuizStatsForLesson(l.id);
+                  return (
+                    <option key={l.id} value={l.id}>
+                      {l.code}: {lang === "vi" ? l.titleVi : l.titleEn} (Code {lPassed}/{lAsgns.length} • TN {lQuiz.answered}/{lQuiz.total})
+                    </option>
+                  );
+                })}
+              </select>
+              <button
+                type="button"
+                disabled={activeLessonIndex >= PYTHON_CURRICULUM_LESSONS.length - 1}
+                onClick={() =>
+                  activeLessonIndex < PYTHON_CURRICULUM_LESSONS.length - 1 &&
+                  setSelectedLessonId(
+                    PYTHON_CURRICULUM_LESSONS[activeLessonIndex + 1].id
+                  )
+                }
+                aria-label={t("Bài tiếp", "Next lesson")}
+                className="h-10 w-10 shrink-0 bg-subtle border border-grid text-primary font-bold disabled:opacity-35 grid place-items-center"
+              >
+                ▶
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs font-semibold">
+              {[
+                { id: "lesson-theory", label: `📖 ${t("Lý thuyết", "Theory")}` },
+                { id: "lesson-sample", label: `💻 ${t("Ví dụ", "Sample")}` },
+                { id: "lesson-quiz", label: `❓ ${t("Ôn tập", "Quiz")}` },
+                {
+                  id: "lesson-exercises",
+                  label: `🎯 ${t("Bài tập", "Tasks")} (${activeLessonExercises.length})`,
+                },
+              ].map((pill) => (
+                <button
+                  key={pill.id}
+                  type="button"
+                  onClick={() => scrollToLessonSection(pill.id)}
+                  className="h-8 px-3 bg-subtle border border-grid text-secondary hover:text-brand hover:border-brand whitespace-nowrap shrink-0"
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* VIEW MODE 1: INTERACTIVE LESSON EXPLORER + EXERCISES OF SELECTED LESSON */}
         {activeSectionTab === "curriculum" && (
@@ -243,9 +325,9 @@ export const BlueprintPage: React.FC = () => {
               sidebarOpen ? "lg:grid-cols-12" : ""
             } bg-grid gap-[1px] border border-grid transition-all duration-200 neo-box`}
           >
-            {/* LEFT 3-4 COLS: LESSON ROADMAP (BÀI 16 -> BÀI 31) */}
+            {/* LEFT 3-4 COLS: LESSON ROADMAP (BÀI 16 -> BÀI 31, desktop only - mobile uses sticky switcher above) */}
             {sidebarOpen && (
-              <aside className="lg:col-span-4 xl:col-span-3 bg-surface flex flex-col lg:sticky lg:top-14 lg:self-start lg:max-h-[calc(100vh-4rem)] overflow-y-auto">
+              <aside className="hidden lg:flex lg:col-span-4 xl:col-span-3 bg-surface flex-col lg:sticky lg:top-14 lg:self-start lg:max-h-[calc(100vh-4rem)] overflow-y-auto">
                 <div className="min-h-[60px] py-4 px-4 gap-3 bg-subtle border-b border-grid flex items-center justify-between font-mono text-xs sm:text-sm">
                   <span className=" text-secondary font-bold truncate">
                     {t(
@@ -469,7 +551,7 @@ export const BlueprintPage: React.FC = () => {
               </div>
 
               {/* Key Takeaways Box */}
-              <div className="p-5 sm:p-6 border-b border-grid bg-canvas/30">
+              <div className="p-4 sm:p-6 border-b border-grid bg-canvas/30">
                 <div className="font-mono text-xs sm:text-sm text-brand font-bold mb-3 flex items-center gap-1.5">
                   <span>★</span>
                   <span>{t("Tóm tắt trọng tâm cần nhớ", "Key takeaways")}</span>
@@ -496,7 +578,7 @@ export const BlueprintPage: React.FC = () => {
               </div>
 
               {/* Detailed Markdown Theory Content from know.md */}
-              <div className="p-6 sm:p-8 border-b border-grid">
+              <div id="lesson-theory" className="p-4 sm:p-8 border-b border-grid scroll-mt-28 lg:scroll-mt-4">
                 <div className="font-mono text-xs sm:text-sm text-secondary font-bold mb-3.5 flex items-center gap-2">
                   <span>📖</span>
                   <span>
@@ -506,7 +588,7 @@ export const BlueprintPage: React.FC = () => {
                     )}
                   </span>
                 </div>
-                <div className="bg-canvas border border-grid p-6 sm:p-8 md:p-10">
+                <div className="bg-canvas border border-grid p-4 sm:p-8 md:p-10">
                   <MarkdownRenderer
                     content={
                       lang === "vi"
@@ -518,7 +600,7 @@ export const BlueprintPage: React.FC = () => {
               </div>
 
               {/* Code Example & Output Preview */}
-              <div className="p-5 sm:p-6 border-b border-grid bg-subtle/30">
+              <div id="lesson-sample" className="p-4 sm:p-6 border-b border-grid bg-subtle/30 scroll-mt-28 lg:scroll-mt-4">
                 <div className="flex items-center justify-between mb-3.5">
                   <span className="font-mono text-xs sm:text-sm text-secondary font-bold flex items-center gap-1.5">
                     <span>💻</span>
@@ -560,14 +642,16 @@ export const BlueprintPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Multiple-Choice Theory Review (254 Authentic Questions from Textbook PDF) */}
-              <QuizSection
-                lessonId={activeLesson.id}
-                lessonCode={activeLesson.code}
-              />
+              {/* Multiple-Choice Theory Review */}
+              <div id="lesson-quiz" className="scroll-mt-28 lg:scroll-mt-4">
+                <QuizSection
+                  lessonId={activeLesson.id}
+                  lessonCode={activeLesson.code}
+                />
+              </div>
 
               {/* Exercises Assigned to This Lesson */}
-              <div className="p-6 sm:p-8 bg-surface">
+              <div id="lesson-exercises" className="p-4 sm:p-8 bg-surface scroll-mt-28 lg:scroll-mt-4">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <div>
                     <div className="font-mono text-xs sm:text-sm text-brand font-bold">

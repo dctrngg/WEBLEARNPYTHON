@@ -288,9 +288,34 @@ export const ExamReviewPage: React.FC = () => {
         )}
       />
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-5 space-y-5">
+      <main className="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-5 pb-24 md:pb-6 space-y-4 sm:space-y-5">
+        {/* Sticky Mobile Progress Strip */}
+        <div className="sm:hidden sticky top-0 z-20 -mx-3 px-3 py-2 bg-surface/95 backdrop-blur border-b border-grid flex items-center justify-between gap-2 text-xs shadow-sm">
+          <div className="flex items-center gap-2 font-semibold tabular-nums">
+            <span className="text-secondary">{t("Tiến độ:", "Done:")}</span>
+            <strong className="text-primary">
+              {stats.totalAnswered}/{stats.totalItems}
+            </strong>
+            <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+              ✓ {stats.totalCorrect}
+            </span>
+            <span className="text-rose-500 font-bold">
+              ✕ {stats.totalWrong}
+            </span>
+          </div>
+          {stats.totalWrong > 0 && !isReviewMode && (
+            <button
+              type="button"
+              onClick={handleStartReviewWrong}
+              className="px-2.5 py-1 rounded-[7px] bg-danger-soft text-danger border border-danger/30 text-[11px] font-bold shrink-0"
+            >
+              🎯 {t(`Ôn ${stats.totalWrong} sai`, `${stats.totalWrong} wrong`)}
+            </button>
+          )}
+        </div>
+
         {/* Exam Set Switcher (Đề 1 vs Đề 2) */}
-        <section className="flex flex-wrap items-center gap-2">
+        <section className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
           {(["set1", "set2"] as const).map((setId) => {
             const meta = EXAM_SETS[setId];
             const isSel = activeSetId === setId;
@@ -299,16 +324,16 @@ export const ExamReviewPage: React.FC = () => {
                 key={setId}
                 type="button"
                 onClick={() => setActiveSetId(setId)}
-                className={`h-11 px-4 rounded-[10px] border text-sm font-bold flex items-center gap-2 transition-all ${
+                className={`min-h-[44px] px-3 sm:px-4 rounded-[10px] border text-xs sm:text-sm font-bold flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition-all ${
                   isSel
                     ? "bg-brand text-on-brand border-brand shadow-card"
                     : "bg-surface text-secondary border-grid hover:border-brand hover:text-primary"
                 }`}
               >
-                <ClipboardCheck size={16} />
-                <span>{t(meta.tabVi, meta.tabEn)}</span>
+                <ClipboardCheck size={15} className="shrink-0" />
+                <span className="truncate">{t(meta.tabVi, meta.tabEn)}</span>
                 <span
-                  className={`text-[11px] px-2 py-0.5 rounded-full ${
+                  className={`hidden sm:inline text-[11px] px-2 py-0.5 rounded-full shrink-0 ${
                     isSel ? "bg-white/20 text-white" : "bg-subtle text-muted"
                   }`}
                 >
@@ -320,7 +345,7 @@ export const ExamReviewPage: React.FC = () => {
         </section>
 
         {/* Hero / Header & Live Score Summary */}
-        <section className="card p-5 space-y-4">
+        <section className="card p-4 sm:p-5 space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -379,9 +404,9 @@ export const ExamReviewPage: React.FC = () => {
           </div>
 
           {/* Controls Bar */}
-          <div className="pt-3 border-t border-grid flex flex-wrap items-center justify-between gap-2.5">
+          <div className="pt-3 border-t border-grid flex flex-col md:flex-row md:items-center justify-between gap-2.5">
             {/* Section Tabs */}
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap sm:flex-wrap pb-0.5 sm:pb-0">
               {(
                 [
                   {
@@ -413,7 +438,7 @@ export const ExamReviewPage: React.FC = () => {
                       handleExitReviewMode();
                       setSectionFilter(tab.id);
                     }}
-                    className={`h-9 px-3 text-xs sm:text-sm font-semibold border transition-colors ${
+                    className={`h-9 px-3 text-xs sm:text-sm font-semibold border whitespace-nowrap shrink-0 transition-colors ${
                       active
                         ? "bg-brand text-on-brand border-brand"
                         : "bg-surface text-secondary border-grid hover:border-brand hover:text-primary"
@@ -701,7 +726,7 @@ export const ExamReviewPage: React.FC = () => {
                             type="button"
                             disabled={isAnswered}
                             onClick={() => handleSelectMcq(q.id, origIdx)}
-                            className={`p-3 border rounded-[10px] text-left flex items-start gap-2.5 text-sm leading-relaxed transition-colors ${optClass}`}
+                            className={`p-3 min-h-[44px] border rounded-[10px] text-left flex items-start gap-2.5 text-sm leading-relaxed transition-colors ${optClass}`}
                           >
                             <span className="font-bold shrink-0">
                               {letter}.
@@ -899,7 +924,7 @@ export const ExamReviewPage: React.FC = () => {
                                     type="button"
                                     disabled={isAnswered}
                                     onClick={() => handleSelectTf(tfKey, boolVal)}
-                                    className={`h-9 min-w-[78px] px-3 border rounded-[8px] text-xs font-bold transition-colors ${btnCls}`}
+                                    className={`h-11 min-w-[84px] flex-1 md:flex-initial px-3 border rounded-[8px] text-xs font-bold transition-colors ${btnCls}`}
                                   >
                                     {boolVal
                                       ? t("✓ Đúng", "✓ True")

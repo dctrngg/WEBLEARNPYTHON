@@ -895,6 +895,35 @@ export const StudentWorkspacePage: React.FC = () => {
     }
   };
 
+  // Mobile Quick-Key Bar helper: insert syntax/indent at cursor & optionally place cursor inside pairs
+  const handleInsertQuickSymbol = (text: string, cursorBackOffset: number = 0) => {
+    const editor = editorRef.current;
+    const monaco = monacoRef.current;
+    if (editor && monaco) {
+      const selection = editor.getSelection();
+      const range = selection || new monaco.Range(1, 1, 1, 1);
+      editor.executeEdits("mobile-quick-key", [
+        {
+          range,
+          text,
+          forceMoveMarkers: true,
+        },
+      ]);
+      if (cursorBackOffset > 0) {
+        const pos = editor.getPosition();
+        if (pos) {
+          editor.setPosition({
+            lineNumber: pos.lineNumber,
+            column: Math.max(1, pos.column - cursorBackOffset),
+          });
+        }
+      }
+      editor.focus();
+    } else {
+      setCode((prev) => prev + text);
+    }
+  };
+
   const handleTriggerAutocomplete = () => {
     if (editorRef.current) {
       editorRef.current.focus();
@@ -1146,7 +1175,7 @@ export const StudentWorkspacePage: React.FC = () => {
   };
 
   return (
-    <div className="h-screen min-h-[480px] w-full overflow-hidden flex flex-col bg-background text-primary">
+    <div className="h-[100dvh] min-h-[480px] w-full overflow-hidden flex flex-col bg-background text-primary pb-[60px] md:pb-0">
       {/* 1. Student-Friendly Top Status Bar */}
       <TopNavigationBar
         breadcrumb={t(
@@ -1589,8 +1618,8 @@ export const StudentWorkspacePage: React.FC = () => {
                 minSize={28}
                 className="bg-terminal flex flex-col"
               >
-                {/* Row 1: Primary Editor Action Toolbar (Responsive for high browser zoom / scaling) */}
-                <div className="min-h-[44px] h-auto py-1.5 px-3 bg-surface border-b border-grid flex flex-wrap items-center justify-between font-mono text-xs shrink-0 gap-1.5 sm:gap-2">
+                {/* Row 1: Primary Editor Action Toolbar (Responsive for mobile & zoom) */}
+                <div className="min-h-[44px] h-auto py-1.5 px-2 sm:px-3 bg-surface border-b border-grid flex flex-wrap items-center justify-between font-mono text-xs shrink-0 gap-1.5 sm:gap-2">
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
                     {/* Nút Thu gọn / Mở rộng Đề bài (Desktop) */}
                     {!isCompactViewport && !isFocusMode && (
@@ -1789,7 +1818,10 @@ export const StudentWorkspacePage: React.FC = () => {
                       lineHeight: 0,
                       mouseWheelZoom: true,
                       minimap: { enabled: false },
-                      glyphMargin: true,
+                      glyphMargin: !isCompactViewport,
+                      lineNumbersMinChars: isCompactViewport ? 3 : 5,
+                      folding: !isCompactViewport,
+                      wordWrap: isCompactViewport ? "on" : "off",
                       scrollBeyondLastLine: false,
                       automaticLayout: true,
                       tabSize: 4,
@@ -1832,6 +1864,36 @@ export const StudentWorkspacePage: React.FC = () => {
                       },
                     }}
                   />
+                </div>
+
+                {/* Mobile Python Quick-Key Bar (Tab, :, (), "", [], #, print, input) */}
+                <div
+                  className="lg:hidden shrink-0 px-2 py-1.5 bg-subtle border-t border-grid flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+                  aria-label={t("Phím gõ nhanh Python", "Python quick keys")}
+                >
+                  {[
+                    { label: "⇥ Tab", text: "    ", back: 0 },
+                    { label: ":", text: ":", back: 0 },
+                    { label: "()", text: "()", back: 1 },
+                    { label: '""', text: '""', back: 1 },
+                    { label: "''", text: "''", back: 1 },
+                    { label: "=", text: " = ", back: 0 },
+                    { label: "_", text: "_", back: 0 },
+                    { label: "[]", text: "[]", back: 1 },
+                    { label: "#", text: "# ", back: 0 },
+                    { label: "print()", text: "print()", back: 1 },
+                    { label: "input()", text: "input()", back: 1 },
+                  ].map((item) => (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onMouseDown={(e) => e.preventDefault()}
+                      onClick={() => handleInsertQuickSymbol(item.text, item.back)}
+                      className="h-8 min-w-[36px] px-2.5 bg-surface border border-grid font-code text-xs font-bold text-primary active:bg-brand active:text-on-brand shrink-0"
+                    >
+                      {item.label}
+                    </button>
+                  ))}
                 </div>
               </Panel>
               )}
@@ -2016,9 +2078,9 @@ export const StudentWorkspacePage: React.FC = () => {
                     {inputPrompt !== null && (
                       <form
                         onSubmit={handleStdinSubmit}
-                        className="mt-3 p-3 bg-subtle border-2 border-brand flex items-center gap-2"
+                        className="mt-3 p-3 bg-subtle border-2 border-brand flex flex-col sm:flex-row items-stretch sm:items-center gap-2"
                       >
-                        <span className="text-brand font-semibold shrink-0">
+                        <span className="text-brand font-semibold shrink-0 text-xs">
                           {t("Nhập dữ liệu cho input() >", "STDIN >")}
                         </span>
                         <input
@@ -2037,11 +2099,11 @@ export const StudentWorkspacePage: React.FC = () => {
                                   "Type input value and press Enter..."
                                 )
                           }
-                          className="flex-1 bg-surface border border-grid px-3 py-1 font-mono text-xs text-primary focus:outline-none focus:border-brand"
+                          className="flex-1 bg-surface border border-grid px-3 py-2 sm:py-1 font-mono text-xs text-primary focus:outline-none focus:border-brand"
                         />
                         <button
                           type="submit"
-                          className="px-3.5 py-1 bg-brand text-white text-xs font-semibold hover:opacity-90 transition-opacity"
+                          className="h-9 sm:h-auto px-3.5 py-1.5 bg-brand text-white text-xs font-semibold hover:opacity-90 transition-opacity shrink-0"
                         >
                           {t("Gửi dữ liệu [↵]", "Send [↵]")}
                         </button>
@@ -2313,8 +2375,119 @@ export const StudentWorkspacePage: React.FC = () => {
                           );
                         })()}
 
-                        {/* Technical Results Table */}
-                        <div className="neo-box-sm overflow-hidden divide-y divide-grid">
+                        {/* Mobile Test Case Cards (md:hidden) */}
+                        <div className="md:hidden space-y-2.5">
+                          {testResults.map((res) => {
+                            const diag =
+                              !res.passed && !res.stderr
+                                ? diagnose(res.expectedOutput, res.actualOutput)
+                                : null;
+                            const hiddenSafeHint =
+                              diag?.type === "EMPTY_OUTPUT"
+                                ? t("Chưa in kết quả ra màn hình.", "No output printed.")
+                                : diag?.type === "MISSING_LINES"
+                                ? t("In thiếu dòng kết quả so với đáp án.", "Missing output lines.")
+                                : diag?.type === "EXTRA_LINES"
+                                ? t("In thừa dòng kết quả so với đáp án.", "Extra output lines.")
+                                : diag?.type === "WHITESPACE_OR_NEWLINE"
+                                ? t("Thừa/thiếu dấu cách hoặc xuống dòng.", "Whitespace/newline mismatch.")
+                                : diag?.type === "CASE_MISMATCH"
+                                ? t("Sai chữ hoa/chữ thường.", "Case mismatch.")
+                                : t(
+                                    "Sai giá trị hoặc nhánh điều kiện biên (kiểm tra <=, >=, số âm, số 0 hoặc định dạng chữ).",
+                                    "Different value/branch (check edge cases, conditions, or wording)."
+                                  );
+
+                            return (
+                              <div
+                                key={res.index}
+                                className={`neo-box-sm p-3 bg-surface space-y-2 text-xs ${
+                                  res.passed ? "border-emerald-500/40" : "border-rose-500/40"
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-2">
+                                  <div className="flex items-center gap-1.5 font-bold text-primary">
+                                    <span>Test #{res.index}</span>
+                                    {res.isHidden && (
+                                      <span className="px-1.5 py-0.5 bg-subtle border border-grid text-muted text-[10px]">
+                                        {t("Ẩn", "Hidden")}
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <span
+                                      className={`font-semibold ${
+                                        res.passed ? "text-emerald-500" : "text-brand"
+                                      }`}
+                                    >
+                                      {res.passed
+                                        ? `✓ ${t("Đúng", "Pass")}`
+                                        : `✕ ${t("Chưa đúng", "Fail")}`}
+                                    </span>
+                                    <span className="text-[11px] text-muted tabular-nums">
+                                      {res.durationMs}ms
+                                    </span>
+                                  </div>
+                                </div>
+
+                                {res.stderr ? (
+                                  <div className="p-2 bg-danger-soft border border-danger/30 text-danger font-code text-[11px] break-all">
+                                    {res.stderr.split("\n").slice(-1)[0]}
+                                  </div>
+                                ) : res.isHidden ? (
+                                  <div className="text-[11px] text-secondary space-y-1">
+                                    <div>
+                                      {res.passed
+                                        ? t("✓ Khớp đáp án test ẩn", "✓ Matched hidden test")
+                                        : t("✕ Khác đáp án test ẩn", "✕ Hidden test mismatch")}
+                                    </div>
+                                    {!res.passed && (
+                                      <p className="p-2 bg-amber-500/10 border-l-2 border-amber-500 font-sans text-amber-500">
+                                        💡 {hiddenSafeHint}
+                                      </p>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <div className="space-y-1.5 text-[11px]">
+                                    <div className="p-2 bg-subtle border border-grid">
+                                      <span className="text-muted block mb-0.5">{t("Input:", "Input:")}</span>
+                                      <pre className="text-secondary whitespace-pre-wrap break-all font-code">
+                                        {res.input || t("(trống)", "(empty)")}
+                                      </pre>
+                                    </div>
+                                    <div className="grid grid-cols-2 gap-1.5">
+                                      <div className="p-2 bg-subtle border border-grid">
+                                        <span className="text-muted block mb-0.5">{t("Đáp án đúng:", "Expected:")}</span>
+                                        <pre className="text-emerald-500 whitespace-pre-wrap break-all font-code">
+                                          {res.expectedOutput}
+                                        </pre>
+                                      </div>
+                                      <div className="p-2 bg-subtle border border-grid">
+                                        <span className="text-muted block mb-0.5">{t("Code của bạn:", "Your output:")}</span>
+                                        <pre
+                                          className={`whitespace-pre-wrap break-all font-code ${
+                                            res.passed ? "text-primary" : "text-brand font-semibold"
+                                          }`}
+                                        >
+                                          {res.actualOutput || t("(chưa in gì)", "(no output)")}
+                                        </pre>
+                                      </div>
+                                    </div>
+                                    {diag && (
+                                      <div className="p-2 bg-amber-500/10 border-l-2 border-amber-500 font-sans">
+                                        <div className="font-bold text-amber-400">💡 {diag.titleVi}</div>
+                                        <p className="text-secondary text-[10px] mt-0.5">{diag.messageVi}</p>
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {/* Technical Results Table (Desktop md+) */}
+                        <div className="hidden md:block neo-box-sm overflow-hidden divide-y divide-grid">
                           <div className="grid grid-cols-12 bg-subtle px-3 py-2 text-[11px] text-muted">
                             <div className="col-span-2">
                               {t("Bộ test", "Test")}
