@@ -49,6 +49,13 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 const LOCAL_SESSION_KEY = "chroma_py_active_session_v3";
+const LOCAL_SESSION_VERIFIED_AT_KEY = "chroma_py_session_verified_at_v1";
+const SESSION_VERIFY_TTL_MS = 4 * 60 * 60 * 1000;
+
+function saveLocalSession(profile: UserProfile) {
+  localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(profile));
+  localStorage.setItem(LOCAL_SESSION_VERIFIED_AT_KEY, Date.now().toString());
+}
 
 /**
  * Helper to normalize username (lowercase, remove accents/spaces)
@@ -78,18 +85,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           const parsed = JSON.parse(savedSession) as UserProfile;
           if (!parsed?.uid) {
             localStorage.removeItem(LOCAL_SESSION_KEY);
+            localStorage.removeItem(LOCAL_SESSION_VERIFIED_AT_KEY);
             if (mounted) setUser(null);
           } else {
-            const latest = await getUserProfile(parsed.uid);
-            if (!latest) {
-              // Tài khoản không tồn tại hoặc đã bị xóa -> không tin tưởng localStorage giả mạo
-              localStorage.removeItem(LOCAL_SESSION_KEY);
-              if (mounted) setUser(null);
-            } else {
-              const profile = toSessionProfile(latest);
-              localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(profile));
+            const verifiedAt = parseInt(
+              localStorage.getItem(LOCAL_SESSION_VERIFIED_AT_KEY) || "0",
+              10
+            );
+            if (
+              verifiedAt > 0 &&
+              Date.now() - verifiedAt < SESSION_VERIFY_TTL_MS
+            ) {
+              // Xác thực phiên còn hạn 4 giờ -> bỏ qua 1 Firestore Read mỗi lần F5
               if (mounted) {
-                setUser(profile);
+                setUser(parsed);
+              }
+            } else {
+              const latest = await getUserProfile(parsed.uid);
+              if (!latest) {
+                // Tài khoản không tồn tại hoặc đã bị xóa -> không tin tưởng localStorage giả mạo
+                localStorage.removeItem(LOCAL_SESSION_KEY);
+                localStorage.removeItem(LOCAL_SESSION_VERIFIED_AT_KEY);
+                if (mounted) setUser(null);
+              } else {
+                const profile = toSessionProfile(latest);
+                saveLocalSession(profile);
+                if (mounted) {
+                  setUser(profile);
+                }
               }
             }
           }
@@ -160,7 +183,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
     const session = toSessionProfile(foundUser);
     setUser(session);
-    localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(session));
+    saveLocalSession(session);
     return session;
   };
 
@@ -238,7 +261,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
     const session = toSessionProfile(newProfile);
     setUser(session);
-    localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(session));
+    saveLocalSession(session);
   };
 
   const loginWithEmail = async (email: string, password: string) => {
@@ -278,7 +301,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       }
       const session = toSessionProfile(profile);
       setUser(session);
-      localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(session));
+      saveLocalSession(session);
       return;
     }
   };
@@ -292,7 +315,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       role === "instructor" ? INITIAL_USERS[1] : INITIAL_USERS[0]
     );
     setUser(preset);
-    localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(preset));
+    saveLocalSession(preset);
   };
 
   /** Chỉ cho phép đổi vai trò ở chế độ giả lập cục bộ (demo) — không bao giờ ghi lên Cloud. */
@@ -304,7 +327,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     };
     await upsertUserProfile(updated);
     setUser(updated);
-    localStorage.setItem(LOCAL_SESSION_KEY, JSON.stringify(updated));
+    saveLocalSession(updated);
   };
 
   const logout = async () => {
@@ -316,6 +339,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       }
     }
     localStorage.removeItem(LOCAL_SESSION_KEY);
+    localStorage.removeItem(LOCAL_SESSION_VERIFIED_AT_KEY);
     setUser(null);
   };
 

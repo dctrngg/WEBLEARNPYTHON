@@ -7,7 +7,14 @@ import {
 import { LanguageMode } from "../contexts/LanguageContext";
 
 export const GRADE_10_CLASSES: string[] = [
+  "10A1",
+  "10A2",
+  "10A5",
   "10A7",
+  "10A8",
+  "10A9",
+  "10A10",
+  "10A11",
   "10A12",
   "10A13",
   "10A14",

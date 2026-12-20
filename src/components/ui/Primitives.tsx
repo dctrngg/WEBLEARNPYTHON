@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import { PanelResizeHandle } from "react-resizable-panels";
 import { DifficultyLevel } from "../../types/ide";
+import { CornerCrosshairs } from "./AtelierPrimitives";
 
 /* ============================================================================
  * 1. BUTTON
@@ -606,9 +607,10 @@ export const Modal: React.FC<ModalProps> = ({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`border border-grid-strong bg-surface text-primary w-full ${maxWidthClass} rounded-none flex flex-col max-h-[90vh]`}
+        className={`relative border border-grid-strong bg-surface text-primary w-full ${maxWidthClass} max-w-[min(1060px,100%)] min-w-0 overflow-hidden rounded-none flex flex-col max-h-[90vh]`}
       >
-        <div className="px-5 py-4 border-b border-grid flex items-start justify-between gap-4 shrink-0">
+        <CornerCrosshairs />
+        <div className="px-5 py-4 border-b border-grid flex flex-wrap items-start justify-between gap-3 shrink-0">
           <div>
             {badgeLabel && (
               <div className="inline-flex items-center gap-1.5 font-mono text-mono-xs text-secondary mb-1">

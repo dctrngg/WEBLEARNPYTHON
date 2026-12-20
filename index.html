@@ -1,20 +1,32 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-surface="warm-cream">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>CoCode · Học Python Tin học 10</title>
-  <meta name="theme-color" content="#2563eb" />
+  <title>CocoCode · Học Python Tin học 10</title>
+  <meta name="theme-color" content="#F3EFE6" />
   <meta name="description" content="Học và thực hành lập trình Python Tin học 10 ngay trên trình duyệt, chấm bài tự động." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet" />
   <script>
     try {
-      if (localStorage.getItem("chroma_py_theme_mode") === "dark") document.documentElement.classList.add("dark");
+      var savedSurface = localStorage.getItem("atelier_py_surface");
+      if (!savedSurface) {
+        savedSurface = localStorage.getItem("chroma_py_theme_mode") === "dark" ? "dark-matte" : "warm-cream";
+      }
+      if (savedSurface !== "warm-cream" && savedSurface !== "klein-chalk" && savedSurface !== "dark-matte") {
+        savedSurface = "warm-cream";
+      }
+      document.documentElement.setAttribute("data-surface", savedSurface);
+      if (savedSurface === "dark-matte") {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
     } catch (e) {}
   </script>
 </head>

@@ -32,7 +32,8 @@ import { TopNavigationBar } from "../components/layout/TopNavigationBar";
 import { MarkdownRenderer } from "../components/ui/MarkdownRenderer";
 import { SectionBadge } from "../components/ui/BentoPrimitives";
 import { PythonCheatSheetModal } from "../components/ui/PythonCheatSheetModal";
-import { useToast } from "../components/ui/Primitives";
+import { Modal, useToast } from "../components/ui/Primitives";
+import { CornerCrosshairs } from "../components/ui/AtelierPrimitives";
 import {
   parseAndTranslatePythonError,
   TranslatedError,
@@ -54,9 +55,11 @@ import {
   Maximize2,
   Minimize2,
   Play,
+  RefreshCw,
   RotateCcw,
   Save,
   ScanSearch,
+  Search,
   Send,
   Sparkles,
   Square,
@@ -78,7 +81,13 @@ export const StudentWorkspacePage: React.FC = () => {
   const { assignmentId } = useParams<{ assignmentId?: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { theme } = useTheme();
+  const { surface } = useTheme();
+  const monacoThemeName =
+    surface === "dark-matte"
+      ? "atelier-dark-matte"
+      : surface === "klein-chalk"
+      ? "atelier-klein-chalk"
+      : "atelier-warm-cream";
   const { lang, t } = useLanguage();
   const { pushToast } = useToast();
 
@@ -118,9 +127,10 @@ export const StudentWorkspacePage: React.FC = () => {
   >("CONSOLE");
   const [stdinValue, setStdinValue] = useState<string>("");
   const [isGrading, setIsGrading] = useState<boolean>(false);
-  const [leftSectionMode, setLeftSectionMode] = useState<"SPLIT" | "PROBLEM">(
-    "PROBLEM"
-  );
+  const [exercisePickerOpen, setExercisePickerOpen] = useState<boolean>(false);
+  const [exerciseSearch, setExerciseSearch] = useState<string>("");
+  const [isRefreshingAssignments, setIsRefreshingAssignments] =
+    useState<boolean>(false);
   const [cheatSheetOpen, setCheatSheetOpen] = useState<boolean>(false);
   const [isLeftPaneOpen, setIsLeftPaneOpen] = useState<boolean>(() => {
     try {
@@ -261,14 +271,12 @@ export const StudentWorkspacePage: React.FC = () => {
     }
   }, [lang]);
 
-  // Synchronize Monaco Editor theme with global Dark / Light theme
+  // Synchronize Monaco Editor theme with active Atelier surface
   useEffect(() => {
     if (monacoRef.current) {
-      monacoRef.current.editor.setTheme(
-        theme === "dark" ? "chroma-carbon-dark" : "chroma-carbon-light"
-      );
+      monacoRef.current.editor.setTheme(monacoThemeName);
     }
-  }, [theme]);
+  }, [monacoThemeName]);
 
   // Load assignments and student submissions ONCE per user (not on every assignment switch!)
   useEffect(() => {
@@ -276,7 +284,7 @@ export const StudentWorkspacePage: React.FC = () => {
     async function loadWorkspaceData() {
       const [asgnList, subsList] = await Promise.all([
         getAssignments(),
-        user ? getUserSubmissions(user.uid, true) : Promise.resolve([]),
+        user ? getUserSubmissions(user.uid, false) : Promise.resolve([]),
       ]);
       if (!mounted) return;
 
@@ -475,22 +483,6 @@ export const StudentWorkspacePage: React.FC = () => {
       )
     );
   }, [code, selectedAssignment, user]);
-
-  // Flush cloud sync only when leaving page (removed blur flush to avoid quota spikes when switching tabs)
-  useEffect(() => {
-    const handleFlushSync = () => {
-      const cur = codeRef.current;
-      if (!user || !selectedAssignment || isInitialLoadRef.current) return;
-      if (computeCodeHash(cur) !== lastSyncedHashRef.current) {
-        persistCodeToCloud(cur);
-      }
-    };
-
-    window.addEventListener("beforeunload", handleFlushSync);
-    return () => {
-      window.removeEventListener("beforeunload", handleFlushSync);
-    };
-  }, [user, selectedAssignment, persistCodeToCloud]);
 
   // Scroll console to bottom on new output
   useEffect(() => {
@@ -764,7 +756,7 @@ export const StudentWorkspacePage: React.FC = () => {
   const handleSelectAssignment = (asgn: Assignment) => {
     setSelectedAssignment(asgn);
     navigate(`/workspace/${asgn.id}`, { replace: true });
-    setLeftSectionMode("PROBLEM");
+    setExercisePickerOpen(false);
     setRevealedHintsCount(0);
     setTranslatedError(null);
     clearEditorErrorMarkers();
@@ -799,7 +791,49 @@ export const StudentWorkspacePage: React.FC = () => {
     if (autoSaveTimerRef.current) {
       clearTimeout(autoSaveTimerRef.current);
     }
+    if (computeCodeHash(code) === lastSyncedHashRef.current) {
+      setSyncBadge(
+        t("✓ Đã đồng bộ sẵn với Cloud", "✓ Already synced with Cloud")
+      );
+      pushToast(
+        t(
+          "Code hiện tại đã được đồng bộ sẵn trên Cloud.",
+          "Current code is already synced to Cloud."
+        ),
+        "info"
+      );
+      return;
+    }
     await persistCodeToCloud(code);
+  };
+
+  const handleRefreshAssignments = async () => {
+    if (isRefreshingAssignments) return;
+    setIsRefreshingAssignments(true);
+    try {
+      const freshList = await getAssignments(true, false);
+      setAssignments(freshList);
+      if (selectedAssignment) {
+        const updated = freshList.find((a) => a.id === selectedAssignment.id);
+        if (updated) {
+          setSelectedAssignment(updated);
+        }
+      }
+      pushToast(
+        t(
+          `Đã làm mới ${freshList.length} bài tập từ Cloud`,
+          `Refreshed ${freshList.length} exercises from Cloud`
+        ),
+        "success"
+      );
+    } catch {
+      pushToast(
+        t("Không thể làm mới danh sách đề", "Failed to refresh assignments"),
+        "danger"
+      );
+    } finally {
+      setIsRefreshingAssignments(false);
+    }
   };
 
   const handleSubmitAndGrade = async () => {
@@ -858,6 +892,23 @@ export const StudentWorkspacePage: React.FC = () => {
         ),
         "success"
       );
+    }
+
+    const prevSub = userSubmissionsMapRef.current[targetAsgn.id];
+    if (
+      prevSub &&
+      computeCodeHash(prevSub.code || "") === computeCodeHash(submittedCode) &&
+      prevSub.status === finalStatus &&
+      prevSub.passedCount === passedCount &&
+      prevSub.totalCount === totalCount
+    ) {
+      setSyncBadge(
+        t(
+          "✓ Đã lưu kết quả trước đó (không ghi trùng)",
+          "✓ Identical to previous submission (skipped write)"
+        )
+      );
+      return;
     }
 
     await persistCodeToCloud(
@@ -935,86 +986,120 @@ export const StudentWorkspacePage: React.FC = () => {
     }
   };
 
-  // Configure Monaco Editor with Chroma Carbon Dark & Light themes & full Student Python IntelliSense
+  // Configure Monaco Editor with Atelier Swiss themes (Warm Cream / Klein Chalk / Dark Matte)
   const handleEditorMount: OnMount = (editor, monaco) => {
     editorRef.current = editor;
     monacoRef.current = monaco;
 
-    monaco.editor.defineTheme("chroma-carbon-dark", {
+    monaco.editor.defineTheme("atelier-dark-matte", {
       base: "vs-dark",
       inherit: true,
       rules: [
-        { token: "keyword", foreground: "C792EA", fontStyle: "bold" },
-        { token: "string", foreground: "A5E3A0" },
-        { token: "number", foreground: "F5B971" },
-        { token: "comment", foreground: "7C8AA5", fontStyle: "italic" },
-        { token: "identifier", foreground: "E8EDF5" },
-        { token: "type", foreground: "7DCFFF" },
-        { token: "delimiter", foreground: "A9B5C7" },
+        { token: "keyword", foreground: "FF6B47", fontStyle: "bold" },
+        { token: "string", foreground: "2EC492" },
+        { token: "number", foreground: "FACC15" },
+        { token: "comment", foreground: "938F85", fontStyle: "italic" },
+        { token: "identifier", foreground: "F3EFE6" },
+        { token: "type", foreground: "4D79FF" },
+        { token: "delimiter", foreground: "C6C1B6" },
       ],
       colors: {
-        "editor.background": "#0E1627",
-        "editor.foreground": "#E8EDF5",
-        "editorLineNumber.foreground": "#4A5A78",
-        "editorLineNumber.activeForeground": "#8FB0FF",
-        "editorCursor.foreground": "#8FB0FF",
-        "editor.selectionBackground": "#5B8CFF40",
-        "editor.lineHighlightBackground": "#16203A",
+        "editor.background": "#181815",
+        "editor.foreground": "#F3EFE6",
+        "editorLineNumber.foreground": "#6A665E",
+        "editorLineNumber.activeForeground": "#E5411A",
+        "editorCursor.foreground": "#E5411A",
+        "editor.selectionBackground": "#E5411A38",
+        "editor.lineHighlightBackground": "#1C1C19",
         "editor.lineHighlightBorder": "#00000000",
-        "editorIndentGuide.background1": "#1C2742",
-        "editorIndentGuide.activeBackground1": "#31415F",
-        "editorWidget.background": "#111A2E",
-        "editorSuggestWidget.background": "#111A2E",
-        "editorSuggestWidget.border": "#31415F",
-        "editorSuggestWidget.foreground": "#E8EDF5",
-        "editorSuggestWidget.selectedForeground": "#FFFFFF",
-        "editorSuggestWidget.selectedBackground": "#22304A",
-        "editorSuggestWidget.highlightForeground": "#8FB0FF",
-        "editorSuggestWidget.focusHighlightForeground": "#8FB0FF",
-        "list.hoverBackground": "#18233A",
-        "list.focusBackground": "#22304A",
+        "editorIndentGuide.background1": "#262622",
+        "editorIndentGuide.activeBackground1": "#44423C",
+        "editorWidget.background": "#1C1C19",
+        "editorSuggestWidget.background": "#1C1C19",
+        "editorSuggestWidget.border": "#44423C",
+        "editorSuggestWidget.foreground": "#F3EFE6",
+        "editorSuggestWidget.selectedForeground": "#FAF7F0",
+        "editorSuggestWidget.selectedBackground": "#2A2925",
+        "editorSuggestWidget.highlightForeground": "#FF6B47",
+        "editorSuggestWidget.focusHighlightForeground": "#FF6B47",
+        "list.hoverBackground": "#242320",
+        "list.focusBackground": "#2A2925",
       },
     });
 
-    monaco.editor.defineTheme("chroma-carbon-light", {
+    monaco.editor.defineTheme("atelier-warm-cream", {
       base: "vs",
       inherit: true,
       rules: [
-        { token: "keyword", foreground: "7C3AED", fontStyle: "bold" },
-        { token: "string", foreground: "15803D" },
-        { token: "number", foreground: "C2410C" },
-        { token: "comment", foreground: "64748B", fontStyle: "italic" },
-        { token: "identifier", foreground: "0F172A" },
-        { token: "type", foreground: "0369A1" },
-        { token: "delimiter", foreground: "475569" },
+        { token: "keyword", foreground: "C83412", fontStyle: "bold" },
+        { token: "string", foreground: "137A58" },
+        { token: "number", foreground: "B45309" },
+        { token: "comment", foreground: "6A665E", fontStyle: "italic" },
+        { token: "identifier", foreground: "161615" },
+        { token: "type", foreground: "0038FF" },
+        { token: "delimiter", foreground: "3D3B37" },
       ],
       colors: {
-        "editor.background": "#FFFFFF",
-        "editor.foreground": "#0F172A",
-        "editorLineNumber.foreground": "#94A3B8",
-        "editorLineNumber.activeForeground": "#2563EB",
-        "editorCursor.foreground": "#2563EB",
-        "editor.selectionBackground": "#2563EB26",
-        "editor.lineHighlightBackground": "#F1F5FB",
+        "editor.background": "#FAF7F0",
+        "editor.foreground": "#161615",
+        "editorLineNumber.foreground": "#938F85",
+        "editorLineNumber.activeForeground": "#E5411A",
+        "editorCursor.foreground": "#E5411A",
+        "editor.selectionBackground": "#E5411A24",
+        "editor.lineHighlightBackground": "#F3EFE6",
         "editor.lineHighlightBorder": "#00000000",
-        "editorIndentGuide.background1": "#E3E8EF",
-        "editorIndentGuide.activeBackground1": "#CDD5DF",
-        "editorWidget.background": "#FFFFFF",
-        "editorSuggestWidget.background": "#FFFFFF",
-        "editorSuggestWidget.border": "#CDD5DF",
-        "editorSuggestWidget.foreground": "#0F172A",
-        "editorSuggestWidget.selectedForeground": "#0F172A",
-        "editorSuggestWidget.selectedBackground": "#E8EFFF",
-        "editorSuggestWidget.highlightForeground": "#1D4ED8",
-        "editorSuggestWidget.focusHighlightForeground": "#1D4ED8",
-        "list.hoverBackground": "#F1F5FB",
-        "list.focusBackground": "#E8EFFF",
+        "editorIndentGuide.background1": "#E5DFD2",
+        "editorIndentGuide.activeBackground1": "#C9C2B4",
+        "editorWidget.background": "#FAF7F0",
+        "editorSuggestWidget.background": "#FAF7F0",
+        "editorSuggestWidget.border": "#B8B2A6",
+        "editorSuggestWidget.foreground": "#161615",
+        "editorSuggestWidget.selectedForeground": "#161615",
+        "editorSuggestWidget.selectedBackground": "#EAE4D7",
+        "editorSuggestWidget.highlightForeground": "#C83412",
+        "editorSuggestWidget.focusHighlightForeground": "#C83412",
+        "list.hoverBackground": "#F3EFE6",
+        "list.focusBackground": "#EAE4D7",
       },
     });
 
-    monaco.editor.setTheme(
-      theme === "dark" ? "chroma-carbon-dark" : "chroma-carbon-light"
-    );
+    monaco.editor.defineTheme("atelier-klein-chalk", {
+      base: "vs",
+      inherit: true,
+      rules: [
+        { token: "keyword", foreground: "0038FF", fontStyle: "bold" },
+        { token: "string", foreground: "137A58" },
+        { token: "number", foreground: "C83412" },
+        { token: "comment", foreground: "5F6270", fontStyle: "italic" },
+        { token: "identifier", foreground: "121317" },
+        { token: "type", foreground: "002BD1" },
+        { token: "delimiter", foreground: "353742" },
+      ],
+      colors: {
+        "editor.background": "#FAF9F6",
+        "editor.foreground": "#121317",
+        "editorLineNumber.foreground": "#8B8E9C",
+        "editorLineNumber.activeForeground": "#0038FF",
+        "editorCursor.foreground": "#0038FF",
+        "editor.selectionBackground": "#0038FF22",
+        "editor.lineHighlightBackground": "#F2F1EC",
+        "editor.lineHighlightBorder": "#00000000",
+        "editorIndentGuide.background1": "#E2E1D9",
+        "editorIndentGuide.activeBackground1": "#C2C3CC",
+        "editorWidget.background": "#FAF9F6",
+        "editorSuggestWidget.background": "#FAF9F6",
+        "editorSuggestWidget.border": "#B3B5C0",
+        "editorSuggestWidget.foreground": "#121317",
+        "editorSuggestWidget.selectedForeground": "#121317",
+        "editorSuggestWidget.selectedBackground": "#E7E6DF",
+        "editorSuggestWidget.highlightForeground": "#0038FF",
+        "editorSuggestWidget.focusHighlightForeground": "#0038FF",
+        "list.hoverBackground": "#F2F1EC",
+        "list.focusBackground": "#E7E6DF",
+      },
+    });
+
+    monaco.editor.setTheme(monacoThemeName);
 
     // Register comprehensive Python autocomplete, signature help & hover docs
     registerPythonIntellisense(monaco, lang);
@@ -1103,7 +1188,15 @@ export const StudentWorkspacePage: React.FC = () => {
       difficultyFilter === "ALL" ? true : a.difficulty === difficultyFilter;
     const matchesLesson =
       lessonFilter === "ALL" ? true : a.lessonId === lessonFilter;
-    return matchesDiff && matchesLesson;
+    const kw = exerciseSearch.trim().toLowerCase();
+    const matchesSearch = kw
+      ? a.title.toLowerCase().includes(kw) ||
+        a.id.toLowerCase().includes(kw) ||
+        (PYTHON_CURRICULUM_LESSONS.find((l) => l.id === a.lessonId)?.code || "")
+          .toLowerCase()
+          .includes(kw)
+      : true;
+    return matchesDiff && matchesLesson && matchesSearch;
   });
 
   const completedCount = assignments.filter(
@@ -1214,9 +1307,9 @@ export const StudentWorkspacePage: React.FC = () => {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setMobileActivePane(id)}
-                className={`h-9 px-2 text-xs font-semibold flex items-center justify-center gap-1.5 rounded-[8px] transition-colors ${
+                className={`h-9 px-2 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors ${
                   active
-                    ? "bg-brand text-on-brand shadow-card"
+                    ? "bg-brand text-on-brand"
                     : "bg-surface text-secondary hover:text-primary border border-grid"
                 }`}
               >
@@ -1257,166 +1350,27 @@ export const StudentWorkspacePage: React.FC = () => {
                 minSize={20}
                 className="bg-surface flex flex-col h-full min-w-0"
               >
-            {/* Left Pane Header + Difficulty Filter */}
-            <div className="px-4 py-2.5 bg-subtle border-b border-grid space-y-2 shrink-0 font-mono text-xs">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
+            {/* Left Pane Header + Popup Trigger */}
+            <div className="px-4 py-2.5 bg-subtle border-b border-grid shrink-0 font-mono text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
                   <span className="text-brand">◆</span>
-                  <span className=" text-primary font-semibold">
+                  <span className="text-primary font-semibold truncate">
                     {t(
-                      `Danh sách bài tập (${filteredAssignments.length})`,
-                      `EXERCISES (${filteredAssignments.length})`
+                      `Danh sách bài tập (${assignments.length})`,
+                      `EXERCISES (${assignments.length})`
                     )}
                   </span>
                 </div>
                 <button
-                  onClick={() =>
-                    setLeftSectionMode((m) =>
-                      m === "SPLIT" ? "PROBLEM" : "SPLIT"
-                    )
-                  }
-                  className="text-[11px] text-secondary hover:text-primary px-2 py-0.5 border border-grid bg-surface"
+                  type="button"
+                  onClick={() => setExercisePickerOpen(true)}
+                  className="text-[11px] font-semibold text-primary hover:bg-brand hover:text-on-brand hover:border-brand px-2.5 py-1 border border-grid-strong bg-surface transition-colors shrink-0"
                 >
-                  {leftSectionMode === "SPLIT"
-                    ? t("▲ Ẩn danh sách", "▲ Hide list")
-                    : t("▼ Chọn bài khác", "▼ Change exercise")}
+                  {t("⊞ Chọn bài khác", "⊞ Change exercise")}
                 </button>
               </div>
-
-              {/* Filter by Lesson + Filter by Difficulty */}
-              {leftSectionMode === "SPLIT" && (
-                <div className="space-y-1.5">
-                  <select
-                    value={lessonFilter}
-                    onChange={(e) => setLessonFilter(e.target.value)}
-                    className="w-full px-2.5 py-1.5 bg-surface border border-grid text-primary font-mono text-xs focus:outline-none focus:border-brand"
-                  >
-                    <option value="ALL">
-                      📚{" "}
-                      {t(
-                        "Tất cả bài học (Bài 16 → Bài 31)",
-                        "All Lessons (Lesson 16 → 31)"
-                      )}
-                    </option>
-                    {PYTHON_CURRICULUM_LESSONS.map((l) => (
-                      <option key={l.id} value={l.id}>
-                        {lang === "vi"
-                          ? `${l.code}: ${l.titleVi}`
-                          : `${l.code}: ${l.titleEn}`}
-                      </option>
-                    ))}
-                  </select>
-
-                  <div className="grid grid-cols-4 bg-grid gap-[1px] border border-grid text-[11px]">
-                    {(
-                      [
-                        { id: "ALL", label: t("Tất cả", "All") },
-                        { id: "Beginner", label: t("Cơ bản", "Easy") },
-                        { id: "Intermediate", label: t("T.Bình", "Medium") },
-                        { id: "Advanced", label: t("Nâng cao", "Hard") },
-                      ] as const
-                    ).map((tab) => (
-                      <button
-                        key={tab.id}
-                        onClick={() => setDifficultyFilter(tab.id)}
-                        className={`py-1 px-1.5 text-center transition-colors ${
-                          difficultyFilter === tab.id
-                            ? "bg-surface text-brand font-semibold"
-                            : "bg-subtle text-secondary hover:text-primary"
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
-
-            {/* Exercise Selector List (Exposed 1px dividers) */}
-            {leftSectionMode === "SPLIT" && (
-              <div className="max-h-52 overflow-y-auto divide-y divide-grid border-b border-grid shrink-0">
-                {filteredAssignments.map((rawItem, idx) => {
-                  const item = localizeAssignment(rawItem, lang);
-                  const isSelected = selectedAssignment?.id === item.id;
-                  const sub = userSubmissionsMap[item.id];
-                  const glyph = item.glyph || GLYPHS[idx % GLYPHS.length];
-                  const lessonMeta = PYTHON_CURRICULUM_LESSONS.find(
-                    (l) => l.id === rawItem.lessonId
-                  );
-
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => handleSelectAssignment(rawItem)}
-                      className={`w-full text-left px-4 py-3 transition-colors flex items-start justify-between gap-3 ${
-                        isSelected
-                          ? "bg-subtle border-l-2 border-l-brand"
-                          : "bg-surface hover:bg-subtle/60"
-                      }`}
-                    >
-                      <div className="flex items-start gap-2.5 min-w-0">
-                        <span
-                          className={`font-mono text-sm mt-0.5 ${
-                            isSelected ? "text-brand" : "text-muted"
-                          }`}
-                        >
-                          {glyph}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="text-xs font-medium text-primary truncate">
-                            {item.title}
-                          </div>
-                          <div className="flex flex-wrap items-center gap-2 mt-1 font-mono text-[10px]">
-                            {lessonMeta && (
-                              <>
-                                <span className="px-1.5 py-0.2 bg-brand/10 border border-brand/30 text-brand font-semibold">
-                                  {lessonMeta.code}
-                                </span>
-                                <span className="text-muted">•</span>
-                              </>
-                            )}
-                            <span
-                              className={` ${
-                                item.difficulty === "Beginner"
-                                  ? "text-success"
-                                  : item.difficulty === "Intermediate"
-                                  ? "text-warn"
-                                  : "text-brand"
-                              }`}
-                            >
-                              {localizeDifficulty(item.difficulty, lang)}
-                            </span>
-                            <span className="text-muted">•</span>
-                            <span className="text-muted">
-                              {item.testCases.length}{" "}
-                              {t("Test chấm", "Tests")}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Submission Status Badge */}
-                      <div className="font-mono text-[10px] shrink-0 mt-0.5">
-                        {sub?.status === "passed" ? (
-                          <span className="px-1.5 py-0.5 bg-success/10 text-success border border-success/30 font-semibold">
-                            ✓ {t("Đạt", "Passed")}
-                          </span>
-                        ) : sub?.status === "failed" ? (
-                          <span className="px-1.5 py-0.5 bg-brand/10 text-brand border border-brand/30">
-                            ✕ {t("Chưa đạt", "Failed")}
-                          </span>
-                        ) : (
-                          <span className="px-1.5 py-0.5 bg-subtle text-muted border border-grid">
-                            ○ {t("Mới", "Todo")}
-                          </span>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
 
             {/* Problem Description */}
             <div
@@ -1572,7 +1526,7 @@ export const StudentWorkspacePage: React.FC = () => {
                             .map((hint) => (
                               <div
                                 key={hint.level}
-                                className="p-3 rounded-[10px] bg-amber-500/10 border border-amber-500/30 text-xs leading-relaxed animate-in fade-in duration-150"
+                                className="p-3 bg-amber-500/10 border border-amber-500/30 text-xs leading-relaxed animate-in fade-in duration-150"
                               >
                                 <div className="font-bold text-amber-500 mb-1">
                                   {lang === "vi" ? hint.titleVi : hint.titleEn}
@@ -1795,11 +1749,7 @@ export const StudentWorkspacePage: React.FC = () => {
                   <Editor
                     height="100%"
                     language="python"
-                    theme={
-                      theme === "dark"
-                        ? "chroma-carbon-dark"
-                        : "chroma-carbon-light"
-                    }
+                    theme={monacoThemeName}
                     value={code}
                     onChange={(val) => {
                       setCode(val ?? "");
@@ -1931,7 +1881,7 @@ export const StudentWorkspacePage: React.FC = () => {
                           onClick={() => setActiveBottomTab(id)}
                           className={`h-8 px-3 text-[13px] font-semibold flex items-center gap-1.5 shrink-0 transition-colors ${
                             active
-                              ? "bg-surface text-primary shadow-card"
+                              ? "bg-surface text-primary border border-grid-strong"
                               : "text-secondary hover:text-primary"
                           }`}
                         >
@@ -1980,7 +1930,7 @@ export const StudentWorkspacePage: React.FC = () => {
                   <div className="flex-1 overflow-y-auto p-4 font-code text-[13px] leading-relaxed space-y-1 bg-terminal">
                     {/* Feature 4: Friendly Error Translator Banner */}
                     {translatedError && (
-                      <div className="mb-4 p-3.5 bg-danger-soft border border-danger/30 rounded-[12px] font-sans animate-in fade-in duration-200">
+                      <div className="mb-4 p-3.5 bg-danger-soft border border-danger/30 font-sans animate-in fade-in duration-200">
                         <div className="flex items-start justify-between gap-3 pb-2.5 border-b border-danger/20">
                           <div className="flex flex-wrap items-center gap-2 font-mono">
                             <span className="px-1.5 py-0.5 bg-danger text-white rounded font-bold text-[10px]">
@@ -2912,8 +2862,9 @@ export const StudentWorkspacePage: React.FC = () => {
 
       {/* Modal: Input values for Step-by-Step Tracer */}
       {traceInputModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-md bg-surface border-2 border-amber-500 shadow-2xl p-5 font-mono text-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 animate-in fade-in duration-150">
+          <div className="relative w-full max-w-md bg-surface border border-grid-strong p-5 font-mono text-xs">
+            <CornerCrosshairs />
             <div className="flex items-center justify-between pb-3 border-b border-grid">
               <div className="flex items-center gap-2 font-bold text-amber-500 text-sm">
                 <span>🔍</span>
@@ -2980,6 +2931,218 @@ export const StudentWorkspacePage: React.FC = () => {
           </div>
         </div>
       )}
+      {/* Modal: Exercise Picker Popup */}
+      <Modal
+        isOpen={exercisePickerOpen}
+        onClose={() => setExercisePickerOpen(false)}
+        title={t("Chọn bài tập thực hành", "Select Python Exercise")}
+        badgeLabel={t(
+          `ĐÃ ĐẠT ${completedCount}/${assignments.length} BÀI`,
+          `COMPLETED ${completedCount}/${assignments.length}`
+        )}
+        maxWidthClass="max-w-3xl"
+      >
+        <div className="space-y-3 font-mono text-xs">
+          {/* Search + Lesson Filter + Difficulty Tabs */}
+          <div className="space-y-2">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <div className="sm:col-span-6 relative">
+                <Search
+                  size={14}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none"
+                />
+                <input
+                  type="text"
+                  value={exerciseSearch}
+                  onChange={(e) => setExerciseSearch(e.target.value)}
+                  placeholder={t(
+                    "Tìm tên bài hoặc mã bài (VD: 19.6)...",
+                    "Search title or ID (e.g. 19.6)..."
+                  )}
+                  className="w-full h-9 pl-9 pr-3 bg-background border border-grid-strong text-primary text-xs focus:outline-none focus:border-brand"
+                />
+              </div>
+              <div className="sm:col-span-6">
+                <select
+                  value={lessonFilter}
+                  onChange={(e) => setLessonFilter(e.target.value)}
+                  className="w-full h-9 px-2.5 bg-background border border-grid-strong text-primary font-mono text-xs focus:outline-none focus:border-brand"
+                >
+                  <option value="ALL">
+                    📚{" "}
+                    {t(
+                      "Tất cả bài học (Bài 16 → Bài 31)",
+                      "All Lessons (Lesson 16 → 31)"
+                    )}
+                  </option>
+                  {PYTHON_CURRICULUM_LESSONS.map((l) => (
+                    <option key={l.id} value={l.id}>
+                      {lang === "vi"
+                        ? `${l.code}: ${l.titleVi}`
+                        : `${l.code}: ${l.titleEn}`}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-4 bg-grid gap-[1px] border border-grid-strong text-[11px]">
+              {(
+                [
+                  { id: "ALL", label: t("Tất cả", "All") },
+                  { id: "Beginner", label: t("Cơ bản", "Easy") },
+                  { id: "Intermediate", label: t("T.Bình", "Medium") },
+                  { id: "Advanced", label: t("Nâng cao", "Hard") },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setDifficultyFilter(tab.id)}
+                  className={`py-2 px-1.5 text-center transition-colors ${
+                    difficultyFilter === tab.id
+                      ? "bg-primary text-ink-inverse font-semibold"
+                      : "bg-subtle text-secondary hover:text-primary"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 text-[11px] text-muted">
+            <span>
+              {t(
+                `Hiển thị ${filteredAssignments.length} / ${assignments.length} bài tập`,
+                `Showing ${filteredAssignments.length} / ${assignments.length} exercises`
+              )}
+            </span>
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={handleRefreshAssignments}
+                disabled={isRefreshingAssignments}
+                title={t(
+                  "Tải lại danh sách đề bài mới nhất từ Cloud (1 Read)",
+                  "Reload latest assignments from Cloud (1 Read)"
+                )}
+                className="inline-flex items-center gap-1 text-secondary hover:text-primary font-semibold disabled:opacity-50"
+              >
+                <RefreshCw
+                  size={12}
+                  className={isRefreshingAssignments ? "animate-spin" : ""}
+                />
+                <span>{t("Làm mới đề", "Refresh")}</span>
+              </button>
+              {(exerciseSearch || lessonFilter !== "ALL" || difficultyFilter !== "ALL") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setExerciseSearch("");
+                    setLessonFilter("ALL");
+                    setDifficultyFilter("ALL");
+                  }}
+                  className="text-brand-text hover:underline font-semibold"
+                >
+                  {t("↺ Xóa bộ lọc", "↺ Clear filters")}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Scrollable Exposed-Hairline Exercise List */}
+          <div className="max-h-[56vh] overflow-y-auto divide-y divide-grid border border-grid">
+            {filteredAssignments.length === 0 ? (
+              <div className="p-8 text-center text-muted">
+                {t(
+                  "Không tìm thấy bài tập nào phù hợp.",
+                  "No matching exercises found."
+                )}
+              </div>
+            ) : (
+              filteredAssignments.map((rawItem, idx) => {
+                const item = localizeAssignment(rawItem, lang);
+                const isSelected = selectedAssignment?.id === item.id;
+                const sub = userSubmissionsMap[item.id];
+                const glyph = item.glyph || GLYPHS[idx % GLYPHS.length];
+                const lessonMeta = PYTHON_CURRICULUM_LESSONS.find(
+                  (l) => l.id === rawItem.lessonId
+                );
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => handleSelectAssignment(rawItem)}
+                    className={`w-full text-left px-4 py-3 transition-colors flex items-start justify-between gap-3 ${
+                      isSelected
+                        ? "bg-subtle border-l-2 border-l-brand"
+                        : "bg-surface hover:bg-subtle/70"
+                    }`}
+                  >
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <span
+                        className={`font-mono text-sm mt-0.5 shrink-0 ${
+                          isSelected ? "text-brand" : "text-muted"
+                        }`}
+                      >
+                        {glyph}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-xs sm:text-[13px] font-semibold text-primary">
+                          {item.title}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 mt-1 font-mono text-[10px]">
+                          {lessonMeta && (
+                            <>
+                              <span className="px-1.5 py-0.2 bg-brand/10 border border-brand/30 text-brand-text font-semibold">
+                                {lessonMeta.code}
+                              </span>
+                              <span className="text-muted">•</span>
+                            </>
+                          )}
+                          <span
+                            className={
+                              item.difficulty === "Beginner"
+                                ? "text-success"
+                                : item.difficulty === "Intermediate"
+                                ? "text-warn"
+                                : "text-brand-text"
+                            }
+                          >
+                            {localizeDifficulty(item.difficulty, lang)}
+                          </span>
+                          <span className="text-muted">•</span>
+                          <span className="text-muted">
+                            {item.testCases.length} {t("Test chấm", "Tests")}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="font-mono text-[10px] shrink-0 mt-0.5">
+                      {sub?.status === "passed" ? (
+                        <span className="px-1.5 py-0.5 bg-success-soft text-success border border-success/40 font-semibold">
+                          ✓ {t("Đạt", "Passed")}
+                        </span>
+                      ) : sub?.status === "failed" ? (
+                        <span className="px-1.5 py-0.5 bg-brand-soft text-brand-text border border-brand/40">
+                          ✕ {t("Chưa đạt", "Failed")}
+                        </span>
+                      ) : (
+                        <span className="px-1.5 py-0.5 bg-subtle text-muted border border-grid">
+                          ○ {t("Mới", "Todo")}
+                        </span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };

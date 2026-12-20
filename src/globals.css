@@ -3,91 +3,142 @@
 @tailwind utilities;
 
 /* ==========================================================================
-   COCODE DESIGN SYSTEM v2 — "Học dễ nhìn"
-   - Font giao diện: Be Vietnam Pro (dấu tiếng Việt rõ nét)
-   - Font code: JetBrains Mono
-   - Bảng màu trung tính dịu mắt + màu nhấn xanh dương
-   - Bo góc mềm, viền nhạt, bóng đổ nhẹ
+   ATELIER SWISS DESIGN SYSTEM — Tactile Swiss Grid Minimalism & Cutting Mat
+   - Zero-Radius Precision Geometry (0px corners, 1px hairline rules, + marks)
+   - Three Canonical Archival Surfaces: Warm Cream | Klein Chalk | Dark Matte
+   - Upright SIL OFL Typography: Space Grotesk · Inter · JetBrains Mono
+   - Subtle Matte Paper Grain (0.036 light / 0.045 dark) + A4 Print Baseline
    ========================================================================== */
 
 @layer base {
-  :root {
-    --font-sans: "Be Vietnam Pro", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-    --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  :root,
+  [data-surface="warm-cream"] {
+    /* Canonical Atelier Swiss Tokens */
+    --surface-base: #F3EFE6;
+    --surface-alt: #EAE4D7;
+    --surface-elevated: #FAF7F0;
+    --ink: #161615;
+    --ink-soft: #3D3B37;
+    --ink-muted: #6A665E;
+    --ink-inverse: #F3EFE6;
+    --accent: #E5411A;
+    --accent-hover: #C83412;
+    --accent-contrast: #FAF7F0;
+    --accent-secondary: #0038FF;
+    --accent-soft: rgba(229, 65, 26, 0.09);
+    --rule: rgba(22, 22, 21, 0.14);
+    --rule-strong: rgba(22, 22, 21, 0.34);
+    --rule-grid: rgba(22, 22, 21, 0.055);
+    --portrait-bg: radial-gradient(circle at 50% 34%, #F2EDE2 0%, #E4DDD0 100%);
+    --font-display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-    --bg-primary: #f5f7fb;
-    --bg-canvas: #f5f7fb;
-    --bg-surface: #ffffff;
-    --bg-subtle: #eef2f7;
-    --bg-terminal: #fbfcfe;
-    --border-grid: #e3e8ef;
-    --border-strong: #cdd5df;
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #64748b;
-    --accent-brand: #2563eb;
-    --accent-brand-hover: #1d4ed8;
-    --accent-brand-soft: #e8efff;
-    --accent-brand-text: #1d4ed8;
-    --accent-on-brand: #ffffff;
-    --accent-success: #059669;
-    --accent-success-soft: #e6f6ef;
-    --accent-warn: #d97706;
-    --accent-warn-soft: #fdf3e2;
-    --accent-danger: #dc2626;
-    --accent-danger-soft: #fdecec;
-    --term-fg: #1e293b;
-    --term-border: #e3e8ef;
+    /* Semantic App Mappings */
+    --bg-primary: var(--surface-base);
+    --bg-canvas: var(--surface-base);
+    --bg-surface: var(--surface-elevated);
+    --bg-subtle: var(--surface-alt);
+    --bg-terminal: var(--surface-elevated);
+    --border-grid: var(--rule);
+    --border-strong: var(--rule-strong);
+    --text-primary: var(--ink);
+    --text-secondary: var(--ink-soft);
+    --text-muted: var(--ink-muted);
+    --accent-brand: var(--accent);
+    --accent-brand-hover: var(--accent-hover);
+    --accent-brand-soft: var(--accent-soft);
+    --accent-brand-text: #C83412;
+    --accent-on-brand: var(--accent-contrast);
+    --accent-success: #137A58;
+    --accent-success-soft: rgba(19, 122, 88, 0.1);
+    --accent-warn: #B45309;
+    --accent-warn-soft: rgba(180, 83, 9, 0.1);
+    --accent-danger: #C81E1E;
+    --accent-danger-soft: rgba(200, 30, 30, 0.09);
+    --term-fg: var(--ink);
+    --term-border: var(--rule);
 
-    --radius-lg: 14px;
-    --radius-md: 10px;
-    --radius-sm: 8px;
-    --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.06);
-    --shadow-pop: 0 10px 30px -10px rgba(15, 23, 42, 0.25);
-    --ring: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    --radius-lg: 0px;
+    --radius-md: 0px;
+    --radius-sm: 0px;
+    --shadow-card: none;
+    --shadow-pop: none;
+    --ring: 0 0 0 2px var(--accent);
   }
 
+  [data-surface="klein-chalk"] {
+    --surface-base: #F2F1EC;
+    --surface-alt: #E7E6DF;
+    --surface-elevated: #FAF9F6;
+    --ink: #121317;
+    --ink-soft: #353742;
+    --ink-muted: #5F6270;
+    --ink-inverse: #F2F1EC;
+    --accent: #0038FF;
+    --accent-hover: #002BD1;
+    --accent-contrast: #FAF9F6;
+    --accent-secondary: #E5411A;
+    --accent-soft: rgba(0, 56, 255, 0.08);
+    --rule: rgba(18, 19, 23, 0.14);
+    --rule-strong: rgba(18, 19, 23, 0.36);
+    --rule-grid: rgba(18, 19, 23, 0.055);
+    --portrait-bg: radial-gradient(circle at 50% 34%, #F1F0EB 0%, #E2E1D9 100%);
+
+    --accent-brand-text: #0038FF;
+    --accent-success: #137A58;
+    --accent-success-soft: rgba(19, 122, 88, 0.1);
+    --accent-warn: #B45309;
+    --accent-warn-soft: rgba(180, 83, 9, 0.1);
+    --accent-danger: #C81E1E;
+    --accent-danger-soft: rgba(200, 30, 30, 0.09);
+  }
+
+  [data-surface="dark-matte"],
   .dark {
-    --bg-primary: #0b1120;
-    --bg-canvas: #0b1120;
-    --bg-surface: #111a2e;
-    --bg-subtle: #18233a;
-    --bg-terminal: #0a0f1c;
-    --border-grid: #22304a;
-    --border-strong: #31415f;
-    --text-primary: #e8edf5;
-    --text-secondary: #a9b5c7;
-    --text-muted: #8391a7;
-    --accent-brand: #5b8cff;
-    --accent-brand-hover: #7aa2ff;
-    --accent-brand-soft: rgba(91, 140, 255, 0.14);
-    --accent-brand-text: #8fb0ff;
-    --accent-on-brand: #0b1120;
-    --accent-success: #34d399;
-    --accent-success-soft: rgba(52, 211, 153, 0.13);
-    --accent-warn: #fbbf24;
-    --accent-warn-soft: rgba(251, 191, 36, 0.13);
-    --accent-danger: #f87171;
-    --accent-danger-soft: rgba(248, 113, 113, 0.13);
-    --term-fg: #dbe4f0;
-    --term-border: #22304a;
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-pop: 0 12px 32px -8px rgba(0, 0, 0, 0.6);
-    --ring: 0 0 0 3px rgba(91, 140, 255, 0.35);
+    --surface-base: #121210;
+    --surface-alt: #181815;
+    --surface-elevated: #1C1C19;
+    --ink: #F3EFE6;
+    --ink-soft: #C6C1B6;
+    --ink-muted: #938F85;
+    --ink-inverse: #121210;
+    --accent: #E5411A;
+    --accent-hover: #FF552D;
+    --accent-contrast: #FAF7F0;
+    --accent-secondary: #4D79FF;
+    --accent-soft: rgba(229, 65, 26, 0.15);
+    --rule: rgba(243, 239, 230, 0.14);
+    --rule-strong: rgba(243, 239, 230, 0.34);
+    --rule-grid: rgba(243, 239, 230, 0.045);
+    /* Locked Warm Cream portrait backdrop */
+    --portrait-bg: radial-gradient(circle at 50% 34%, #F2EDE2 0%, #E4DDD0 100%);
+
+    --accent-brand-text: #FF6B47;
+    --accent-success: #2EC492;
+    --accent-success-soft: rgba(46, 196, 146, 0.14);
+    --accent-warn: #FACC15;
+    --accent-warn-soft: rgba(250, 204, 21, 0.14);
+    --accent-danger: #FF6B5E;
+    --accent-danger-soft: rgba(255, 107, 94, 0.14);
   }
 
-  * {
+  *,
+  *::before,
+  *::after {
     box-sizing: border-box;
+    border-radius: 0 !important;
   }
 
   html {
+    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     overflow-x: clip;
   }
 
   body {
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
+    background-color: var(--surface-base);
+    color: var(--ink);
     font-family: var(--font-sans);
     font-size: 15px;
     line-height: 1.55;
@@ -98,13 +149,11 @@
     overflow-x: clip;
   }
 
-  /* Bo góc mềm cho mọi điều khiển tương tác */
-  button,
-  input,
-  select,
-  textarea,
-  a[class*="px-"] {
-    border-radius: var(--radius-sm);
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-style: normal !important;
   }
 
   button,
@@ -127,13 +176,14 @@
   }
 
   :focus-visible {
-    outline: none;
-    box-shadow: var(--ring);
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+    box-shadow: none;
   }
 
   ::selection {
-    background: var(--accent-brand-soft);
-    color: var(--text-primary);
+    background: var(--accent);
+    color: var(--accent-contrast);
   }
 
   code,
@@ -143,45 +193,42 @@
   }
 }
 
-/* --------------------------------------------------------------------------
-   Làm dịu phong cách "terminal" cũ: nhãn nhỏ dạng mono IN HOA được hiển thị
-   bằng font giao diện, giãn chữ vừa phải → dễ đọc hơn nhiều với tiếng Việt.
-   Phần code thật (editor, console, <pre>) vẫn giữ font mono.
-   -------------------------------------------------------------------------- */
-.font-mono {
-  font-family: var(--font-sans);
+/* ==========================================================================
+   TYPOGRAPHY SCALE (UPRIGHT SIL OFL)
+   ========================================================================== */
+.font-display {
+  font-family: var(--font-display);
+  font-style: normal !important;
 }
-.font-mono.uppercase,
-.uppercase {
-  letter-spacing: 0.02em !important;
-}
-.font-mono.uppercase {
-  font-weight: 600;
-}
-pre,
-pre *,
-code,
+.font-mono,
+.mono,
 .code-font,
 .font-code {
-  font-family: var(--font-mono) !important;
+  font-family: var(--font-mono);
 }
 
-/* Typography */
 .text-hero {
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1.12;
-  letter-spacing: -0.025em;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
   font-weight: 700;
 }
 .text-h2 {
-  font-size: 1.75rem;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-size: 1.65rem;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
   font-weight: 700;
 }
 .text-h3 {
+  font-family: var(--font-display);
+  font-style: normal;
   font-size: 1.125rem;
-  line-height: 1.4;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
   font-weight: 600;
 }
 .text-body {
@@ -189,15 +236,18 @@ code,
   line-height: 1.65;
 }
 .text-mono-sm {
+  font-family: var(--font-mono);
   font-size: 0.75rem;
   line-height: 1.3;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
 }
 .text-mono-xs {
+  font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1.3;
   font-weight: 600;
+  letter-spacing: 0.05em;
 }
 .text-mono-code {
   font-family: var(--font-mono);
@@ -205,239 +255,341 @@ code,
   line-height: 1.55;
 }
 
-/* Nền hoạ tiết cũ: chuyển thành nền phẳng nhẹ nhàng */
-.bg-dot-matrix,
-.bg-diagonal-stripes,
-.bg-stipple {
-  background-image: none !important;
+/* ==========================================================================
+   ATELIER SWISS GEOMETRY, CROSSHAIRS & PAPER CRAFT
+   ========================================================================== */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
 }
 
-/* Scrollbar mảnh, bo tròn */
+.eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Corner Calibration Crosshairs (+) */
+.crosshair {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  pointer-events: none;
+  opacity: 0.52;
+  z-index: 3;
+}
+.crosshair::before,
+.crosshair::after {
+  content: "";
+  position: absolute;
+  background: var(--ink);
+}
+.crosshair::before {
+  top: 5px;
+  left: 0;
+  width: 11px;
+  height: 1px;
+}
+.crosshair::after {
+  left: 5px;
+  top: 0;
+  height: 11px;
+  width: 1px;
+}
+.crosshair--accent::before,
+.crosshair--accent::after {
+  background: var(--accent);
+}
+.crosshair--tl { top: 6px; left: 6px; }
+.crosshair--tr { top: 6px; right: 6px; }
+.crosshair--bl { bottom: 6px; left: 6px; }
+.crosshair--br { bottom: 6px; right: 6px; }
+
+/* Square Cutting Mat Grid Background (1:1 square on mobile <= 760px & frames) */
+.swiss-square-grid-bg {
+  background-image:
+    linear-gradient(to right, var(--rule-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--rule-grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Dotted Drafting Stage */
+.bg-dot-matrix {
+  background-image: radial-gradient(var(--rule-strong) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.bg-diagonal-stripes,
+.bg-stipple {
+  background-image:
+    linear-gradient(to right, var(--rule-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--rule-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Subtle Archival Matte Grain Overlay (Zero Haze) */
+.matte-grain-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256' viewBox='0 0 256 256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  opacity: 0.036;
+  mix-blend-mode: multiply;
+}
+[data-surface="dark-matte"] .matte-grain-overlay,
+.dark .matte-grain-overlay {
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+}
+
+/* Crisp Architectural Scrollbars */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--surface-alt);
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
-  border-radius: 999px;
-  border: 3px solid transparent;
-  background-clip: content-box;
+  background: var(--rule-strong);
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
-  background-clip: content-box;
+  background: var(--ink-muted);
 }
 
 /* ==========================================================================
-   COMPONENTS
+   COMPONENTS — HAIRLINE EXPOSED-GRID SYSTEM
    ========================================================================== */
 @layer components {
   .card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-grid);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
+    background: var(--surface-elevated);
+    border: 1px solid var(--rule-strong);
+    box-shadow: none;
   }
   .card-interactive {
-    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    transition: border-color 140ms ease, background-color 140ms ease;
   }
   .card-interactive:hover {
-    border-color: var(--accent-brand);
-    box-shadow: var(--shadow-pop);
+    border-color: var(--ink);
+    background: var(--surface-alt);
   }
 
-  /* Buttons */
+  /* Sharp Hairline Buttons */
   .btn {
-    font-family: var(--font-sans);
+    font-family: var(--font-mono);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.45rem;
-    height: 2.5rem;
-    padding: 0 1rem;
-    border-radius: var(--radius-sm);
+    height: 2.35rem;
+    padding: 0 0.95rem;
     border: 1px solid transparent;
-    font-size: 0.875rem;
+    font-size: 0.75rem;
     font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     line-height: 1;
     white-space: nowrap;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
-      box-shadow 0.15s ease;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+  .btn svg {
+    flex-shrink: 0;
   }
   .btn:disabled,
   .btn[aria-disabled="true"] {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
   }
   .btn-sm {
-    height: 2.125rem;
-    padding: 0 0.8rem;
-    font-size: 0.8125rem;
+    height: 2rem;
+    padding: 0 0.7rem;
+    font-size: 0.7rem;
   }
   .btn-icon {
     padding: 0;
-    width: 2.125rem;
+    width: 2rem;
   }
   .btn-primary {
-    background: var(--accent-brand);
-    color: var(--accent-on-brand);
+    background: var(--ink);
+    color: var(--ink-inverse);
+    border-color: var(--ink);
   }
   .btn-primary:hover:not(:disabled) {
-    background: var(--accent-brand-hover);
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-contrast);
   }
   .btn-secondary {
-    background: var(--bg-surface);
-    border-color: var(--border-strong);
-    color: var(--text-primary);
+    background: var(--surface-elevated);
+    border-color: var(--rule-strong);
+    color: var(--ink);
   }
   .btn-secondary:hover:not(:disabled) {
-    background: var(--bg-subtle);
+    border-color: var(--ink);
+    background: var(--surface-alt);
   }
   .btn-ghost {
     background: transparent;
-    color: var(--text-secondary);
+    color: var(--ink-soft);
+    border-color: transparent;
   }
   .btn-ghost:hover:not(:disabled) {
-    background: var(--bg-subtle);
-    color: var(--text-primary);
+    background: var(--surface-alt);
+    color: var(--ink);
   }
   .btn-success {
     background: var(--accent-success);
-    color: #fff;
+    border-color: var(--accent-success);
+    color: #FAF7F0;
   }
   .btn-success:hover:not(:disabled) {
-    filter: brightness(0.95);
+    filter: brightness(0.92);
   }
   .btn-danger {
     background: var(--accent-danger-soft);
+    border-color: var(--accent-danger);
     color: var(--accent-danger);
   }
+  .btn-danger:hover:not(:disabled) {
+    background: var(--accent-danger);
+    color: #FAF7F0;
+  }
 
-  /* Chips / Badges */
+  /* Hairline Chips / Tags (Zero-Radius Architectural Stamps) */
   .chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.15rem 0.55rem;
-    border-radius: 999px;
-    font-size: 0.75rem;
+    gap: 0.35rem;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
     font-weight: 600;
-    line-height: 1.4;
-    background: var(--bg-subtle);
-    color: var(--text-secondary);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    line-height: 1.3;
+    background: var(--surface-alt);
+    color: var(--ink-soft);
     white-space: nowrap;
   }
   .chip-brand {
-    background: var(--accent-brand-soft);
+    background: var(--accent-soft);
+    border-color: var(--accent);
     color: var(--accent-brand-text);
   }
   .chip-success {
     background: var(--accent-success-soft);
+    border-color: var(--accent-success);
     color: var(--accent-success);
   }
   .chip-warn {
     background: var(--accent-warn-soft);
+    border-color: var(--accent-warn);
     color: var(--accent-warn);
   }
   .chip-danger {
     background: var(--accent-danger-soft);
+    border-color: var(--accent-danger);
     color: var(--accent-danger);
   }
   .chip-neutral {
-    background: var(--bg-subtle);
-    color: var(--text-secondary);
+    background: var(--surface-alt);
+    border-color: var(--rule);
+    color: var(--ink-soft);
   }
 
   /* Form controls */
   .input {
     display: block;
     height: 2.5rem;
-    padding: 0 0.85rem;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-sm);
-    color: var(--text-primary);
+    padding: 0 0.8rem;
+    background: var(--surface-base);
+    border: 1px solid var(--rule-strong);
+    color: var(--ink);
     font-size: 0.9rem;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: border-color 140ms ease, background-color 140ms ease;
   }
   textarea.input {
     height: auto;
-    padding: 0.6rem 0.85rem;
+    padding: 0.6rem 0.8rem;
   }
   .input::placeholder {
-    color: var(--text-muted);
+    color: var(--ink-muted);
   }
   .input:focus {
     outline: none;
-    border-color: var(--accent-brand);
-    box-shadow: var(--ring);
+    border-color: var(--accent);
+    background: var(--surface-elevated);
   }
 
   /* Segmented tabs */
   .segmented {
     display: flex;
-    gap: 0.25rem;
-    padding: 0.25rem;
-    background: var(--bg-subtle);
-    border: 1px solid var(--border-grid);
-    border-radius: var(--radius-md);
+    gap: 0;
+    padding: 0;
+    background: var(--surface-alt);
+    border: 1px solid var(--rule-strong);
   }
   .segmented-item {
-    border-radius: calc(var(--radius-md) - 3px);
-    transition: background-color 0.15s ease, color 0.15s ease;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: background-color 140ms ease, color 140ms ease;
   }
   .segmented-item:hover {
-    color: var(--text-primary);
+    color: var(--ink);
   }
   .segmented-item[aria-selected="true"] {
-    background: var(--bg-surface);
-    color: var(--text-primary);
-    box-shadow: var(--shadow-card);
+    background: var(--ink);
+    color: var(--ink-inverse);
   }
 
   .status-dot {
     display: inline-block;
-    width: 8px;
-    height: 8px;
-    border-radius: 999px;
+    width: 6px;
+    height: 6px;
     background: currentColor;
-  }
-
-  /* Khung nhỏ phổ biến (bentocell, panels) có bo góc */
-  .rounded-control {
-    border-radius: var(--radius-sm);
+    flex-shrink: 0;
   }
 }
 
-/* Lớp tương thích với các class cũ */
+/* Compatibility layers aligned to Atelier Hairline Rules */
 .neo-box,
 .neo-box-sm,
 .neo-card-interactive {
-  border: 1px solid var(--border-grid);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--rule-strong);
   box-shadow: none;
 }
 .neo-card-interactive {
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 140ms ease, background-color 140ms ease;
 }
 .neo-card-interactive:hover {
-  border-color: var(--accent-brand);
+  border-color: var(--accent);
+  background-color: var(--surface-alt);
 }
 .neo-btn {
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  font-family: var(--font-mono);
+  border: 1px solid var(--rule-strong);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-/* Hiệu ứng xuất hiện nhẹ */
+/* Subtle entrance */
 @keyframes fade-in {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(3px);
   }
   to {
     opacity: 1;
@@ -446,7 +598,7 @@ code,
 }
 .animate-in,
 .fade-in {
-  animation: fade-in 0.2s ease-out both;
+  animation: fade-in 0.18s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -459,71 +611,48 @@ code,
 }
 
 /* ==========================================================================
-   MONACO SUGGEST WIDGET
+   MONACO SUGGEST WIDGET — SHARP ATELIER SURFACE ALIGNMENT
    ========================================================================== */
 .monaco-editor .suggest-widget {
-  border-radius: 10px !important;
+  border-radius: 0 !important;
   overflow: hidden;
-  box-shadow: var(--shadow-pop) !important;
+  box-shadow: none !important;
+  background-color: var(--surface-elevated) !important;
+  border: 1px solid var(--rule-strong) !important;
+  color: var(--ink) !important;
 }
-:root:not(.dark) .monaco-editor .suggest-widget {
-  background-color: #ffffff !important;
-  border: 1px solid #cdd5df !important;
-  color: #0f172a !important;
-}
-:root:not(.dark) .monaco-editor .suggest-widget .monaco-list-row .label-name {
-  color: #0f172a !important;
+.monaco-editor .suggest-widget .monaco-list-row .label-name {
+  color: var(--ink) !important;
   font-weight: 600 !important;
 }
-:root:not(.dark) .monaco-editor .suggest-widget .monaco-list-row .label-description,
-:root:not(.dark) .monaco-editor .suggest-widget .monaco-list-row .type-label {
-  color: #475569 !important;
+.monaco-editor .suggest-widget .monaco-list-row .label-description,
+.monaco-editor .suggest-widget .monaco-list-row .type-label {
+  color: var(--ink-muted) !important;
   opacity: 1 !important;
 }
-:root:not(.dark) .monaco-editor .suggest-widget .monaco-list-row .highlight {
-  color: #1d4ed8 !important;
+.monaco-editor .suggest-widget .monaco-list-row .highlight {
+  color: var(--accent-brand-text) !important;
   font-weight: 700 !important;
 }
-:root:not(.dark) .monaco-editor .suggest-widget .monaco-list-row.focused,
-:root:not(.dark) .monaco-editor .suggest-widget .monaco-list-row.selected {
-  background-color: #e8efff !important;
-}
-.dark .monaco-editor .suggest-widget {
-  background-color: #111a2e !important;
-  border: 1px solid #31415f !important;
-  color: #e8edf5 !important;
-}
-.dark .monaco-editor .suggest-widget .monaco-list-row.focused,
-.dark .monaco-editor .suggest-widget .monaco-list-row.selected {
-  background-color: #22304a !important;
-}
-.dark .monaco-editor .suggest-widget .monaco-list-row .label-description {
-  color: #a9b5c7 !important;
+.monaco-editor .suggest-widget .monaco-list-row.focused,
+.monaco-editor .suggest-widget .monaco-list-row.selected {
+  background-color: var(--accent-soft) !important;
 }
 
-/* Nội dung code/output thật luôn dùng font mono */
-.font-mono.whitespace-pre-wrap,
-.font-mono.whitespace-pre,
-.font-mono.break-all,
-.font-code {
-  font-family: var(--font-mono) !important;
-}
-
-/* Highlight dòng lỗi Python trong Monaco Editor */
+/* Highlight Python error line in Monaco Editor */
 .monaco-error-line-highlight {
-  background-color: rgba(239, 68, 68, 0.16) !important;
-  border-left: 3px solid #ef4444 !important;
+  background-color: rgba(229, 65, 26, 0.14) !important;
+  border-left: 3px solid #E5411A !important;
 }
 .monaco-error-glyph-margin {
-  background-color: #ef4444;
-  border-radius: 999px;
-  width: 8px !important;
-  height: 8px !important;
+  background-color: #E5411A;
+  width: 7px !important;
+  height: 7px !important;
   margin-left: 6px;
   margin-top: 7px;
 }
 
-/* Tiện ích tối ưu giao diện Mobile */
+/* Mobile Utilities */
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -533,4 +662,36 @@ code,
 }
 .safe-pb {
   padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+}
+
+/* ==========================================================================
+   CLEAN WHITE A4 PRINT BASELINE
+   ========================================================================== */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  :root,
+  [data-surface] {
+    --surface-base: #FFFFFF;
+    --surface-alt: #F5F5F3;
+    --surface-elevated: #FAF9F6;
+    --ink: #111111;
+    --ink-soft: #2D2D2D;
+    --ink-muted: #555555;
+    --rule: #CCCCCC;
+    --rule-strong: #222222;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #111111 !important;
+  }
+
+  .no-print,
+  .matte-grain-overlay {
+    display: none !important;
+  }
 }

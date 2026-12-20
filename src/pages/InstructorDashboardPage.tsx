@@ -40,9 +40,11 @@ import { usePyodide } from "../hooks/usePyodide";
 import {
   deleteAssignmentById,
   deleteUserById,
-  getAllSubmissions,
   getAllUsers,
   getAssignments,
+  getLastSubmissionsSyncTime,
+  getSubmissionsByClass,
+  getSubmissionsDelta,
   pushAssignmentsToCloud,
   saveAssignment,
   seedCloudFirestoreData,
@@ -194,6 +196,10 @@ export const InstructorDashboardPage: React.FC = () => {
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [lastSubSyncAt, setLastSubSyncAt] = useState<string | null>(() =>
+    getLastSubmissionsSyncTime()
+  );
+  const [isSyncingClass, setIsSyncingClass] = useState<boolean>(false);
   const [firebaseModalOpen, setFirebaseModalOpen] = useState<boolean>(false);
 
   // --- TAB: ASSIGNMENTS (STUDIO) STATE ---
@@ -275,17 +281,40 @@ export const InstructorDashboardPage: React.FC = () => {
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [isFormDirty]);
 
-  const loadDashboardData = async (forceRefresh: boolean = false) => {
+  const loadDashboardData = async (
+    forceFull: boolean = false,
+    notify: boolean = false
+  ) => {
     try {
       setIsLoading(true);
-      const [asgnData, subData, usrData] = await Promise.all([
-        getAssignments(true, true),
-        getAllSubmissions(forceRefresh),
-        getAllUsers(forceRefresh),
+      const [asgnData, deltaRes, usrData] = await Promise.all([
+        getAssignments(forceFull, true),
+        getSubmissionsDelta(forceFull),
+        getAllUsers(forceFull),
       ]);
       setAssignments(asgnData);
-      setSubmissions(subData);
+      setSubmissions(deltaRes.submissions);
       setUsers(usrData);
+      setLastSubSyncAt(deltaRes.lastSyncedAt);
+      if (notify) {
+        if (deltaRes.mode === "delta") {
+          pushToast(
+            t(
+              `Đã cập nhật Delta: +${deltaRes.fetchedCount} bài nộp mới`,
+              `Delta synced: +${deltaRes.fetchedCount} updated submissions`
+            ),
+            "success"
+          );
+        } else {
+          pushToast(
+            t(
+              `Đã tải toàn bộ ${deltaRes.submissions.length} bài nộp`,
+              `Loaded all ${deltaRes.submissions.length} submissions`
+            ),
+            "success"
+          );
+        }
+      }
     } catch (err) {
       console.error("[InstructorDashboard] Load error:", err);
       pushToast(t("Lỗi tải dữ liệu", "Failed to load dashboard data"), "danger");
@@ -294,8 +323,32 @@ export const InstructorDashboardPage: React.FC = () => {
     }
   };
 
+  const handleFetchSingleClass = async (className: string) => {
+    if (!className || className === "ALL" || isSyncingClass) return;
+    setIsSyncingClass(true);
+    try {
+      const res = await getSubmissionsByClass(className, true);
+      setSubmissions(res.submissions);
+      pushToast(
+        t(
+          `Đã tải riêng lớp ${className} (${res.fetchedCount} Reads)`,
+          `Loaded class ${className} (${res.fetchedCount} reads)`
+        ),
+        "success"
+      );
+    } catch (err) {
+      console.error("[InstructorDashboard] Class sync error:", err);
+      pushToast(
+        t(`Lỗi tải riêng lớp ${className}`, `Failed to load class ${className}`),
+        "danger"
+      );
+    } finally {
+      setIsSyncingClass(false);
+    }
+  };
+
   useEffect(() => {
-    loadDashboardData(true);
+    loadDashboardData(false, false);
   }, []);
 
   const studentList = useMemo(() => {
@@ -724,6 +777,7 @@ export const InstructorDashboardPage: React.FC = () => {
       if (res.assignments) setAssignments(res.assignments);
       if (res.users) setUsers(res.users);
       if (res.submissions) setSubmissions(res.submissions);
+      setLastSubSyncAt(getLastSubmissionsSyncTime());
       pushToast(
         t(
           `Đã đồng bộ từ Cloud: ${res.assignmentsCount} bài tập, ${res.usersCount} tài khoản, ${res.submissionsCount} bài nộp`,
@@ -1067,6 +1121,22 @@ export const InstructorDashboardPage: React.FC = () => {
                   ? t("Firebase Cloud: Đã kết nối", "Firebase Cloud: Connected")
                   : t("Chế độ Offline LocalStorage", "Local Offline Mode")}
               </span>
+              {lastSubSyncAt && (
+                <span
+                  className="chip chip-neutral font-mono tabular-nums text-[10px]"
+                  title={t(
+                    "Lần đồng bộ bài nộp gần nhất",
+                    "Last submissions sync time"
+                  )}
+                >
+                  {t("Đồng bộ:", "Synced:")}{" "}
+                  {(() => {
+                    const d = new Date(lastSubSyncAt);
+                    if (Number.isNaN(d.getTime())) return lastSubSyncAt;
+                    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+                  })()}
+                </span>
+              )}
             </div>
             <p className="text-xs text-muted mt-1">
               {t(
@@ -1079,8 +1149,11 @@ export const InstructorDashboardPage: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => loadDashboardData(true)}
-              title={t("Làm mới dữ liệu từ hệ thống", "Refresh all data")}
+              onClick={() => loadDashboardData(false, true)}
+              title={t(
+                "Đồng bộ Delta — chỉ tải các bài nộp mới cập nhật kể từ lần trước",
+                "Delta sync — only fetch submissions updated since last sync"
+              )}
               className="btn btn-secondary btn-sm"
             >
               <RefreshCw
@@ -1311,7 +1384,7 @@ export const InstructorDashboardPage: React.FC = () => {
                 aria-selected={isSel}
                 onClick={() => setActiveTab(tab)}
                 className={`segmented-item flex-1 min-w-[140px] sm:min-w-[150px] px-3 py-2.5 text-xs sm:text-sm font-semibold whitespace-nowrap shrink-0 flex items-center justify-center gap-2 ${
-                  isSel ? "text-primary bg-surface shadow-sm" : "text-secondary"
+                  isSel ? "text-primary bg-surface border border-grid-strong" : "text-secondary"
                 }`}
               >
                 <Icon size={16} />
@@ -1767,6 +1840,29 @@ export const InstructorDashboardPage: React.FC = () => {
                       </option>
                     ))}
                   </select>
+                  {subClassFilter !== "ALL" && subClassFilter !== "Lớp khác" && (
+                    <button
+                      type="button"
+                      onClick={() => handleFetchSingleClass(subClassFilter)}
+                      disabled={isSyncingClass}
+                      className="btn btn-ghost btn-sm mt-1.5 h-7 px-2 text-[11px] font-mono inline-flex items-center gap-1.5"
+                      title={t(
+                        "Chỉ truy vấn bài nộp của lớp đang chọn để tiết kiệm lượt đọc",
+                        "Query only submissions for the selected class to save reads"
+                      )}
+                    >
+                      <RefreshCw
+                        size={11}
+                        className={isSyncingClass ? "animate-spin" : ""}
+                      />
+                      <span>
+                        {t(
+                          `Tải riêng lớp ${subClassFilter}`,
+                          `Load class ${subClassFilter}`
+                        )}
+                      </span>
+                    </button>
+                  )}
                 </div>
 
                 {/* Filter Lesson */}

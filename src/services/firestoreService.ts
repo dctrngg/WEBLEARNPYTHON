@@ -30,8 +30,36 @@ const LS_USERS_KEY = "chroma_py_users_v9";
 const LS_ASSIGNMENTS_KEY = "chroma_py_assignments_v17_145";
 const LS_SUBMISSIONS_KEY = "chroma_py_submissions_v11";
 const LS_ASSIGNMENTS_CACHED_AT_KEY = "chroma_py_asgn_cache_time_v17";
-// Cache 3 phút ở localStorage: chỉ tốn 1 Read (__bundle__) khi hết hạn, giúp học sinh luôn thấy đề mới nhất của Admin
-const ASSIGNMENTS_CACHE_TTL_MS = 3 * 60 * 1000;
+// Cache 6 giờ ở localStorage: chỉ tốn 1 Read (__bundle__) khi hết hạn, có nút "Làm mới đề" cho học sinh khi cần cập nhật ngay
+const ASSIGNMENTS_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+const LS_USERS_CACHED_AT_KEY = "chroma_py_users_cache_time_v1";
+const USERS_CACHE_TTL_MS = 30 * 60 * 1000;
+const LS_SUBMISSIONS_DELTA_SYNC_AT_KEY = "chroma_py_subs_delta_sync_at_v1";
+const LS_USER_SUBS_CACHED_AT_PREFIX = "chroma_py_user_subs_sync_v1_";
+const USER_SUBS_CACHE_TTL_MS = 30 * 60 * 1000;
+const userSubmissionsMemCache = new Map<
+  string,
+  { syncedAt: number; items: Submission[] }
+>();
+
+function computeLatestUpdatedAt(list: Submission[]): string {
+  let max = "";
+  for (const s of list) {
+    const ts = s.updatedAt || "";
+    if (ts && ts > max) {
+      max = ts;
+    }
+  }
+  return max || new Date().toISOString();
+}
+
+export function getLastSubmissionsSyncTime(): string | null {
+  try {
+    return localStorage.getItem(LS_SUBMISSIONS_DELTA_SYNC_AT_KEY);
+  } catch {
+    return null;
+  }
+}
 /** Document gói toàn bộ danh sách bài tập vào 1 doc duy nhất (1 Read thay vì 145 Reads!) */
 const ASSIGNMENTS_BUNDLE_DOC_ID = "__bundle__";
 /** Document gói các bản chỉnh sửa & câu hỏi ôn tập tùy chỉnh của giáo viên (1 Read / 1 Write) */
@@ -369,17 +397,32 @@ export async function findUserByUsername(
 }
 
 export async function getAllUsers(forceServer: boolean = false): Promise<UserProfile[]> {
+  if (!forceServer) {
+    const cachedAt = parseInt(
+      localStorage.getItem(LS_USERS_CACHED_AT_KEY) || "0",
+      10
+    );
+    if (cachedAt > 0 && Date.now() - cachedAt < USERS_CACHE_TTL_MS) {
+      const cached = readLocalList<UserProfile>(LS_USERS_KEY);
+      if (cached.length > 0) {
+        return cached;
+      }
+    }
+  }
+
   if (isFirebaseConfigured && db) {
     try {
       const snap = await fetchDocs(collection(db, "users"), forceServer);
       if (!snap.empty) {
         const users = snap.docs.map(normalizeUserDoc);
         writeLocalList(LS_USERS_KEY, users);
+        localStorage.setItem(LS_USERS_CACHED_AT_KEY, Date.now().toString());
         return users;
       } else {
         const seeded = await seedCloudFirestoreData();
         if (seeded.success) {
           writeLocalList(LS_USERS_KEY, INITIAL_USERS);
+          localStorage.setItem(LS_USERS_CACHED_AT_KEY, Date.now().toString());
           return INITIAL_USERS;
         }
       }
@@ -467,7 +510,7 @@ export async function getAssignments(
 ): Promise<Assignment[]> {
   ensureLocalSeed();
 
-  // 1. Cache cục bộ (TTL: 12 giờ) để tiết kiệm tối đa lượt đọc Firestore cho học sinh
+  // 1. Cache cục bộ (TTL: 6 giờ) để tiết kiệm tối đa lượt đọc Firestore cho học sinh
   if (!forceRefresh) {
     const cachedAt = parseInt(
       localStorage.getItem(LS_ASSIGNMENTS_CACHED_AT_KEY) || "0",
@@ -854,6 +897,35 @@ export async function saveSubmission(
     list.unshift(merged);
   }
   writeLocalList(LS_SUBMISSIONS_KEY, list);
+
+  // Đồng bộ memory cache & timestamp để chuyển trang /blueprint <-> /workspace không tốn thêm Read
+  const cachedEntry = userSubmissionsMemCache.get(submission.userId);
+  if (cachedEntry) {
+    const nextItems = [...cachedEntry.items];
+    const memIdx = nextItems.findIndex((s) => s.id === docId);
+    if (memIdx >= 0) {
+      nextItems[memIdx] = merged;
+    } else {
+      nextItems.unshift(merged);
+    }
+    userSubmissionsMemCache.set(submission.userId, {
+      syncedAt: cachedEntry.syncedAt,
+      items: sortSubmissionsDesc(nextItems),
+    });
+  } else {
+    const userItems = sortSubmissionsDesc(
+      list.filter((s) => s.userId === submission.userId)
+    );
+    userSubmissionsMemCache.set(submission.userId, {
+      syncedAt: Date.now(),
+      items: userItems,
+    });
+  }
+  const userSyncKey = LS_USER_SUBS_CACHED_AT_PREFIX + submission.userId;
+  if (localStorage.getItem(userSyncKey)) {
+    localStorage.setItem(userSyncKey, Date.now().toString());
+  }
+
   return cloudSyncFailed ? { ...merged, _cloudSyncFailed: true } : merged;
 }
 
@@ -865,6 +937,10 @@ export async function getAllSubmissions(
       const snap = await fetchDocs(collection(db, "submissions"), forceServer);
       const list = sortSubmissionsDesc(snap.docs.map(normalizeSubmissionDoc));
       writeLocalList(LS_SUBMISSIONS_KEY, list);
+      localStorage.setItem(
+        LS_SUBMISSIONS_DELTA_SYNC_AT_KEY,
+        computeLatestUpdatedAt(list)
+      );
       return list;
     } catch (err) {
       console.warn("[Firestore] Fallback to local submissions list:", err);
@@ -877,13 +953,172 @@ export async function getAllSubmissions(
   );
 }
 
+/**
+ * Đồng bộ gia tăng (Delta Sync) bảng submissions cho Admin bằng truy vấn 1 trường `updatedAt > lastSyncIso`
+ * (KHÔNG cần composite index trong Firestore). Tự động fallback tải toàn bộ ở lần đầu hoặc khi `forceFull = true`.
+ */
+export async function getSubmissionsDelta(
+  forceFull: boolean = false
+): Promise<{
+  submissions: Submission[];
+  fetchedCount: number;
+  mode: "full" | "delta" | "cache";
+  lastSyncedAt: string | null;
+}> {
+  if (!isFirebaseConfigured || !db) {
+    ensureLocalSeed();
+    return {
+      submissions: sortSubmissionsDesc(
+        readLocalList<Submission>(LS_SUBMISSIONS_KEY)
+      ),
+      fetchedCount: 0,
+      mode: "cache",
+      lastSyncedAt: getLastSubmissionsSyncTime(),
+    };
+  }
+
+  const lastSyncIso = getLastSubmissionsSyncTime();
+  const cached = readLocalList<Submission>(LS_SUBMISSIONS_KEY);
+
+  if (!forceFull && lastSyncIso && cached.length > 0) {
+    try {
+      const q = query(
+        collection(db, "submissions"),
+        where("updatedAt", ">", lastSyncIso)
+      );
+      const snap = await fetchDocs(q, true);
+      const incoming = snap.docs.map(normalizeSubmissionDoc);
+
+      const mergedMap = new Map<string, Submission>();
+      for (const s of cached) {
+        if (s.id) mergedMap.set(s.id, s);
+      }
+      for (const s of incoming) {
+        if (s.id) mergedMap.set(s.id, s);
+      }
+      const merged = sortSubmissionsDesc(Array.from(mergedMap.values()));
+      writeLocalList(LS_SUBMISSIONS_KEY, merged);
+
+      let nextSyncIso = lastSyncIso;
+      for (const s of incoming) {
+        const ts = s.updatedAt || "";
+        if (ts && ts > nextSyncIso) {
+          nextSyncIso = ts;
+        }
+      }
+      localStorage.setItem(LS_SUBMISSIONS_DELTA_SYNC_AT_KEY, nextSyncIso);
+
+      return {
+        submissions: merged,
+        fetchedCount: incoming.length,
+        mode: "delta",
+        lastSyncedAt: nextSyncIso,
+      };
+    } catch (err) {
+      console.warn(
+        "[Firestore] Delta sync submissions failed, fallback to cache:",
+        err
+      );
+      return {
+        submissions: sortSubmissionsDesc(cached),
+        fetchedCount: 0,
+        mode: "cache",
+        lastSyncedAt: lastSyncIso,
+      };
+    }
+  }
+
+  const all = await getAllSubmissions(true);
+  return {
+    submissions: all,
+    fetchedCount: all.length,
+    mode: "full",
+    lastSyncedAt: getLastSubmissionsSyncTime(),
+  };
+}
+
+/**
+ * Tải riêng bài nộp của 1 lớp học bằng truy vấn 1 trường `userClassName == className`
+ * (KHÔNG cần composite index trong Firestore) và hợp nhất vào cache local.
+ */
+export async function getSubmissionsByClass(
+  className: string,
+  forceServer: boolean = true
+): Promise<{ submissions: Submission[]; fetchedCount: number }> {
+  const cached = readLocalList<Submission>(LS_SUBMISSIONS_KEY);
+
+  if (!isFirebaseConfigured || !db) {
+    ensureLocalSeed();
+    return {
+      submissions: sortSubmissionsDesc(cached),
+      fetchedCount: 0,
+    };
+  }
+
+  try {
+    const q = query(
+      collection(db, "submissions"),
+      where("userClassName", "==", className)
+    );
+    const snap = await fetchDocs(q, forceServer);
+    const incoming = snap.docs.map(normalizeSubmissionDoc);
+
+    const mergedMap = new Map<string, Submission>();
+    for (const s of cached) {
+      if (s.id) mergedMap.set(s.id, s);
+    }
+    for (const s of incoming) {
+      if (s.id) mergedMap.set(s.id, s);
+    }
+    const mergedAll = sortSubmissionsDesc(Array.from(mergedMap.values()));
+    writeLocalList(LS_SUBMISSIONS_KEY, mergedAll);
+
+    return {
+      submissions: mergedAll,
+      fetchedCount: incoming.length,
+    };
+  } catch (err) {
+    console.warn(
+      `[Firestore] Fetch submissions for class ${className} failed, fallback to local:`,
+      err
+    );
+    return {
+      submissions: sortSubmissionsDesc(cached),
+      fetchedCount: 0,
+    };
+  }
+}
+
 export async function getUserSubmissions(
   userId: string,
-  forceServer: boolean = true
+  forceServer: boolean = false
 ): Promise<Submission[]> {
+  const syncKey = LS_USER_SUBS_CACHED_AT_PREFIX + userId;
+
+  if (!forceServer) {
+    const memEntry = userSubmissionsMemCache.get(userId);
+    if (memEntry && Date.now() - memEntry.syncedAt < USER_SUBS_CACHE_TTL_MS) {
+      return memEntry.items;
+    }
+
+    const cachedAt = parseInt(localStorage.getItem(syncKey) || "0", 10);
+    if (cachedAt > 0 && Date.now() - cachedAt < USER_SUBS_CACHE_TTL_MS) {
+      const cachedSubs = sortSubmissionsDesc(
+        readLocalList<Submission>(LS_SUBMISSIONS_KEY).filter(
+          (s) => s.userId === userId
+        )
+      );
+      userSubmissionsMemCache.set(userId, {
+        syncedAt: cachedAt,
+        items: cachedSubs,
+      });
+      return cachedSubs;
+    }
+  }
+
   if (isFirebaseConfigured && db) {
     try {
-      // Query có filter userId giúp chỉ đọc đúng bài nộp của học sinh, không đọc toàn trường
+      // Query 1 trường userId giúp chỉ đọc đúng bài nộp của học sinh, không đọc toàn trường
       const q = query(
         collection(db, "submissions"),
         where("userId", "==", userId)
@@ -891,11 +1126,17 @@ export async function getUserSubmissions(
       const snap = await fetchDocs(q, forceServer);
       const remoteSubs = sortSubmissionsDesc(snap.docs.map(normalizeSubmissionDoc));
 
-      // Mirror bài nộp của học sinh này vào localStorage để đồng nhất với Cloud
+      // Mirror bài nộp của học sinh này vào localStorage + memory cache để đồng nhất với Cloud
       const localOthers = readLocalList<Submission>(LS_SUBMISSIONS_KEY).filter(
         (s) => s.userId !== userId
       );
       writeLocalList(LS_SUBMISSIONS_KEY, [...remoteSubs, ...localOthers]);
+      const now = Date.now();
+      localStorage.setItem(syncKey, now.toString());
+      userSubmissionsMemCache.set(userId, {
+        syncedAt: now,
+        items: remoteSubs,
+      });
       return remoteSubs;
     } catch (err) {
       console.warn("[Firestore] Query user submissions error, fallback to local:", err);
@@ -906,5 +1147,5 @@ export async function getUserSubmissions(
   const list: Submission[] = JSON.parse(
     localStorage.getItem(LS_SUBMISSIONS_KEY) || "[]"
   );
-  return list.filter((s) => s.userId === userId);
+  return sortSubmissionsDesc(list.filter((s) => s.userId === userId));
 }

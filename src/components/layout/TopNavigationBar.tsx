@@ -2,17 +2,17 @@ import React from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   BookOpen,
-  ClipboardCheck,
   Code2,
   LayoutDashboard,
   LogOut,
-  Moon,
-  Sun,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
-import { useTheme } from "../../contexts/ThemeContext";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { PyodideEngineState } from "../../types/ide";
+import {
+  AtelierBrandGlyph,
+  SurfaceSwitcher,
+} from "../ui/AtelierPrimitives";
 
 interface TopNavigationBarProps {
   breadcrumb?: string;
@@ -23,7 +23,7 @@ interface TopNavigationBarProps {
   onOpenCheatSheet?: () => void;
 }
 
-/** Chữ cái đầu của tên để làm avatar */
+/** Initial letter of student/teacher name for square stamp badge */
 function initialsOf(name: string): string {
   const parts = name.trim().split(/\s+/).filter((w) => /\p{L}/u.test(w));
   if (parts.length === 0) return "?";
@@ -33,7 +33,6 @@ function initialsOf(name: string): string {
 
 export const TopNavigationBar: React.FC<TopNavigationBarProps> = () => {
   const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const { lang, toggleLanguage, t } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
@@ -48,50 +47,48 @@ export const TopNavigationBar: React.FC<TopNavigationBarProps> = () => {
   };
 
   const navItem = (active: boolean) =>
-    `h-9 px-3 inline-flex items-center gap-2 text-sm font-semibold transition-colors ${
+    `h-[52px] px-3.5 inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] border-r border-grid transition-colors relative ${
       active
-        ? "bg-brand-soft text-brand-text"
-        : "text-secondary hover:text-primary hover:bg-subtle"
+        ? "bg-subtle text-primary after:content-[''] after:absolute after:bottom-0 after:inset-x-0 after:h-[2px] after:bg-brand"
+        : "text-secondary hover:text-primary hover:bg-subtle/60"
     }`;
 
   return (
     <>
-      <header className="h-12 md:h-14 bg-surface/95 backdrop-blur border-b border-grid px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3 select-none shrink-0 z-30">
-        <div className="flex items-center gap-2 sm:gap-5 min-w-0">
+      <header className="no-print h-[52px] bg-surface border-b border-grid-strong px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3 select-none shrink-0 z-30">
+        <div className="flex items-center min-w-0 h-full">
           <Link
             to="/"
-            className="flex items-center gap-2 shrink-0 text-primary"
-            aria-label="CoCode"
+            className="flex items-center gap-2.5 shrink-0 text-primary pr-3 sm:pr-4 md:border-r md:border-grid h-full"
+            aria-label="CocoCode"
           >
-            <span className="w-8 h-8 rounded-[9px] bg-brand text-on-brand grid place-items-center font-bold text-sm shadow-card">
-              Py
-            </span>
-            <span className="flex flex-col leading-tight">
-              <span className="font-bold text-[15px]">CoCode</span>
-              <span className="hidden md:inline text-[11px] text-muted">
-                {t("Python Tin học 10", "Python · Grade 10")}
+            <AtelierBrandGlyph size="md" />
+            <span className="flex flex-col leading-none">
+              <span className="font-display font-bold text-[15px] tracking-[-0.02em] uppercase">
+                CocoCode
+              </span>
+              <span className="hidden sm:inline font-mono text-[9.5px] tracking-[0.1em] uppercase text-muted mt-0.5">
+                {t("PY10 · ATELIER", "PY10 · ATELIER")}
               </span>
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1" aria-label={t("Điều hướng chính", "Main")}>
+          <nav
+            className="hidden md:flex items-center h-full"
+            aria-label={t("Điều hướng chính", "Main")}
+          >
             <Link to="/" className={navItem(isBlueprintRoute)}>
-              <BookOpen size={16} />
+              <span className="text-brand-text text-[10px]">01</span>
+              <BookOpen size={14} className="shrink-0" />
               <span>{t("Bài học", "Lessons")}</span>
             </Link>
             <NavLink
               to="/workspace"
               className={({ isActive }) => navItem(isActive)}
             >
-              <Code2 size={16} />
+              <span className="text-brand-text text-[10px]">02</span>
+              <Code2 size={14} className="shrink-0" />
               <span>{t("Luyện code", "Practice")}</span>
-            </NavLink>
-            <NavLink
-              to="/exam-review"
-              className={({ isActive }) => navItem(isActive)}
-            >
-              <ClipboardCheck size={16} />
-              <span>{t("Ôn thi HK1", "HK1 Exam")}</span>
             </NavLink>
             {isAdmin && (
               <NavLink
@@ -100,54 +97,49 @@ export const TopNavigationBar: React.FC<TopNavigationBarProps> = () => {
                   navItem(isActive || location.pathname.startsWith("/instructor"))
                 }
               >
-                <LayoutDashboard size={16} />
+                <span className="text-brand-text text-[10px]">03</span>
+                <LayoutDashboard size={14} className="shrink-0" />
                 <span>{t("Quản lý lớp", "Teacher")}</span>
               </NavLink>
             )}
           </nav>
         </div>
 
-        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <SurfaceSwitcher />
+
           <button
             type="button"
             onClick={toggleLanguage}
             title={t("Chuyển ngôn ngữ", "Switch language")}
-            className="btn btn-ghost btn-sm px-2 sm:px-2.5 text-xs"
+            className="h-8 px-2 border border-grid-strong bg-surface hover:bg-subtle font-mono text-[10px] font-semibold tracking-wider uppercase inline-flex items-center gap-1 transition-colors"
           >
-            <span className={lang === "vi" ? "text-brand-text" : "text-muted"}>VI</span>
-            <span className="text-muted">/</span>
-            <span className={lang === "en" ? "text-brand-text" : "text-muted"}>EN</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            title={
-              theme === "dark"
-                ? t("Chuyển sang giao diện sáng", "Switch to light")
-                : t("Chuyển sang giao diện tối", "Switch to dark")
-            }
-            aria-label={t("Đổi giao diện sáng/tối", "Toggle theme")}
-            className="btn btn-ghost btn-sm btn-icon"
-          >
-            {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+            <span className={lang === "vi" ? "text-brand-text" : "text-muted"}>
+              VI
+            </span>
+            <span className="text-grid-strong">/</span>
+            <span className={lang === "en" ? "text-brand-text" : "text-muted"}>
+              EN
+            </span>
           </button>
 
           {user ? (
-            <div className="flex items-center gap-1.5 sm:gap-2 pl-1.5 sm:pl-2 ml-0.5 sm:ml-1 border-l border-grid">
+            <div className="flex items-center gap-1.5 sm:gap-2 pl-2 border-l border-grid">
               <span
-                className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full grid place-items-center text-xs sm:text-sm font-bold shrink-0 ${
-                  isAdmin ? "bg-warn-soft text-warn" : "bg-brand-soft text-brand-text"
+                className={`w-8 h-8 border border-grid-strong grid place-items-center font-mono text-xs font-bold shrink-0 ${
+                  isAdmin
+                    ? "bg-warn-soft text-warn border-warn"
+                    : "bg-primary text-ink-inverse"
                 }`}
-                aria-hidden
+                aria-hidden="true"
               >
                 {initialsOf(user.displayName)}
               </span>
-              <span className="hidden sm:flex flex-col leading-tight max-w-[180px] min-w-0">
-                <span className="text-sm font-semibold text-primary truncate">
+              <span className="hidden sm:flex flex-col leading-tight max-w-[160px] min-w-0">
+                <span className="text-xs font-semibold text-primary truncate">
                   {user.displayName}
                 </span>
-                <span className="text-[11px] text-muted truncate">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-muted truncate">
                   {isAdmin
                     ? t("Giáo viên", "Teacher")
                     : `${t("Lớp", "Class")} ${user.className || "—"}`}
@@ -158,9 +150,9 @@ export const TopNavigationBar: React.FC<TopNavigationBarProps> = () => {
                 onClick={handleLogout}
                 title={t("Đăng xuất", "Log out")}
                 aria-label={t("Đăng xuất", "Log out")}
-                className="btn btn-ghost btn-sm btn-icon"
+                className="h-8 w-8 border border-grid hover:border-grid-strong hover:bg-subtle text-secondary hover:text-primary grid place-items-center transition-colors shrink-0"
               >
-                <LogOut size={16} />
+                <LogOut size={14} />
               </button>
             </div>
           ) : (
@@ -174,58 +166,49 @@ export const TopNavigationBar: React.FC<TopNavigationBarProps> = () => {
       {/* Fixed Mobile Bottom Navigation Bar */}
       <nav
         aria-label={t("Điều hướng di động", "Mobile navigation")}
-        className="fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur border-t border-grid safe-pb md:hidden"
+        className="no-print fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-grid-strong safe-pb md:hidden"
       >
-        <div className={`grid ${isAdmin ? "grid-cols-4" : "grid-cols-3"}`}>
+        <div
+          className={`grid divide-x divide-grid ${
+            isAdmin ? "grid-cols-3" : "grid-cols-2"
+          }`}
+        >
           <Link
             to="/"
-            className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold transition-colors ${
+            className={`flex flex-col items-center justify-center gap-0.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors relative ${
               isBlueprintRoute
-                ? "text-brand-text bg-brand-soft/60"
+                ? "text-primary bg-subtle before:content-[''] before:absolute before:top-0 before:inset-x-0 before:h-[2px] before:bg-brand"
                 : "text-secondary hover:text-primary"
             }`}
           >
-            <BookOpen size={18} />
+            <BookOpen size={16} className="shrink-0" />
             <span>{t("Bài học", "Lessons")}</span>
           </Link>
           <NavLink
             to="/workspace"
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold transition-colors ${
+              `flex flex-col items-center justify-center gap-0.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors relative ${
                 isActive
-                  ? "text-brand-text bg-brand-soft/60"
+                  ? "text-primary bg-subtle before:content-[''] before:absolute before:top-0 before:inset-x-0 before:h-[2px] before:bg-brand"
                   : "text-secondary hover:text-primary"
               }`
             }
           >
-            <Code2 size={18} />
+            <Code2 size={16} className="shrink-0" />
             <span>{t("Luyện code", "Practice")}</span>
-          </NavLink>
-          <NavLink
-            to="/exam-review"
-            className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold transition-colors ${
-                isActive
-                  ? "text-brand-text bg-brand-soft/60"
-                  : "text-secondary hover:text-primary"
-              }`
-            }
-          >
-            <ClipboardCheck size={18} />
-            <span>{t("Ôn thi HK1", "HK1 Exam")}</span>
           </NavLink>
           {isAdmin && (
             <NavLink
               to="/admin"
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-semibold transition-colors ${
+                `flex flex-col items-center justify-center gap-0.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors relative ${
                   isActive || location.pathname.startsWith("/instructor")
-                    ? "text-brand-text bg-brand-soft/60"
+                    ? "text-primary bg-subtle before:content-[''] before:absolute before:top-0 before:inset-x-0 before:h-[2px] before:bg-brand"
                     : "text-secondary hover:text-primary"
                 }`
               }
             >
-              <LayoutDashboard size={18} />
+              <LayoutDashboard size={16} className="shrink-0" />
               <span>{t("Quản lý", "Admin")}</span>
             </NavLink>
           )}

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { TopNavigationBar } from "../components/layout/TopNavigationBar";
+import { CuttingMatFrame } from "../components/ui/AtelierPrimitives";
 import { MarkdownRenderer } from "../components/ui/MarkdownRenderer";
 import { PythonCheatSheetModal } from "../components/ui/PythonCheatSheetModal";
 import { QuizSection } from "../components/ui/QuizSection";
@@ -71,7 +72,7 @@ export const BlueprintPage: React.FC = () => {
       const list = await getAssignments();
       setAssignments(list);
       if (user) {
-        const subs = await getUserSubmissions(user.uid);
+        const subs = await getUserSubmissions(user.uid, false);
         const map: Record<string, Submission> = {};
         subs.forEach((s) => {
           map[s.assignmentId] = s;
@@ -154,97 +155,101 @@ export const BlueprintPage: React.FC = () => {
         onOpenCheatSheet={() => setCheatSheetOpen(true)}
       />
 
-      <main className="flex-1 w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-5 space-y-5">
-        {/* MINIMALIST HEADER BAR (CHROMA RETRO-MINIMALIST) */}
-        <section className="neo-box bg-surface p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="px-2.5 py-1 bg-brand text-white font-mono text-xs font-bold">
-              TIN HỌC 10
-            </span>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-primary">
-              {t("Lý Thuyết & Thực Hành Python", "Python Theory & Practice")}
-            </h1>
-            <span className="text-secondary font-mono text-xs hidden md:inline">
-              (Bài 16 → 31)
-            </span>
-          </div>
-
-          <div className="w-full lg:w-auto flex flex-wrap items-center gap-2 font-mono text-xs sm:text-sm">
-            {/* Tab switch */}
-            <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center border border-grid bg-subtle">
-              <button
-                onClick={() => setActiveSectionTab("curriculum")}
-                className={`px-3 py-2 sm:py-1.5 font-bold transition-colors text-center ${
-                  activeSectionTab === "curriculum"
-                    ? "bg-brand text-white"
-                    : "text-secondary hover:text-primary hover:bg-surface"
-                }`}
-              >
-                📚 {t("Lý thuyết", "Theory")}
-              </button>
-              <button
-                onClick={() => setActiveSectionTab("all_exercises")}
-                className={`px-3 py-2 sm:py-1.5 font-bold transition-colors text-center ${
-                  activeSectionTab === "all_exercises"
-                    ? "bg-brand text-white"
-                    : "text-secondary hover:text-primary hover:bg-surface"
-                }`}
-              >
-                🗂 {t(`${assignments.length} Bài tập`, `${assignments.length} Tasks`)}
-              </button>
-            </div>
-
-            {/* Progress pill (Code + Quiz) */}
-            <div className="flex-1 sm:flex-initial flex items-center justify-center sm:justify-start gap-2 px-3 py-1.5 bg-canvas border border-grid text-xs">
-              <span className="text-secondary font-semibold">
-                {t("Code:", "Code:")}
-              </span>
-              <strong className="text-success tabular-nums">
-                {passedTotalCount}/{assignments.length}
-              </strong>
-              <div className="w-12 sm:w-14 h-2 bg-subtle border border-grid overflow-hidden">
-                <div
-                  className="h-full bg-success transition-all duration-300"
-                  style={{
-                    width: `${
-                      assignments.length > 0
-                        ? (passedTotalCount / assignments.length) * 100
-                        : 0
-                    }%`,
-                  }}
-                />
+      <main className="flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-5 space-y-5">
+        {/* CALIBRATED ATELIER CUTTING MAT HEADER BAND */}
+        <CuttingMatFrame
+          compact
+          stamp="ATELIER · CURRICULUM · PY10"
+          telemetryLabel={`${t("CHƯƠNG TRÌNH TIN HỌC 10", "GRADE 10 CURRICULUM")} · ${PYTHON_CURRICULUM_LESSONS.length} ${t("CHUYÊN ĐỀ", "MODULES")}`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0">
+              <div className="eyebrow mb-2">
+                <span className="eyebrow-dot" />
+                <span>TIN HỌC 10 · BÀI 16 → 31</span>
               </div>
-              {totalQuizCount > 0 && (
-                <>
-                  <span className="text-grid-strong">|</span>
-                  <span className="text-secondary font-semibold">
-                    {t("TN:", "Quiz:")}
-                  </span>
-                  <strong className="text-brand tabular-nums">
-                    {totalQuizAnswered}/{totalQuizCount}
-                  </strong>
-                </>
-              )}
+              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-primary">
+                {t("Lý Thuyết & Thực Hành Python", "Python Theory & Practice")}
+              </h1>
             </div>
 
-            {/* Quick Open IDE */}
-            <Link
-              to={
-                activeLessonExercises[0]
-                  ? `/workspace/${activeLessonExercises[0].id}`
-                  : "/workspace"
-              }
-              className="neo-btn px-3 sm:px-3.5 py-1.5 bg-surface text-brand hover:bg-brand hover:text-white font-bold transition-colors flex items-center gap-1"
-            >
-              <span>▶</span>
-              <span>{t("Phòng IDE", "IDE")}</span>
-            </Link>
+            <div className="w-full lg:w-auto flex flex-wrap items-center gap-2 font-mono text-xs">
+              {/* Hairline Tab Switch */}
+              <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center border border-grid-strong bg-subtle">
+                <button
+                  onClick={() => setActiveSectionTab("curriculum")}
+                  className={`px-3 py-2 sm:py-1.5 font-semibold uppercase tracking-[0.05em] transition-colors text-center ${
+                    activeSectionTab === "curriculum"
+                      ? "bg-primary text-ink-inverse"
+                      : "text-secondary hover:text-primary hover:bg-surface"
+                  }`}
+                >
+                  01 {t("Lý thuyết", "Theory")}
+                </button>
+                <button
+                  onClick={() => setActiveSectionTab("all_exercises")}
+                  className={`px-3 py-2 sm:py-1.5 font-semibold uppercase tracking-[0.05em] border-l border-grid-strong transition-colors text-center ${
+                    activeSectionTab === "all_exercises"
+                      ? "bg-primary text-ink-inverse"
+                      : "text-secondary hover:text-primary hover:bg-surface"
+                  }`}
+                >
+                  02 {t(`${assignments.length} Bài tập`, `${assignments.length} Tasks`)}
+                </button>
+              </div>
+
+              {/* Progress Telemetry Bar (Code + Quiz) */}
+              <div className="flex-1 sm:flex-initial flex items-center justify-center sm:justify-start gap-2 px-3 py-1.5 bg-surface border border-grid-strong text-[11px]">
+                <span className="text-muted uppercase">
+                  {t("Code", "Code")}
+                </span>
+                <strong className="text-success tabular-nums">
+                  {passedTotalCount}/{assignments.length}
+                </strong>
+                <div className="w-12 sm:w-14 h-2 bg-subtle border border-grid overflow-hidden">
+                  <div
+                    className="h-full bg-success transition-all duration-300"
+                    style={{
+                      width: `${
+                        assignments.length > 0
+                          ? (passedTotalCount / assignments.length) * 100
+                          : 0
+                      }%`,
+                    }}
+                  />
+                </div>
+                {totalQuizCount > 0 && (
+                  <>
+                    <span className="text-grid-strong">|</span>
+                    <span className="text-muted uppercase">
+                      {t("TN", "Quiz")}
+                    </span>
+                    <strong className="text-brand-text tabular-nums">
+                      {totalQuizAnswered}/{totalQuizCount}
+                    </strong>
+                  </>
+                )}
+              </div>
+
+              {/* Quick Open IDE */}
+              <Link
+                to={
+                  activeLessonExercises[0]
+                    ? `/workspace/${activeLessonExercises[0].id}`
+                    : "/workspace"
+                }
+                className="btn btn-primary btn-sm"
+              >
+                <span>▶</span>
+                <span>{t("Phòng IDE", "IDE")}</span>
+              </Link>
+            </div>
           </div>
-        </section>
+        </CuttingMatFrame>
 
         {/* STICKY MOBILE LESSON SWITCHER & SECTION JUMP PILLS (< lg) */}
         {activeSectionTab === "curriculum" && (
-          <div className="lg:hidden sticky top-0 z-20 -mx-3 px-3 py-2 bg-surface/95 backdrop-blur border-y border-grid space-y-2 shadow-sm">
+          <div className="lg:hidden sticky top-0 z-20 -mx-3 px-3 py-2 bg-surface border-y border-grid-strong space-y-2">
             <div className="flex items-center gap-1.5">
               <button
                 type="button"

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { useToast } from "../ui/Primitives";
+import { CornerCrosshairs } from "../ui/AtelierPrimitives";
 import { PYTHON_CURRICULUM_LESSONS } from "../../services/curriculumData";
 import {
   BASE_QUIZZES,
@@ -480,7 +481,7 @@ export const QuizManagerTab: React.FC = () => {
                     </p>
 
                     {q.codeSnippet && (
-                      <pre className="p-2.5 bg-terminal border border-grid rounded-[8px] text-xs font-code text-primary overflow-x-auto">
+                      <pre className="p-2.5 bg-terminal border border-grid text-xs font-code text-primary overflow-x-auto">
                         {q.codeSnippet}
                       </pre>
                     )}
@@ -557,8 +558,9 @@ export const QuizManagerTab: React.FC = () => {
 
       {/* Edit / Create Quiz Question Modal */}
       {editorForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-surface border border-grid-strong rounded-[14px] shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65">
+          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-surface border border-grid-strong">
+            <CornerCrosshairs />
             <div className="sticky top-0 z-10 px-5 py-3.5 bg-subtle border-b border-grid flex items-center justify-between">
               <h3 className="text-base font-bold text-primary">
                 {editorForm.isNew
@@ -652,7 +654,7 @@ export const QuizManagerTab: React.FC = () => {
 
               {/* Format-specific Answer Editor */}
               {editorForm.type === "mcq" && (
-                <div className="space-y-2.5 p-3.5 bg-subtle/60 border border-grid rounded-[10px]">
+                <div className="space-y-2.5 p-3.5 bg-subtle/60 border border-grid">
                   <div className="text-xs font-bold text-primary">
                     {t(
                       "4 Phương án trả lời (tích chọn đáp án đúng):",
@@ -703,7 +705,7 @@ export const QuizManagerTab: React.FC = () => {
               )}
 
               {editorForm.type === "true_false" && (
-                <div className="p-3.5 bg-subtle/60 border border-grid rounded-[10px] space-y-2">
+                <div className="p-3.5 bg-subtle/60 border border-grid space-y-2">
                   <div className="text-xs font-bold text-primary">
                     {t("Chọn đáp án đúng:", "Select correct answer:")}
                   </div>
@@ -729,7 +731,7 @@ export const QuizManagerTab: React.FC = () => {
               )}
 
               {editorForm.type === "fill_blank" && (
-                <div className="p-3.5 bg-subtle/60 border border-grid rounded-[10px] space-y-2.5">
+                <div className="p-3.5 bg-subtle/60 border border-grid space-y-2.5">
                   <div>
                     <label className="block text-xs font-bold text-primary mb-1">
                       {t(
@@ -768,7 +770,7 @@ export const QuizManagerTab: React.FC = () => {
               )}
 
               {editorForm.type === "predict_output" && (
-                <div className="p-3.5 bg-subtle/60 border border-grid rounded-[10px] space-y-2.5">
+                <div className="p-3.5 bg-subtle/60 border border-grid space-y-2.5">
                   <div>
                     <label className="block text-xs font-bold text-primary mb-1">
                       {t("Kết quả màn hình in ra (Expected Output):", "Expected stdout:")}

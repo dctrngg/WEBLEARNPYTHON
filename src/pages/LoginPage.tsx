@@ -8,12 +8,9 @@ import {
   Eye,
   EyeOff,
   Loader2,
-  Moon,
   RotateCcw,
-  Sun,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
-import { useTheme } from "../contexts/ThemeContext";
 import { useLanguage } from "../contexts/LanguageContext";
 import { GRADE_10_CLASSES } from "../services/seedData";
 import {
@@ -21,10 +18,15 @@ import {
   subscribePyodidePreload,
   PyodidePreloadStatus,
 } from "../services/pyodidePreloader";
+import {
+  AtelierBrandGlyph,
+  CornerCrosshairs,
+  CuttingMatFrame,
+  SurfaceSwitcher,
+} from "../components/ui/AtelierPrimitives";
 
 export const LoginPage: React.FC = () => {
   const { loginStudent, registerStudent } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const { lang, toggleLanguage, t } = useLanguage();
   const navigate = useNavigate();
 
@@ -62,7 +64,6 @@ export const LoginPage: React.FC = () => {
     try {
       if (mode === "login") {
         const profile = await loginStudent(username, password);
-        // Điều hướng theo vai trò thực tế, không theo tên đăng nhập
         navigate(profile.role === "instructor" ? "/admin" : "/");
       } else {
         await registerStudent(username, fullName, selectedClass, password);
@@ -81,6 +82,7 @@ export const LoginPage: React.FC = () => {
 
   const features = [
     {
+      index: "01",
       icon: BookOpen,
       title: t("10 chuyên đề lý thuyết", "10 theory modules"),
       desc: t(
@@ -89,14 +91,16 @@ export const LoginPage: React.FC = () => {
       ),
     },
     {
+      index: "02",
       icon: Code2,
-      title: t("Viết và chạy Python ngay trên trình duyệt", "Run Python in the browser"),
+      title: t("Viết & chạy Python trên trình duyệt", "Browser Python IDE"),
       desc: t(
         "Không cần cài đặt. Có gợi ý lệnh và chạy từng bước để xem biến thay đổi.",
         "No install needed. Autocomplete and step-by-step tracing."
       ),
     },
     {
+      index: "03",
       icon: CheckCircle2,
       title: t("Chấm bài tự động", "Instant auto-grading"),
       desc: t(
@@ -111,111 +115,159 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-background text-primary flex flex-col">
-      <header className="h-14 px-4 sm:px-6 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="w-8 h-8 rounded-[9px] bg-brand text-on-brand grid place-items-center font-bold text-sm">
-            Py
-          </span>
-          <span className="font-bold">CoCode</span>
+      {/* Top 52px Atelier Bar */}
+      <header className="h-[52px] bg-surface border-b border-grid-strong px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2.5">
+          <AtelierBrandGlyph size="md" />
+          <div className="flex flex-col leading-none">
+            <span className="font-display font-bold text-[15px] tracking-[-0.02em] uppercase">
+              CocoCode
+            </span>
+            <span className="font-mono text-[9.5px] tracking-[0.1em] uppercase text-muted mt-0.5">
+              PY10 · ATELIER
+            </span>
+          </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <SurfaceSwitcher />
           <button
             type="button"
             onClick={toggleLanguage}
-            className="btn btn-ghost btn-sm px-2.5 text-xs"
+            className="h-8 px-2 border border-grid-strong bg-surface hover:bg-subtle font-mono text-[10px] font-semibold tracking-wider uppercase inline-flex items-center gap-1 transition-colors"
             title={t("Chuyển ngôn ngữ", "Switch language")}
           >
-            <span className={lang === "vi" ? "text-brand-text" : "text-muted"}>VI</span>
-            <span className="text-muted">/</span>
-            <span className={lang === "en" ? "text-brand-text" : "text-muted"}>EN</span>
-          </button>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="btn btn-ghost btn-sm btn-icon"
-            aria-label={t("Đổi giao diện sáng/tối", "Toggle theme")}
-          >
-            {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+            <span className={lang === "vi" ? "text-brand-text" : "text-muted"}>
+              VI
+            </span>
+            <span className="text-grid-strong">/</span>
+            <span className={lang === "en" ? "text-brand-text" : "text-muted"}>
+              EN
+            </span>
           </button>
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 lg:py-14 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-        {/* Giới thiệu */}
-        <section className="order-2 lg:order-1">
-          <span className="chip chip-brand mb-4">
-            {t("Tin học 10 · Lập trình Python", "Grade 10 · Python")}
-          </span>
-          <h1 className="text-hero text-primary mb-4">
-            {t("Học Python dễ hiểu,", "Learn Python the easy way,")}
-            <br />
-            <span className="text-brand">{t("thực hành mỗi ngày.", "practice every day.")}</span>
-          </h1>
-          <p className="text-body text-secondary max-w-lg mb-8">
-            {t(
-              "Nền tảng học tập bám sát SGK Tin học 10: đọc lý thuyết, làm trắc nghiệm và luyện code với bộ chấm điểm tự động.",
-              "A platform aligned with the Grade 10 textbook: read theory, take quizzes and practice code with automatic grading."
+      {/* Main Split Grid */}
+      <main className="flex-1 w-full max-w-[1280px] mx-auto px-3 sm:px-6 py-6 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        {/* Left: Calibrated 12×7 Cutting Mat Hero Frame */}
+        <section className="order-2 lg:order-1 lg:col-span-7 min-w-0">
+          <CuttingMatFrame
+            stamp="ATELIER · COCOCODE · TIN HOC 10 · 12×7"
+            telemetryLabel={t(
+              "TIN HỌC 10 · PYTHON WASM STUDIO",
+              "GRADE 10 · PYTHON WASM STUDIO"
             )}
-          </p>
-          <ul className="grid auto-rows-fr gap-3 max-w-lg">
-            {features.map(({ icon: Icon, title, desc }) => (
-              <li
-                key={title}
-                className="flex items-center gap-3 p-3.5 rounded-[12px] bg-surface border border-grid shadow-card"
-              >
-                <span className="w-10 h-10 rounded-[10px] bg-brand-soft grid place-items-center text-brand shrink-0">
-                  <Icon size={19} />
-                </span>
-                <div>
-                  <p className="font-semibold text-primary text-[15px]">{title}</p>
-                  <p className="text-sm text-secondary">{desc}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          >
+            <div className="eyebrow mb-4">
+              <span className="eyebrow-dot" />
+              <span>{t("Tin học 10 · Lập trình Python", "Grade 10 · Python")}</span>
+            </div>
+
+            <h1 className="text-hero text-primary mb-4">
+              {t("Học Python dễ hiểu,", "Learn Python clearly,")}
+              <br />
+              <span className="text-brand-text">
+                {t("thực hành mỗi ngày.", "practice every day.")}
+              </span>
+            </h1>
+
+            <p className="text-body text-secondary max-w-xl mb-6">
+              {t(
+                "Nền tảng học tập bám sát SGK Tin học 10: đọc lý thuyết, làm trắc nghiệm và luyện code với bộ chấm điểm tự động ngay trên trình duyệt.",
+                "A platform aligned with the Grade 10 textbook: read theory, take quizzes and practice code with automatic grading right in the browser."
+              )}
+            </p>
+
+            {/* Exposed 1px Hairline Feature Grid */}
+            <ul className="border-t border-l border-grid-strong bg-surface/95">
+              {features.map(({ index, icon: Icon, title, desc }) => (
+                <li
+                  key={index}
+                  className="flex items-start gap-3.5 p-3.5 sm:p-4 border-r border-b border-grid-strong"
+                >
+                  <div className="flex items-center gap-2 shrink-0 pt-0.5">
+                    <span className="font-mono text-[11px] font-bold text-brand-text">
+                      {index}
+                    </span>
+                    <span className="w-8 h-8 border border-grid-strong bg-subtle grid place-items-center text-primary shrink-0">
+                      <Icon size={15} />
+                    </span>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-display font-semibold text-primary text-[15px] leading-snug">
+                      {title}
+                    </p>
+                    <p className="text-xs sm:text-sm text-secondary mt-0.5 leading-relaxed">
+                      {desc}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </CuttingMatFrame>
         </section>
 
-        {/* Form */}
-        <section className="order-1 lg:order-2 card p-6 sm:p-8 w-full max-w-md mx-auto lg:ml-auto">
-          <div className="segmented mb-6" role="tablist">
-            {(["login", "register"] as const).map((m) => (
+        {/* Right: Architectural Auth Panel */}
+        <section className="order-1 lg:order-2 lg:col-span-5 min-w-0 relative card p-5 sm:p-7 w-full max-w-md mx-auto lg:max-w-none">
+          <CornerCrosshairs />
+
+          <div className="eyebrow mb-4">
+            <span className="eyebrow-dot" />
+            <span>{t("00 // Cổng xác thực", "00 // Authentication")}</span>
+          </div>
+
+          <div className="segmented mb-5" role="tablist">
+            {(["login", "register"] as const).map((m, idx) => (
               <button
                 key={m}
                 type="button"
                 role="tab"
                 aria-selected={mode === m}
                 onClick={() => switchMode(m)}
-                className="segmented-item flex-1 h-9 text-sm font-semibold text-secondary"
+                className={`segmented-item flex-1 h-9 text-xs font-semibold text-secondary ${
+                  idx > 0 ? "border-l border-grid-strong" : ""
+                }`}
               >
-                {m === "login" ? t("Đăng nhập", "Log in") : t("Tạo tài khoản", "Sign up")}
+                {m === "login"
+                  ? t("01 Đăng nhập", "01 Log in")
+                  : t("02 Tạo tài khoản", "02 Sign up")}
               </button>
             ))}
           </div>
 
           <h2 className="text-h2 text-primary mb-1">
             {mode === "login"
-              ? t("Chào mừng em trở lại 👋", "Welcome back 👋")
+              ? t("Chào mừng trở lại", "Welcome back")
               : t("Tạo tài khoản học sinh", "Create a student account")}
           </h2>
-          <p className="text-sm text-secondary mb-6">
+          <p className="text-sm text-secondary mb-5">
             {mode === "login"
-              ? t("Đăng nhập bằng tên đăng nhập và mật khẩu của em.", "Log in with your username and password.")
-              : t("Chỉ mất 30 giây để bắt đầu học.", "Takes 30 seconds to get started.")}
+              ? t(
+                  "Đăng nhập bằng tên đăng nhập và mật khẩu của em.",
+                  "Log in with your username and password."
+                )
+              : t(
+                  "Chỉ mất 30 giây để bắt đầu học và lưu tiến độ.",
+                  "Takes 30 seconds to get started and sync progress."
+                )}
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-4" noValidate={false}>
             {error && (
               <div
                 role="alert"
-                className="flex items-start gap-2 p-3 rounded-[10px] bg-danger-soft text-danger text-sm"
+                className="flex items-start gap-2 p-3 border border-danger bg-danger-soft text-danger text-sm"
               >
-                <AlertCircle size={17} className="shrink-0 mt-0.5" />
+                <AlertCircle size={16} className="shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
             )}
 
             <div>
-              <label htmlFor="login-username" className="block text-sm font-semibold text-primary mb-1.5">
+              <label
+                htmlFor="login-username"
+                className="block font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-secondary mb-1.5"
+              >
                 {t("Tên đăng nhập", "Username")}
               </label>
               <input
@@ -231,8 +283,11 @@ export const LoginPage: React.FC = () => {
                 className="input w-full"
               />
               {mode === "register" && (
-                <p className="text-xs text-muted mt-1.5">
-                  {t("Viết liền, không dấu, ít nhất 3 ký tự.", "No spaces or accents, at least 3 characters.")}
+                <p className="font-mono text-[11px] text-muted mt-1.5">
+                  {t(
+                    "Viết liền, không dấu, ít nhất 3 ký tự.",
+                    "No spaces or accents, at least 3 characters."
+                  )}
                 </p>
               )}
             </div>
@@ -240,7 +295,10 @@ export const LoginPage: React.FC = () => {
             {mode === "register" && (
               <>
                 <div>
-                  <label htmlFor="login-fullname" className="block text-sm font-semibold text-primary mb-1.5">
+                  <label
+                    htmlFor="login-fullname"
+                    className="block font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-secondary mb-1.5"
+                  >
                     {t("Họ và tên", "Full name")}
                   </label>
                   <input
@@ -256,10 +314,10 @@ export const LoginPage: React.FC = () => {
                 </div>
 
                 <fieldset>
-                  <legend className="block text-sm font-semibold text-primary mb-1.5">
+                  <legend className="block font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-secondary mb-1.5">
                     {t("Lớp của em", "Your class")}
                   </legend>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="grid grid-cols-3 sm:grid-cols-4 border-t border-l border-grid-strong">
                     {GRADE_10_CLASSES.map((cls) => {
                       const active = selectedClass === cls;
                       return (
@@ -268,10 +326,10 @@ export const LoginPage: React.FC = () => {
                           type="button"
                           aria-pressed={active}
                           onClick={() => setSelectedClass(cls)}
-                          className={`h-9 px-3 text-sm font-semibold border transition-colors ${
+                          className={`h-9 px-2 font-mono text-xs font-semibold border-r border-b border-grid-strong transition-colors ${
                             active
-                              ? "bg-brand text-on-brand border-brand"
-                              : "bg-surface text-secondary border-grid-strong hover:text-primary hover:border-brand"
+                              ? "bg-primary text-ink-inverse"
+                              : "bg-surface text-secondary hover:text-primary hover:bg-subtle"
                           }`}
                         >
                           {cls}
@@ -284,7 +342,10 @@ export const LoginPage: React.FC = () => {
             )}
 
             <div>
-              <label htmlFor="login-password" className="block text-sm font-semibold text-primary mb-1.5">
+              <label
+                htmlFor="login-password"
+                className="block font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-secondary mb-1.5"
+              >
                 {t("Mật khẩu", "Password")}
               </label>
               <div className="relative">
@@ -293,7 +354,9 @@ export const LoginPage: React.FC = () => {
                   type={showPassword ? "text" : "password"}
                   required
                   minLength={4}
-                  autoComplete={mode === "login" ? "current-password" : "new-password"}
+                  autoComplete={
+                    mode === "login" ? "current-password" : "new-password"
+                  }
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={t("Ít nhất 4 ký tự", "At least 4 characters")}
@@ -302,10 +365,14 @@ export const LoginPage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowPassword((p) => !p)}
-                  className="absolute right-1 top-1 w-8 h-8 grid place-items-center text-muted hover:text-primary"
-                  aria-label={showPassword ? t("Ẩn mật khẩu", "Hide password") : t("Hiện mật khẩu", "Show password")}
+                  className="absolute right-0 top-0 h-10 w-10 border-l border-grid grid place-items-center text-muted hover:text-primary hover:bg-subtle transition-colors"
+                  aria-label={
+                    showPassword
+                      ? t("Ẩn mật khẩu", "Hide password")
+                      : t("Hiện mật khẩu", "Show password")
+                  }
                 >
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
               </div>
             </div>
@@ -313,9 +380,9 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={submitting}
-              className="btn btn-primary w-full h-11 text-[15px]"
+              className="btn btn-primary w-full h-11 text-xs"
             >
-              {submitting && <Loader2 size={17} className="animate-spin" />}
+              {submitting && <Loader2 size={15} className="animate-spin" />}
               {submitting
                 ? t("Đang xử lý...", "Please wait...")
                 : mode === "login"
@@ -323,58 +390,70 @@ export const LoginPage: React.FC = () => {
                 : t("Tạo tài khoản và vào học", "Create account")}
             </button>
 
-            <p className="text-sm text-secondary text-center">
-              {mode === "login" ? t("Chưa có tài khoản?", "No account yet?") : t("Đã có tài khoản?", "Already have an account?")}{" "}
+            <p className="text-xs text-secondary text-center pt-1">
+              {mode === "login"
+                ? t("Chưa có tài khoản?", "No account yet?")
+                : t("Đã có tài khoản?", "Already have an account?")}{" "}
               <button
                 type="button"
                 onClick={() => switchMode(mode === "login" ? "register" : "login")}
-                className="font-semibold text-brand-text hover:underline"
+                className="font-mono font-semibold uppercase tracking-wider text-brand-text hover:underline"
               >
-                {mode === "login" ? t("Tạo tài khoản mới", "Sign up") : t("Đăng nhập", "Log in")}
+                {mode === "login"
+                  ? t("Tạo tài khoản mới", "Sign up")
+                  : t("Đăng nhập", "Log in")}
               </button>
             </p>
           </form>
 
+          {/* Calibrated Runtime Status Telemetry */}
           <div
-            className={`mt-6 pt-4 border-t border-grid flex items-center gap-2 text-xs ${
+            className={`mt-6 pt-3.5 border-t border-grid flex items-center gap-2 font-mono text-[11px] ${
               runtimeError ? "text-danger" : "text-muted"
             }`}
           >
             {runtimeReady ? (
-              <CheckCircle2 size={14} className="text-success shrink-0" />
+              <CheckCircle2 size={13} className="text-success shrink-0" />
             ) : runtimeError ? (
-              <AlertCircle size={14} className="text-danger shrink-0" />
+              <AlertCircle size={13} className="text-danger shrink-0" />
             ) : (
-              <Loader2 size={14} className="animate-spin text-warn shrink-0" />
+              <Loader2 size={13} className="animate-spin text-warn shrink-0" />
             )}
-            <span className="flex-1">
+            <span className="flex-1 min-w-0 truncate">
               {runtimeReady
-                ? t("Trình chạy Python đã sẵn sàng", "Python runtime ready")
+                ? t("PYODIDE WASM · SẴN SÀNG", "PYODIDE WASM · READY")
                 : runtimeError
                 ? t(
-                    "Không tải được trình chạy Python (kiểm tra kết nối mạng).",
-                    "Failed to load Python runtime (check connection)."
+                    "LỖI TẢI PYODIDE (KIỂM TRA MẠNG)",
+                    "PYODIDE LOAD ERROR (CHECK NETWORK)"
                   )
-                : t("Đang chuẩn bị trình chạy Python…", "Preparing Python runtime…")}
+                : t("ĐANG NẠP PYODIDE WASM…", "WARMING PYODIDE WASM…")}
             </span>
             {runtimeError ? (
               <button
                 type="button"
                 onClick={() => preloadPyodide()}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] border border-danger/40 bg-danger-soft text-danger font-semibold hover:opacity-90 transition-opacity shrink-0"
+                className="inline-flex items-center gap-1 px-2 py-1 border border-danger bg-danger-soft text-danger font-semibold hover:bg-danger hover:text-white transition-colors shrink-0"
               >
-                <RotateCcw size={12} />
-                <span>{t("Thử tải lại", "Retry")}</span>
+                <RotateCcw size={11} />
+                <span>{t("Thử lại", "Retry")}</span>
               </button>
             ) : (
-              !runtimeReady && <span className="tabular-nums">{pyodideStatus.progress}%</span>
+              !runtimeReady && (
+                <span className="tabular-nums shrink-0">
+                  {pyodideStatus.progress}%
+                </span>
+              )
             )}
           </div>
         </section>
       </main>
 
-      <footer className="py-5 text-center text-xs text-muted">
-        CoCode · {t("Học lập trình Python Tin học 10", "Python for Grade 10")}
+      <footer className="border-t border-grid bg-surface py-3 px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-muted">
+        <span>
+          COCOCODE · {t("HỌC LẬP TRÌNH PYTHON TIN HỌC 10", "PYTHON FOR GRADE 10")}
+        </span>
+        <span>ATELIER SWISS GRID // ZERO-RADIUS</span>
       </footer>
     </div>
   );

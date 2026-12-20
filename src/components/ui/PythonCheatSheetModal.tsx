@@ -5,6 +5,7 @@ import {
   PythonDocItem,
 } from "../../services/pythonIntellisense";
 import { SectionBadge } from "./BentoPrimitives";
+import { CornerCrosshairs } from "./AtelierPrimitives";
 
 interface PythonCheatSheetModalProps {
   isOpen: boolean;
@@ -60,10 +61,11 @@ export const PythonCheatSheetModal: React.FC<PythonCheatSheetModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-      <div className="bg-surface border border-grid max-w-4xl w-full max-h-[85vh] flex flex-col">
+    <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
+      <div className="relative bg-surface border border-grid-strong max-w-[min(1060px,100%)] w-full min-w-0 overflow-hidden max-h-[85vh] flex flex-col">
+        <CornerCrosshairs />
         {/* Header */}
-        <div className="p-5 border-b border-grid flex items-start justify-between gap-4 shrink-0">
+        <div className="p-4 sm:p-5 border-b border-grid flex flex-wrap items-start justify-between gap-3 shrink-0">
           <div>
             <SectionBadge
               glyph="[📖]"

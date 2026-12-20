@@ -257,7 +257,7 @@ export const QuizSection: React.FC<QuizSectionProps> = ({
   const renderCodeSnippet = (snippet: string, isFillBlank: boolean) => {
     const lines = snippet.split("\n");
     return (
-      <div className="bg-terminal border border-grid rounded-[8px] overflow-x-auto p-3 font-code text-xs sm:text-sm leading-relaxed">
+      <div className="bg-terminal border border-grid overflow-x-auto p-3 font-code text-xs sm:text-sm leading-relaxed">
         {lines.map((line, i) => (
           <div key={i} className="flex items-start gap-3">
             <span className="text-muted select-none w-5 text-right shrink-0 text-[11px] pt-0.5">

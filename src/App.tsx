@@ -24,15 +24,12 @@ const InstructorDashboardPage = React.lazy(() =>
 const BlueprintPage = React.lazy(() =>
   import("./pages/BlueprintPage").then((m) => ({ default: m.BlueprintPage }))
 );
-const ExamReviewPage = React.lazy(() =>
-  import("./pages/ExamReviewPage").then((m) => ({ default: m.ExamReviewPage }))
-);
 
 const PageLoader: React.FC = () => (
-  <div className="min-h-screen bg-background text-primary flex flex-col items-center justify-center font-mono text-xs gap-3">
-    <div className="w-8 h-8 border-2 border-brand border-t-transparent animate-spin" />
-    <span className="text-secondary uppercase tracking-wider animate-pulse">
-      ĐANG NẠP MÔ-ĐUN HỆ THỐNG...
+  <div className="min-h-screen bg-background text-primary flex flex-col items-center justify-center font-mono text-xs gap-3 swiss-square-grid-bg">
+    <div className="w-7 h-7 border border-brand border-t-transparent animate-spin" />
+    <span className="text-secondary uppercase tracking-[0.12em]">
+      ATELIER // ĐANG NẠP MÔ-ĐUN...
     </span>
   </div>
 );
@@ -48,6 +45,7 @@ export const App: React.FC = () => {
       <ThemeProvider>
         <AuthProvider>
           <ToastProvider>
+            <div className="matte-grain-overlay" aria-hidden="true" />
             <BrowserRouter basename={import.meta.env.BASE_URL}>
               <Suspense fallback={<PageLoader />}>
                 <Routes>
@@ -77,16 +75,6 @@ export const App: React.FC = () => {
                     element={
                       <ProtectedRoute>
                         <StudentWorkspacePage />
-                      </ProtectedRoute>
-                    }
-                  />
-
-                  {/* HK1 Exam Review Quiz Page (40 MCQ + 20 True/False) */}
-                  <Route
-                    path="/exam-review"
-                    element={
-                      <ProtectedRoute>
-                        <ExamReviewPage />
                       </ProtectedRoute>
                     }
                   />
