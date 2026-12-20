@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ATELIER_SURFACES, useTheme } from "../../contexts/ThemeContext";
 import { useLanguage } from "../../contexts/LanguageContext";
 
@@ -326,6 +326,308 @@ export const CuttingMatFrame: React.FC<CuttingMatFrameProps> = ({
           </span>
           <span>YAW: {String(pointer.yaw).padStart(3, "0")}°</span>
         </span>
+      </div>
+    </div>
+  );
+};
+
+interface CuttingMatBackdropProps {
+  stamp?: string;
+}
+
+/**
+ * Full-Viewport Cutting Mat Background Layer (z-0, bottom-most layer)
+ * Matches atelier-portfolio calibrated 12×7 drafting mat:
+ * - Desktop (>= md): 12×7 major grid + 4×4 quarter subdivisions + 45°/30° protractor rays & origin arc + 48×28 outer ruler ticks + top/bottom/left/right ruler labels + corner crosshairs + vertical stamp + live subtle drafting reticle & bottom-right telemetry readout.
+ * - Mobile (< md): true 1:1 square CSS grid (.swiss-square-grid-bg).
+ */
+export const CuttingMatBackdrop: React.FC<CuttingMatBackdropProps> = ({
+  stamp = "ATELIER · COCOCODE · PY10 · 12×7",
+}) => {
+  const [pointer, setPointer] = useState<{
+    pctX: number;
+    pctY: number;
+    active: boolean;
+  }>({
+    pctX: 50,
+    pctY: 50,
+    active: false,
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined" || window.innerWidth < 768) return;
+    let rafId = 0;
+
+    const handleMove = (e: MouseEvent) => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = 0;
+        const w = window.innerWidth || 1;
+        const h = window.innerHeight || 1;
+        const relX = Math.max(0, Math.min(1, e.clientX / w));
+        const relY = Math.max(0, Math.min(1, e.clientY / h));
+        setPointer({
+          pctX: relX * 100,
+          pctY: relY * 100,
+          active: true,
+        });
+      });
+    };
+
+    const handleLeave = () => {
+      setPointer((prev) => ({ ...prev, active: false }));
+    };
+
+    window.addEventListener("mousemove", handleMove, { passive: true });
+    document.addEventListener("mouseleave", handleLeave);
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("mousemove", handleMove);
+      document.removeEventListener("mouseleave", handleLeave);
+    };
+  }, []);
+
+  const majorCols = Array.from({ length: 13 }, (_, i) => i);
+  const majorRows = Array.from({ length: 8 }, (_, i) => i);
+  const subCols = Array.from({ length: 49 }, (_, i) => i);
+  const subRows = Array.from({ length: 29 }, (_, i) => i);
+  const colLabels = Array.from({ length: 13 }, (_, i) =>
+    String(i).padStart(2, "0")
+  );
+  const rowLabels = [7, 6, 5, 4, 3, 2, 1].map((n) => String(n).padStart(2, "0"));
+
+  return (
+    <div
+      aria-hidden="true"
+      className="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden bg-canvas swiss-square-grid-bg md:bg-none"
+    >
+      {/* Desktop 12×7 Calibrated Vector Cutting Mat (hidden on mobile < md) */}
+      <div className="hidden md:block absolute inset-0 w-full h-full">
+        {/* Subtle inset drafting perimeter frame */}
+        <div
+          className="absolute inset-1.5 border"
+          style={{ borderColor: "var(--rule-strong)", opacity: 0.7 }}
+        />
+
+        <svg
+          viewBox="0 0 1200 700"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full"
+        >
+          {/* 4×4 Fine Quarter Subdivisions */}
+          {subCols.map((c) => (
+            <line
+              key={`bm-sc-${c}`}
+              x1={c * 25}
+              y1={0}
+              x2={c * 25}
+              y2={700}
+              stroke="var(--rule-grid)"
+              strokeWidth="1"
+              opacity={c % 4 === 0 ? 0 : 0.95}
+            />
+          ))}
+          {subRows.map((r) => (
+            <line
+              key={`bm-sr-${r}`}
+              x1={0}
+              y1={r * 25}
+              x2={1200}
+              y2={r * 25}
+              stroke="var(--rule-grid)"
+              strokeWidth="1"
+              opacity={r % 4 === 0 ? 0 : 0.95}
+            />
+          ))}
+
+          {/* Major 12×7 Cutting Mat Lines */}
+          {majorCols.map((c) => (
+            <line
+              key={`bm-mc-${c}`}
+              x1={c * 100}
+              y1={0}
+              x2={c * 100}
+              y2={700}
+              stroke="var(--rule)"
+              strokeWidth="1"
+              opacity="1"
+            />
+          ))}
+          {majorRows.map((r) => (
+            <line
+              key={`bm-mr-${r}`}
+              x1={0}
+              y1={r * 100}
+              x2={1200}
+              y2={r * 100}
+              stroke="var(--rule)"
+              strokeWidth="1"
+              opacity="1"
+            />
+          ))}
+
+          {/* Dashed 45° & 30° Protractor Rays + Origin Arc from Bottom-Left (0, 700) */}
+          <line
+            x1={0}
+            y1={700}
+            x2={700}
+            y2={0}
+            stroke="var(--rule-strong)"
+            strokeWidth="1"
+            strokeDasharray="4 6"
+            opacity="0.45"
+          />
+          <line
+            x1={0}
+            y1={700}
+            x2={1200}
+            y2={7}
+            stroke="var(--rule-strong)"
+            strokeWidth="1"
+            strokeDasharray="3 8"
+            opacity="0.4"
+          />
+          <path
+            d="M 140 700 A 140 140 0 0 0 99 601"
+            fill="none"
+            stroke="var(--rule-strong)"
+            strokeWidth="1"
+            strokeDasharray="3 5"
+            opacity="0.45"
+          />
+
+          {/* Top & Bottom Ruler Sub-Ticks */}
+          {subCols.map((c) => (
+            <g key={`bm-tx-${c}`}>
+              <line
+                x1={c * 25}
+                y1={0}
+                x2={c * 25}
+                y2={c % 4 === 0 ? 11 : 5}
+                stroke="var(--rule-strong)"
+                strokeWidth="1"
+                opacity={c % 4 === 0 ? 0.8 : 0.45}
+              />
+              <line
+                x1={c * 25}
+                y1={700}
+                x2={c * 25}
+                y2={c % 4 === 0 ? 689 : 695}
+                stroke="var(--rule-strong)"
+                strokeWidth="1"
+                opacity={c % 4 === 0 ? 0.8 : 0.45}
+              />
+            </g>
+          ))}
+
+          {/* Left & Right Ruler Sub-Ticks */}
+          {subRows.map((r) => (
+            <g key={`bm-ty-${r}`}>
+              <line
+                x1={0}
+                y1={r * 25}
+                x2={r % 4 === 0 ? 11 : 5}
+                y2={r * 25}
+                stroke="var(--rule-strong)"
+                strokeWidth="1"
+                opacity={r % 4 === 0 ? 0.8 : 0.45}
+              />
+              <line
+                x1={1200}
+                y1={r * 25}
+                x2={r % 4 === 0 ? 1189 : 1195}
+                y2={r * 25}
+                stroke="var(--rule-strong)"
+                strokeWidth="1"
+                opacity={r % 4 === 0 ? 0.8 : 0.45}
+              />
+            </g>
+          ))}
+        </svg>
+
+        {/* Live Subtle Drafting Reticle (Desktop) */}
+        {pointer.active && (
+          <div className="absolute inset-0 pointer-events-none">
+            <div
+              className="absolute top-0 bottom-0 w-px"
+              style={{
+                left: `${pointer.pctX}%`,
+                backgroundColor: "var(--accent)",
+                opacity: 0.24,
+              }}
+            />
+            <div
+              className="absolute left-0 right-0 h-px"
+              style={{
+                top: `${pointer.pctY}%`,
+                backgroundColor: "var(--accent)",
+                opacity: 0.24,
+              }}
+            />
+            <div
+              className="absolute w-[9px] h-[9px] border"
+              style={{
+                left: `calc(${pointer.pctX}% - 4.5px)`,
+                top: `calc(${pointer.pctY}% - 4.5px)`,
+                borderColor: "var(--accent)",
+                opacity: 0.45,
+              }}
+            />
+          </div>
+        )}
+
+        {/* Top Ruler Index Labels (below TopNavigationBar) */}
+        <div
+          className="absolute inset-x-0 top-14 px-3.5 flex items-center justify-between font-mono text-[9.5px] text-muted tabular-nums"
+          style={{ opacity: 0.85 }}
+        >
+          {colLabels.map((lbl) => (
+            <span key={`tl-${lbl}`}>{lbl}</span>
+          ))}
+        </div>
+
+        {/* Bottom Ruler Index Labels (00..12) */}
+        <div
+          className="absolute inset-x-0 bottom-10 px-3.5 flex items-center justify-between font-mono text-[9.5px] text-muted tabular-nums"
+          style={{ opacity: 0.85 }}
+        >
+          {colLabels.map((lbl) => (
+            <span key={`bl-${lbl}`}>{lbl}</span>
+          ))}
+        </div>
+
+        {/* Left Ruler Index Labels (07..01) */}
+        <div
+          className="absolute top-20 bottom-16 left-2.5 flex flex-col justify-between font-mono text-[9.5px] text-muted tabular-nums"
+          style={{ opacity: 0.85 }}
+        >
+          {rowLabels.map((lbl) => (
+            <span key={`ll-${lbl}`}>{lbl}</span>
+          ))}
+        </div>
+
+        {/* Right Ruler Index Labels (07..01) */}
+        <div
+          className="absolute top-20 bottom-16 right-2.5 flex flex-col justify-between font-mono text-[9.5px] text-muted tabular-nums"
+          style={{ opacity: 0.85 }}
+        >
+          {rowLabels.map((lbl) => (
+            <span key={`rl-${lbl}`}>{lbl}</span>
+          ))}
+        </div>
+
+        {/* Corner Registration Crosshairs */}
+        <div className="absolute inset-2">
+          <CornerCrosshairs />
+        </div>
+
+        {/* Vertical Studio Stamp on Left Margin */}
+        <div
+          className="hidden lg:block absolute left-2.5 top-20 font-mono text-[8px] uppercase tracking-[0.18em] text-muted opacity-55"
+          style={{ writingMode: "vertical-rl" }}
+        >
+          {stamp}
+        </div>
       </div>
     </div>
   );

@@ -21,6 +21,7 @@ import {
 import {
   AtelierBrandGlyph,
   CornerCrosshairs,
+  CuttingMatBackdrop,
   CuttingMatFrame,
   SurfaceSwitcher,
 } from "../components/ui/AtelierPrimitives";
@@ -114,9 +115,17 @@ export const LoginPage: React.FC = () => {
   const runtimeError = pyodideStatus.state === "error";
 
   return (
-    <div className="min-h-screen bg-background text-primary flex flex-col">
+    <div className="relative min-h-screen text-primary flex flex-col">
+      <CuttingMatBackdrop stamp="ATELIER · COCOCODE · AUTH · 12×7" />
+
       {/* Top 52px Atelier Bar */}
-      <header className="h-[52px] bg-surface border-b border-grid-strong px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0">
+      <header
+        className="relative z-20 h-[52px] backdrop-blur-[2px] border-b border-grid-strong px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0"
+        style={{
+          backgroundColor:
+            "color-mix(in srgb, var(--surface-elevated) 92%, transparent)",
+        }}
+      >
         <div className="flex items-center gap-2.5">
           <AtelierBrandGlyph size="md" />
           <div className="flex flex-col leading-none">
@@ -148,7 +157,7 @@ export const LoginPage: React.FC = () => {
       </header>
 
       {/* Main Split Grid */}
-      <main className="flex-1 w-full max-w-[1280px] mx-auto px-3 sm:px-6 py-6 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+      <main className="relative z-10 flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-8 lg:px-12 py-6 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* Left: Calibrated 12×7 Cutting Mat Hero Frame */}
         <section className="order-2 lg:order-1 lg:col-span-7 min-w-0">
           <CuttingMatFrame
@@ -179,7 +188,13 @@ export const LoginPage: React.FC = () => {
             </p>
 
             {/* Exposed 1px Hairline Feature Grid */}
-            <ul className="border-t border-l border-grid-strong bg-surface/95">
+            <ul
+              className="border-t border-l border-grid-strong"
+              style={{
+                backgroundColor:
+                  "color-mix(in srgb, var(--surface-elevated) 94%, transparent)",
+              }}
+            >
               {features.map(({ index, icon: Icon, title, desc }) => (
                 <li
                   key={index}
@@ -208,7 +223,13 @@ export const LoginPage: React.FC = () => {
         </section>
 
         {/* Right: Architectural Auth Panel */}
-        <section className="order-1 lg:order-2 lg:col-span-5 min-w-0 relative card p-5 sm:p-7 w-full max-w-md mx-auto lg:max-w-none">
+        <section
+          className="order-1 lg:order-2 lg:col-span-5 min-w-0 relative card border-t-primary backdrop-blur-[2px] p-5 sm:p-7 w-full max-w-md mx-auto lg:max-w-none"
+          style={{
+            backgroundColor:
+              "color-mix(in srgb, var(--surface-elevated) 94%, transparent)",
+          }}
+        >
           <CornerCrosshairs />
 
           <div className="eyebrow mb-4">

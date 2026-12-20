@@ -1,7 +1,27 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import {
+  ArrowRight,
+  BookOpen,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Code2,
+  Copy,
+  ListChecks,
+  type LucideIcon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Play,
+  RotateCcw,
+  Search,
+  Terminal,
+} from "lucide-react";
 import { TopNavigationBar } from "../components/layout/TopNavigationBar";
-import { CuttingMatFrame } from "../components/ui/AtelierPrimitives";
+import {
+  CornerCrosshairs,
+  CuttingMatBackdrop,
+} from "../components/ui/AtelierPrimitives";
 import { MarkdownRenderer } from "../components/ui/MarkdownRenderer";
 import { PythonCheatSheetModal } from "../components/ui/PythonCheatSheetModal";
 import { QuizSection } from "../components/ui/QuizSection";
@@ -30,6 +50,8 @@ import {
 } from "../services/quizProgressStorage";
 import { Assignment, Submission } from "../types/ide";
 
+type LessonTab = "theory" | "quiz" | "exercises";
+
 export const BlueprintPage: React.FC = () => {
   const { user } = useAuth();
   const { lang, t } = useLanguage();
@@ -46,6 +68,9 @@ export const BlueprintPage: React.FC = () => {
   const [activeSectionTab, setActiveSectionTab] = useState<
     "curriculum" | "all_exercises"
   >("curriculum");
+  const [activeLessonTab, setActiveLessonTab] = useState<LessonTab>("theory");
+  const [allExSearch, setAllExSearch] = useState("");
+  const [allExLessonFilter, setAllExLessonFilter] = useState("ALL");
   const [copiedSample, setCopiedSample] = useState(false);
   const [quizProgressTick, setQuizProgressTick] = useState(0);
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => {
@@ -97,7 +122,11 @@ export const BlueprintPage: React.FC = () => {
   const quizUserKey = getQuizUserKey(user?.uid);
   const getQuizStatsForLesson = (lessonId: string) => {
     void quizProgressTick;
-    return getLessonQuizStats(quizUserKey, lessonId, getQuizzesByLessonId(lessonId));
+    return getLessonQuizStats(
+      quizUserKey,
+      lessonId,
+      getQuizzesByLessonId(lessonId)
+    );
   };
 
   const totalQuizAnswered = PYTHON_CURRICULUM_LESSONS.reduce(
@@ -118,10 +147,32 @@ export const BlueprintPage: React.FC = () => {
     assignments.filter((a) => a.lessonId === lessonId);
 
   const activeLessonExercises = getExercisesForLesson(activeLesson.id);
+  const activeLessonQuizStats = getQuizStatsForLesson(activeLesson.id);
+  const passedInActiveLesson = activeLessonExercises.filter(
+    (a) => userSubmissions[a.id]?.status === "passed"
+  ).length;
 
   const passedTotalCount = assignments.filter(
     (a) => userSubmissions[a.id]?.status === "passed"
   ).length;
+
+  const overallCodePercent =
+    assignments.length > 0
+      ? Math.round((passedTotalCount / assignments.length) * 100)
+      : 0;
+
+  const selectLesson = (id: string) => {
+    setSelectedLessonId(id);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const switchLessonTab = (tab: LessonTab) => {
+    setActiveLessonTab(tab);
+    const bodyEl = document.getElementById("lesson-reading-body");
+    if (bodyEl && window.scrollY > bodyEl.offsetTop - 80) {
+      bodyEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   const getDifficultyLabel = (diff: Assignment["difficulty"]) => {
     if (diff === "Beginner") return t("Cơ bản", "Beginner");
@@ -135,793 +186,1139 @@ export const BlueprintPage: React.FC = () => {
     setTimeout(() => setCopiedSample(false), 1800);
   };
 
-  const scrollToLessonSection = (sectionId: string) => {
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
+  const filteredCatalogLessons = useMemo(() => {
+    const q = allExSearch.trim().toLowerCase();
+    return PYTHON_CURRICULUM_LESSONS.filter(
+      (lesson) => allExLessonFilter === "ALL" || lesson.id === allExLessonFilter
+    )
+      .map((lesson) => {
+        const list = assignments.filter((a) => {
+          if (a.lessonId !== lesson.id) return false;
+          if (!q) return true;
+          return (
+            a.title.toLowerCase().includes(q) ||
+            a.id.toLowerCase().includes(q) ||
+            a.description.toLowerCase().includes(q)
+          );
+        });
+        return { lesson, exercises: list };
+      })
+      .filter(({ exercises }) => exercises.length > 0 || !q);
+  }, [assignments, allExLessonFilter, allExSearch]);
+
+  const totalFilteredExercises = filteredCatalogLessons.reduce(
+    (sum, g) => sum + g.exercises.length,
+    0
+  );
+
+  const hasCatalogFilter =
+    allExSearch.trim().length > 0 || allExLessonFilter !== "ALL";
+
+  const activeLessonNumber = String(activeLessonIndex + 1).padStart(2, "0");
+  const totalLessonsLabel = String(PYTHON_CURRICULUM_LESSONS.length).padStart(
+    2,
+    "0"
+  );
+  const lessonCodeDigits = activeLesson.code.replace(/[^0-9]/g, "") || activeLessonNumber;
+
+  const lessonTabs: {
+    id: LessonTab;
+    index: string;
+    label: string;
+    meta?: string;
+    icon: LucideIcon;
+  }[] = [
+    {
+      id: "theory",
+      index: "01",
+      label: t("Lý thuyết", "Theory"),
+      icon: BookOpen,
+    },
+    {
+      id: "quiz",
+      index: "02",
+      label: t("Trắc nghiệm", "Quiz"),
+      meta:
+        activeLessonQuizStats.total > 0
+          ? `${activeLessonQuizStats.answered}/${activeLessonQuizStats.total}`
+          : undefined,
+      icon: ListChecks,
+    },
+    {
+      id: "exercises",
+      index: "03",
+      label: t("Bài tập", "Tasks"),
+      meta: `${passedInActiveLesson}/${activeLessonExercises.length}`,
+      icon: Code2,
+    },
+  ];
 
   return (
-    <div className="min-h-screen bg-canvas text-primary flex flex-col pb-20 md:pb-0">
-      <TopNavigationBar
-        breadcrumb={t(
-          "Tin học 10 // sổ tay kiến thức & bài tập Python",
-          "Cs grade 10 // Python curriculum & exercises"
-        )}
-        engineState="ready"
-        engineStatusText="CURRICULUM READY"
-        studentProgressText={`${t("Đã hoàn thành", "Completed")}: ${passedTotalCount}/${assignments.length} ${t("bài tập", "exercises")}`}
-        onOpenCheatSheet={() => setCheatSheetOpen(true)}
-      />
+    <div className="relative min-h-screen text-primary flex flex-col pb-16 md:pb-0">
+      <CuttingMatBackdrop />
 
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-5 space-y-5">
-        {/* CALIBRATED ATELIER CUTTING MAT HEADER BAND */}
-        <CuttingMatFrame
-          compact
-          stamp="ATELIER · CURRICULUM · PY10"
-          telemetryLabel={`${t("CHƯƠNG TRÌNH TIN HỌC 10", "GRADE 10 CURRICULUM")} · ${PYTHON_CURRICULUM_LESSONS.length} ${t("CHUYÊN ĐỀ", "MODULES")}`}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="min-w-0">
-              <div className="eyebrow mb-2">
-                <span className="eyebrow-dot" />
-                <span>TIN HỌC 10 · BÀI 16 → 31</span>
-              </div>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-primary">
-                {t("Lý Thuyết & Thực Hành Python", "Python Theory & Practice")}
-              </h1>
-            </div>
+      <div className="relative z-20">
+        <TopNavigationBar
+          breadcrumb={t(
+            "Tin học 10 // lý thuyết & bài tập Python",
+            "Grade 10 // Python theory & practice"
+          )}
+          engineState="ready"
+          engineStatusText="CURRICULUM READY"
+          studentProgressText={`${t("Đã hoàn thành", "Completed")}: ${passedTotalCount}/${assignments.length} ${t("bài tập", "exercises")}`}
+          onOpenCheatSheet={() => setCheatSheetOpen(true)}
+        />
+      </div>
 
-            <div className="w-full lg:w-auto flex flex-wrap items-center gap-2 font-mono text-xs">
-              {/* Hairline Tab Switch */}
-              <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center border border-grid-strong bg-subtle">
-                <button
-                  onClick={() => setActiveSectionTab("curriculum")}
-                  className={`px-3 py-2 sm:py-1.5 font-semibold uppercase tracking-[0.05em] transition-colors text-center ${
-                    activeSectionTab === "curriculum"
-                      ? "bg-primary text-ink-inverse"
-                      : "text-secondary hover:text-primary hover:bg-surface"
-                  }`}
-                >
-                  01 {t("Lý thuyết", "Theory")}
-                </button>
-                <button
-                  onClick={() => setActiveSectionTab("all_exercises")}
-                  className={`px-3 py-2 sm:py-1.5 font-semibold uppercase tracking-[0.05em] border-l border-grid-strong transition-colors text-center ${
-                    activeSectionTab === "all_exercises"
-                      ? "bg-primary text-ink-inverse"
-                      : "text-secondary hover:text-primary hover:bg-surface"
-                  }`}
-                >
-                  02 {t(`${assignments.length} Bài tập`, `${assignments.length} Tasks`)}
-                </button>
-              </div>
-
-              {/* Progress Telemetry Bar (Code + Quiz) */}
-              <div className="flex-1 sm:flex-initial flex items-center justify-center sm:justify-start gap-2 px-3 py-1.5 bg-surface border border-grid-strong text-[11px]">
-                <span className="text-muted uppercase">
-                  {t("Code", "Code")}
-                </span>
-                <strong className="text-success tabular-nums">
-                  {passedTotalCount}/{assignments.length}
-                </strong>
-                <div className="w-12 sm:w-14 h-2 bg-subtle border border-grid overflow-hidden">
-                  <div
-                    className="h-full bg-success transition-all duration-300"
-                    style={{
-                      width: `${
-                        assignments.length > 0
-                          ? (passedTotalCount / assignments.length) * 100
-                          : 0
-                      }%`,
-                    }}
-                  />
-                </div>
-                {totalQuizCount > 0 && (
-                  <>
-                    <span className="text-grid-strong">|</span>
-                    <span className="text-muted uppercase">
-                      {t("TN", "Quiz")}
-                    </span>
-                    <strong className="text-brand-text tabular-nums">
-                      {totalQuizAnswered}/{totalQuizCount}
-                    </strong>
-                  </>
-                )}
-              </div>
-
-              {/* Quick Open IDE */}
-              <Link
-                to={
-                  activeLessonExercises[0]
-                    ? `/workspace/${activeLessonExercises[0].id}`
-                    : "/workspace"
-                }
-                className="btn btn-primary btn-sm"
-              >
-                <span>▶</span>
-                <span>{t("Phòng IDE", "IDE")}</span>
-              </Link>
-            </div>
-          </div>
-        </CuttingMatFrame>
-
-        {/* STICKY MOBILE LESSON SWITCHER & SECTION JUMP PILLS (< lg) */}
+      <main className="relative z-10 flex-1 w-full max-w-[1260px] mx-auto px-4 sm:px-8 lg:px-12 py-6 sm:py-9">
+        {/* ============================================================
+            VIEW MODE 1: ATELIER SWISS 2-COLUMN EDITORIAL READER
+            ============================================================ */}
         {activeSectionTab === "curriculum" && (
-          <div className="lg:hidden sticky top-0 z-20 -mx-3 px-3 py-2 bg-surface border-y border-grid-strong space-y-2">
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                disabled={activeLessonIndex <= 0}
-                onClick={() =>
-                  activeLessonIndex > 0 &&
-                  setSelectedLessonId(
-                    PYTHON_CURRICULUM_LESSONS[activeLessonIndex - 1].id
-                  )
-                }
-                aria-label={t("Bài trước", "Previous lesson")}
-                className="h-10 w-10 shrink-0 bg-subtle border border-grid text-primary font-bold disabled:opacity-35 grid place-items-center"
-              >
-                ◀
-              </button>
-              <select
-                value={activeLesson.id}
-                onChange={(e) => setSelectedLessonId(e.target.value)}
-                aria-label={t("Chọn bài học", "Select lesson")}
-                className="flex-1 min-w-0 h-10 px-2.5 bg-canvas border border-grid text-primary text-sm font-bold focus:outline-none focus:border-brand"
-              >
-                {PYTHON_CURRICULUM_LESSONS.map((l) => {
-                  const lAsgns = getExercisesForLesson(l.id);
-                  const lPassed = lAsgns.filter(
-                    (a) => userSubmissions[a.id]?.status === "passed"
-                  ).length;
-                  const lQuiz = getQuizStatsForLesson(l.id);
-                  return (
+          <>
+            {/* MOBILE STICKY HEADER (< lg) */}
+            <div className="lg:hidden sticky top-0 z-20 -mx-3 mb-3 px-3 py-2 bg-surface border-b border-grid-strong space-y-2">
+              {/* Row 1: Mode switcher + compact progress + IDE */}
+              <div className="flex items-center justify-between gap-2">
+                <div className="grid grid-cols-2 border border-grid-strong bg-subtle font-mono text-[11px] flex-1 min-w-0">
+                  <button
+                    type="button"
+                    onClick={() => setActiveSectionTab("curriculum")}
+                    className="px-2 py-1.5 font-semibold uppercase tracking-[0.04em] bg-primary text-ink-inverse truncate"
+                  >
+                    01 {t("Bài học", "Lessons")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSectionTab("all_exercises")}
+                    className="px-2 py-1.5 font-semibold uppercase tracking-[0.04em] border-l border-grid-strong text-secondary truncate"
+                  >
+                    02 {assignments.length} {t("Bài", "Tasks")}
+                  </button>
+                </div>
+                <span className="font-mono text-[11px] tabular-nums text-success font-semibold shrink-0">
+                  {passedTotalCount}/{assignments.length}
+                </span>
+                <Link
+                  to={
+                    activeLessonExercises[0]
+                      ? `/workspace/${activeLessonExercises[0].id}`
+                      : "/workspace"
+                  }
+                  className="btn btn-primary btn-sm shrink-0"
+                >
+                  <Play size={12} strokeWidth={1.75} />
+                  <span>IDE</span>
+                </Link>
+              </div>
+
+              {/* Row 2: Compact lesson picker */}
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={activeLessonIndex <= 0}
+                  onClick={() =>
+                    activeLessonIndex > 0 &&
+                    selectLesson(
+                      PYTHON_CURRICULUM_LESSONS[activeLessonIndex - 1].id
+                    )
+                  }
+                  aria-label={t("Bài trước", "Previous lesson")}
+                  className="h-9 w-9 shrink-0 bg-subtle border border-grid-strong text-primary disabled:opacity-35 grid place-items-center"
+                >
+                  <ChevronLeft size={16} strokeWidth={1.75} />
+                </button>
+                <select
+                  value={activeLesson.id}
+                  onChange={(e) => selectLesson(e.target.value)}
+                  aria-label={t("Chọn bài học", "Select lesson")}
+                  className="flex-1 min-w-0 h-9 px-2.5 bg-canvas border border-grid-strong text-primary text-xs font-semibold focus:outline-none focus:border-brand"
+                >
+                  {PYTHON_CURRICULUM_LESSONS.map((l) => (
                     <option key={l.id} value={l.id}>
-                      {l.code}: {lang === "vi" ? l.titleVi : l.titleEn} (Code {lPassed}/{lAsgns.length} • TN {lQuiz.answered}/{lQuiz.total})
+                      {l.code} — {lang === "vi" ? l.titleVi : l.titleEn}
                     </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={
+                    activeLessonIndex >= PYTHON_CURRICULUM_LESSONS.length - 1
+                  }
+                  onClick={() =>
+                    activeLessonIndex < PYTHON_CURRICULUM_LESSONS.length - 1 &&
+                    selectLesson(
+                      PYTHON_CURRICULUM_LESSONS[activeLessonIndex + 1].id
+                    )
+                  }
+                  aria-label={t("Bài tiếp", "Next lesson")}
+                  className="h-9 w-9 shrink-0 bg-subtle border border-grid-strong text-primary disabled:opacity-35 grid place-items-center"
+                >
+                  <ChevronRight size={16} strokeWidth={1.75} />
+                </button>
+              </div>
+
+              {/* Row 3: 3 focused lesson tabs */}
+              <div className="grid grid-cols-3 border border-grid-strong bg-subtle font-mono text-[11px]">
+                {lessonTabs.map((tab, idx) => {
+                  const isActive = activeLessonTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => switchLessonTab(tab.id)}
+                      className={`py-2 px-1.5 flex items-center justify-center gap-1 transition-colors truncate ${
+                        idx > 0 ? "border-l border-grid-strong" : ""
+                      } ${
+                        isActive
+                          ? "bg-primary text-ink-inverse font-semibold"
+                          : "text-secondary hover:text-primary"
+                      }`}
+                    >
+                      <span>{tab.label}</span>
+                      {tab.meta && (
+                        <span
+                          className={`tabular-nums text-[10px] ${
+                            isActive ? "opacity-80" : "text-muted"
+                          }`}
+                        >
+                          {tab.meta}
+                        </span>
+                      )}
+                    </button>
                   );
                 })}
-              </select>
-              <button
-                type="button"
-                disabled={activeLessonIndex >= PYTHON_CURRICULUM_LESSONS.length - 1}
-                onClick={() =>
-                  activeLessonIndex < PYTHON_CURRICULUM_LESSONS.length - 1 &&
-                  setSelectedLessonId(
-                    PYTHON_CURRICULUM_LESSONS[activeLessonIndex + 1].id
-                  )
-                }
-                aria-label={t("Bài tiếp", "Next lesson")}
-                className="h-10 w-10 shrink-0 bg-subtle border border-grid text-primary font-bold disabled:opacity-35 grid place-items-center"
-              >
-                ▶
-              </button>
+              </div>
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs font-semibold">
-              {[
-                { id: "lesson-theory", label: `📖 ${t("Lý thuyết", "Theory")}` },
-                { id: "lesson-sample", label: `💻 ${t("Ví dụ", "Sample")}` },
-                { id: "lesson-quiz", label: `❓ ${t("Ôn tập", "Quiz")}` },
-                {
-                  id: "lesson-exercises",
-                  label: `🎯 ${t("Bài tập", "Tasks")} (${activeLessonExercises.length})`,
-                },
-              ].map((pill) => (
-                <button
-                  key={pill.id}
-                  type="button"
-                  onClick={() => scrollToLessonSection(pill.id)}
-                  className="h-8 px-3 bg-subtle border border-grid text-secondary hover:text-brand hover:border-brand whitespace-nowrap shrink-0"
+            {/* DESKTOP 2-COLUMN SWISS SHELL */}
+            <section className="border border-grid-strong border-t-primary bg-transparent flex flex-col lg:flex-row min-h-[calc(100vh-8rem)]">
+              {/* LEFT INDEX RAIL (276px–292px sticky on desktop) */}
+              {sidebarOpen && (
+                <aside
+                  className="hidden lg:flex lg:w-[276px] xl:w-[292px] shrink-0 border-r border-grid-strong backdrop-blur-[2px] flex-col lg:sticky lg:top-14 lg:self-start lg:max-h-[calc(100vh-4.5rem)]"
+                  style={{
+                    backgroundColor:
+                      "color-mix(in srgb, var(--surface-elevated) 90%, transparent)",
+                  }}
                 >
-                  {pill.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* VIEW MODE 1: INTERACTIVE LESSON EXPLORER + EXERCISES OF SELECTED LESSON */}
-        {activeSectionTab === "curriculum" && (
-          <section
-            className={`grid grid-cols-1 ${
-              sidebarOpen ? "lg:grid-cols-12" : ""
-            } bg-grid gap-[1px] border border-grid transition-all duration-200 neo-box`}
-          >
-            {/* LEFT 3-4 COLS: LESSON ROADMAP (BÀI 16 -> BÀI 31, desktop only - mobile uses sticky switcher above) */}
-            {sidebarOpen && (
-              <aside className="hidden lg:flex lg:col-span-4 xl:col-span-3 bg-surface flex-col lg:sticky lg:top-14 lg:self-start lg:max-h-[calc(100vh-4rem)] overflow-y-auto">
-                <div className="min-h-[60px] py-4 px-4 gap-3 bg-subtle border-b border-grid flex items-center justify-between font-mono text-xs sm:text-sm">
-                  <span className=" text-secondary font-bold truncate">
-                    {t(
-                      "Mục lục bài học (Tin học 10)",
-                      "Curriculum lessons (16 - 31)"
-                    )}
-                  </span>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-muted font-semibold text-xs hidden sm:inline">
-                      {PYTHON_CURRICULUM_LESSONS.length}{" "}
-                      {t("chuyên đề", "modules")}
+                  {/* Rail Header */}
+                  <div className="h-11 px-3.5 border-b border-grid-strong bg-subtle flex items-center justify-between gap-2 shrink-0">
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary truncate">
+                      {t("Mục lục", "Index")} · {totalLessonsLabel}{" "}
+                      {t("bài", "mod")}
                     </span>
                     <button
+                      type="button"
                       onClick={toggleSidebar}
-                      className="px-2.5 py-1 bg-surface hover:bg-canvas border border-grid text-secondary hover:text-brand hover:border-brand text-xs font-semibold transition-colors flex items-center gap-1"
+                      className="h-7 w-7 grid place-items-center border border-transparent hover:border-grid-strong hover:bg-surface text-secondary hover:text-primary transition-colors shrink-0"
                       title={t(
-                        "Thu gọn danh sách để mở rộng tối đa trang lý thuyết",
-                        "Collapse lessons to expand theory view"
+                        "Thu gọn mục lục",
+                        "Collapse lesson index"
                       )}
+                      aria-label={t("Thu gọn mục lục", "Collapse lesson index")}
                     >
-                      <span>◀</span>
-                      <span>{t("Thu gọn", "Collapse")}</span>
+                      <PanelLeftClose size={15} strokeWidth={1.6} />
                     </button>
                   </div>
-                </div>
 
-                <div className="divide-y divide-grid">
-                  {PYTHON_CURRICULUM_LESSONS.map((lesson, idx) => {
-                    const isSelected = lesson.id === activeLesson.id;
-                    const lessonAsgns = getExercisesForLesson(lesson.id);
-                    const passedInLesson = lessonAsgns.filter(
-                      (a) => userSubmissions[a.id]?.status === "passed"
-                    ).length;
-                    const allDone =
-                      lessonAsgns.length > 0 &&
-                      passedInLesson === lessonAsgns.length;
-                    const quizStats = getQuizStatsForLesson(lesson.id);
-                    const totalItems = lessonAsgns.length + quizStats.total;
-                    const doneItems = passedInLesson + quizStats.answered;
-                    const lessonPercent =
-                      totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
-
-                    return (
-                      <button
-                        key={lesson.id}
-                        onClick={() => setSelectedLessonId(lesson.id)}
-                        className={`w-full text-left p-4 transition-colors flex flex-col gap-1.5 ${
-                          isSelected
-                            ? "bg-subtle border-l-4 border-l-brand"
-                            : "bg-surface hover:bg-subtle/60"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2 font-mono text-xs">
-                          <span
-                            className={`px-2 py-0.5 border font-semibold ${
-                              isSelected
-                                ? "bg-brand text-white border-brand"
-                                : "bg-canvas text-brand border-grid"
-                            }`}
-                          >
-                            {lesson.code}
-                          </span>
-
-                          <span
-                            className={`px-2 py-0.5 border text-[11px] tabular-nums ${
-                              allDone
-                                ? "border-success/40 bg-success/10 text-success font-semibold"
-                                : passedInLesson > 0
-                                ? "border-warn/40 bg-warn/10 text-warn"
-                                : "border-grid bg-canvas text-secondary"
-                            }`}
-                          >
-                            {allDone ? "✓ " : ""}
-                            Code {passedInLesson}/{lessonAsgns.length}
-                            {quizStats.total > 0
-                              ? ` • TN ${quizStats.answered}/${quizStats.total}`
-                              : ""}
-                          </span>
-                        </div>
-
-                        <div className="text-base font-bold text-primary leading-snug mt-1">
-                          {idx + 1}.{" "}
-                          {lang === "vi" ? lesson.titleVi : lesson.titleEn}
-                        </div>
-
-                        <p className="text-sm text-secondary line-clamp-2 leading-relaxed mt-0.5">
-                          {lang === "vi" ? lesson.summaryVi : lesson.summaryEn}
-                        </p>
-
-                        {/* Per-lesson visual progress bar */}
-                        {totalItems > 0 && (
-                          <div className="mt-1.5 flex items-center gap-2">
-                            <div className="flex-1 h-1.5 bg-canvas border border-grid rounded-full overflow-hidden">
-                              <div
-                                className={`h-full transition-all duration-300 ${
-                                  lessonPercent === 100 ? "bg-success" : "bg-brand"
-                                }`}
-                                style={{ width: `${lessonPercent}%` }}
-                              />
-                            </div>
-                            <span className="text-[10px] font-mono text-muted tabular-nums w-8 text-right">
-                              {lessonPercent}%
-                            </span>
-                          </div>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </aside>
-            )}
-
-            {/* RIGHT COLS: ACTIVE LESSON THEORY + CODE SAMPLE + EXERCISES FOR THIS LESSON */}
-            <div
-              className={`${
-                sidebarOpen ? "lg:col-span-8 xl:col-span-9" : "w-full"
-              } bg-surface flex flex-col`}
-            >
-              {/* Lesson Header Bar */}
-              <div className="p-5 sm:p-6 bg-subtle border-b border-grid flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-start sm:items-center gap-3">
-                  {!sidebarOpen && (
+                  {/* Mode Switcher */}
+                  <div className="grid grid-cols-2 border-b border-grid-strong bg-subtle font-mono text-[11px] shrink-0">
                     <button
-                      onClick={toggleSidebar}
-                      className="px-3.5 py-2 bg-brand/10 hover:bg-brand text-brand hover:text-white border border-brand/50 font-mono text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-colors shrink-0"
-                      title={t("Mở lại danh sách mục lục bài học", "Expand lesson list")}
+                      type="button"
+                      onClick={() => setActiveSectionTab("curriculum")}
+                      className="py-2 px-2 font-semibold uppercase tracking-[0.04em] bg-primary text-ink-inverse text-center"
                     >
-                      <span>📑</span>
-                      <span>{t("Hiện mục lục", "Show Index")}</span>
+                      01 {t("Bài học", "Lessons")}
                     </button>
-                  )}
-                  <div>
-                    <div className="flex items-center gap-2 font-mono text-xs sm:text-sm mb-1.5">
-                      <span className="px-2.5 py-1 bg-brand text-white font-bold">
-                        {activeLesson.code}
-                      </span>
-                      <span className="text-secondary font-semibold">
-                        {t("Chuyên đề", "Module")} {activeLessonIndex + 1}/
-                        {PYTHON_CURRICULUM_LESSONS.length}
-                      </span>
-                    </div>
-                    <h2 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
-                      {lang === "vi"
-                        ? activeLesson.titleVi
-                        : activeLesson.titleEn}
-                    </h2>
-                  </div>
-                </div>
-
-                {/* Prev / Next Lesson Buttons & Actions */}
-                <div className="flex flex-wrap items-center gap-2 font-mono text-xs sm:text-sm">
-                  {/* Quick Lesson Jump Selector when sidebar is collapsed */}
-                  {!sidebarOpen && (
-                    <div className="flex items-center gap-1.5 bg-surface border border-grid px-2.5 py-1.5">
-                      <span className="text-secondary text-xs font-mono">
-                        {t("Chuyển bài:", "Jump:")}
-                      </span>
-                      <select
-                        value={activeLesson.id}
-                        onChange={(e) => setSelectedLessonId(e.target.value)}
-                        className="bg-transparent text-primary text-xs sm:text-sm font-sans font-semibold focus:outline-none cursor-pointer"
-                      >
-                        {PYTHON_CURRICULUM_LESSONS.map((l, idx) => (
-                          <option
-                            key={l.id}
-                            value={l.id}
-                            className="bg-surface text-primary"
-                          >
-                            {l.code}: {idx + 1}.{" "}
-                            {lang === "vi" ? l.titleVi : l.titleEn}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-
-                  {sidebarOpen && (
                     <button
-                      onClick={toggleSidebar}
-                      className="px-3.5 py-2 bg-surface hover:bg-canvas border border-grid text-secondary hover:text-brand hover:border-brand font-semibold transition-colors flex items-center gap-1.5"
-                      title={t(
-                        "Thu gọn mục lục để xem lý thuyết toàn màn hình rộng rãi",
-                        "Collapse sidebar for maximum theory reading space"
-                      )}
+                      type="button"
+                      onClick={() => setActiveSectionTab("all_exercises")}
+                      className="py-2 px-2 font-semibold uppercase tracking-[0.04em] border-l border-grid-strong text-secondary hover:text-primary hover:bg-surface transition-colors text-center"
                     >
-                      <span>◀</span>
-                      <span className="hidden sm:inline">
-                        {t("Thu gọn mục lục", "Collapse Sidebar")}
-                      </span>
+                      02 {assignments.length} {t("Bài", "Tasks")}
                     </button>
-                  )}
+                  </div>
 
-                  <button
-                    disabled={activeLessonIndex <= 0}
-                    onClick={() =>
-                      activeLessonIndex > 0 &&
-                      setSelectedLessonId(
-                        PYTHON_CURRICULUM_LESSONS[activeLessonIndex - 1].id
-                      )
-                    }
-                    className="px-4 py-2 bg-surface border border-grid text-secondary hover:text-primary font-semibold disabled:opacity-40 transition-colors"
-                  >
-                    ◀ {t("Bài trước", "Previous")}
-                  </button>
-                  <button
-                    disabled={
-                      activeLessonIndex >= PYTHON_CURRICULUM_LESSONS.length - 1
-                    }
-                    onClick={() =>
-                      activeLessonIndex <
-                        PYTHON_CURRICULUM_LESSONS.length - 1 &&
-                      setSelectedLessonId(
-                        PYTHON_CURRICULUM_LESSONS[activeLessonIndex + 1].id
-                      )
-                    }
-                    className="px-4 py-2 bg-surface border border-grid text-secondary hover:text-primary font-semibold disabled:opacity-40 transition-colors"
-                  >
-                    {t("Bài tiếp", "Next")} ▶
-                  </button>
-                </div>
-              </div>
-
-              {/* Key Takeaways Box */}
-              <div className="p-4 sm:p-6 border-b border-grid bg-canvas/30">
-                <div className="font-mono text-xs sm:text-sm text-brand font-bold mb-3 flex items-center gap-1.5">
-                  <span>★</span>
-                  <span>{t("Tóm tắt trọng tâm cần nhớ", "Key takeaways")}</span>
-                </div>
-                <div
-                  className={`grid grid-cols-1 ${
-                    sidebarOpen
-                      ? "md:grid-cols-2"
-                      : "md:grid-cols-2 lg:grid-cols-4"
-                  } gap-3`}
-                >
-                  {activeLesson.keyPointsVi.map((pt: string, i: number) => (
-                    <div
-                      key={i}
-                      className="neo-box-sm p-3.5 bg-surface text-sm sm:text-base text-primary leading-relaxed flex items-start gap-2.5"
-                    >
-                      <span className="font-mono text-brand font-bold shrink-0 text-sm sm:text-base">
-                        0{i + 1}.
+                  {/* Compact Overall Progress Strip */}
+                  <div className="px-3.5 py-2.5 border-b border-grid bg-canvas font-mono text-[11px] space-y-1.5 shrink-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-secondary">
+                        Code{" "}
+                        <strong className="text-success tabular-nums">
+                          {passedTotalCount}/{assignments.length}
+                        </strong>
                       </span>
-                      <span>{pt}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Detailed Markdown Theory Content from know.md */}
-              <div id="lesson-theory" className="p-4 sm:p-8 border-b border-grid scroll-mt-28 lg:scroll-mt-4">
-                <div className="font-mono text-xs sm:text-sm text-secondary font-bold mb-3.5 flex items-center gap-2">
-                  <span>📖</span>
-                  <span>
-                    {t(
-                      "Nội dung lý thuyết chi tiết (theo sách giáo khoa Tin học 10)",
-                      "Detailed lesson theory"
-                    )}
-                  </span>
-                </div>
-                <div className="bg-canvas border border-grid p-4 sm:p-8 md:p-10">
-                  <MarkdownRenderer
-                    content={
-                      lang === "vi"
-                        ? activeLesson.theoryMarkdownVi
-                        : activeLesson.theoryMarkdownEn
-                    }
-                  />
-                </div>
-              </div>
-
-              {/* Code Example & Output Preview */}
-              <div id="lesson-sample" className="p-4 sm:p-6 border-b border-grid bg-subtle/30 scroll-mt-28 lg:scroll-mt-4">
-                <div className="flex items-center justify-between mb-3.5">
-                  <span className="font-mono text-xs sm:text-sm text-secondary font-bold flex items-center gap-1.5">
-                    <span>💻</span>
-                    <span>
-                      {t(
-                        "Ví dụ code Python minh họa trong bài",
-                        "Interactive code example"
-                      )}
-                    </span>
-                  </span>
-                  <button
-                    onClick={handleCopySample}
-                    className="neo-btn px-3.5 py-1.5 bg-surface font-mono text-xs sm:text-sm text-secondary hover:text-brand transition-colors font-semibold"
-                  >
-                    {copiedSample
-                      ? t("✓ Đã sao chép code", "✓ Copied")
-                      : t("📋 Sao chép code mẫu", "📋 Copy sample code")}
-                  </button>
-                </div>
-
-                <div className="neo-box grid grid-cols-1 md:grid-cols-12 bg-grid gap-[1px] font-mono text-sm overflow-hidden">
-                  <div className="md:col-span-7 bg-canvas p-4 sm:p-5 overflow-x-auto">
-                    <div className="text-xs text-muted mb-2 border-b border-grid pb-1.5 font-semibold flex items-center justify-between">
-                      <span>vi_du_{activeLesson.id}.py</span>
-                      <span className="text-[10px] text-muted">Python 3</span>
-                    </div>
-                    <pre className="text-primary text-sm sm:text-base leading-relaxed whitespace-pre font-mono">
-                      {activeLesson.sampleCode}
-                    </pre>
-                  </div>
-                  <div className="md:col-span-5 bg-surface p-4 sm:p-5 overflow-x-auto">
-                    <div className="text-xs text-success mb-2 border-b border-grid pb-1.5 font-semibold">
-                      ► {t("Kết quả chạy (output)", "Console output")}
-                    </div>
-                    <pre className="text-success text-sm sm:text-base leading-relaxed whitespace-pre-wrap font-mono">
-                      {activeLesson.sampleOutput.join("\n")}
-                    </pre>
-                  </div>
-                </div>
-              </div>
-
-              {/* Multiple-Choice Theory Review */}
-              <div id="lesson-quiz" className="scroll-mt-28 lg:scroll-mt-4">
-                <QuizSection
-                  lessonId={activeLesson.id}
-                  lessonCode={activeLesson.code}
-                />
-              </div>
-
-              {/* Exercises Assigned to This Lesson */}
-              <div id="lesson-exercises" className="p-4 sm:p-8 bg-surface scroll-mt-28 lg:scroll-mt-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-                  <div>
-                    <div className="font-mono text-xs sm:text-sm text-brand font-bold">
-                      🎯{" "}
-                      {t(
-                        `BÀI TẬP THỰC HÀNH CỦA ${activeLesson.code.toUpperCase()} (${activeLessonExercises.length} BÀI)`,
-                        `EXERCISES FOR ${activeLesson.code.toUpperCase()} (${activeLessonExercises.length})`
-                      )}
-                    </div>
-                    <p className="text-sm text-secondary mt-1">
-                      {t(
-                        "Bấm vào bài tập bất kỳ để mở Phòng thực hành IDE, chạy thử code và chấm điểm tự động.",
-                        "Click any exercise below to launch the Python IDE workspace and run automated grading."
-                      )}
-                    </p>
-                  </div>
-                </div>
-
-                <div
-                  className={`grid grid-cols-1 ${
-                    sidebarOpen
-                      ? "md:grid-cols-2"
-                      : "md:grid-cols-2 lg:grid-cols-3"
-                  } gap-3.5`}
-                >
-                  {activeLessonExercises.map((asgn) => {
-                    const sub = userSubmissions[asgn.id];
-                    const isPassed = sub?.status === "passed";
-                    const isAttempted = Boolean(sub);
-
-                    return (
-                      <div
-                        key={asgn.id}
-                        className="neo-card-interactive bg-canvas p-4 sm:p-5 flex flex-col justify-between"
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2 font-mono text-xs mb-2.5">
-                            <span
-                              className={`px-2 py-0.5 border text-xs font-semibold ${
-                                asgn.difficulty === "Beginner"
-                                  ? "border-success/40 text-success bg-success/10"
-                                  : asgn.difficulty === "Intermediate"
-                                  ? "border-warn/40 text-warn bg-warn/10"
-                                  : "border-brand/40 text-brand bg-brand/10"
-                              }`}
-                            >
-                              {getDifficultyLabel(asgn.difficulty)}
-                            </span>
-
-                            <span
-                              className={`px-2.5 py-0.5 border text-xs font-bold ${
-                                isPassed
-                                  ? "border-success bg-success/10 text-success"
-                                  : isAttempted
-                                  ? "border-warn bg-warn/10 text-warn"
-                                  : "border-grid bg-surface text-muted"
-                              }`}
-                            >
-                              {isPassed
-                                ? t("✓ Đã đạt 100%", "✓ Passed")
-                                : isAttempted
-                                ? t("◐ Đang làm", "◐ In progress")
-                                : t("○ Chưa làm", "○ Todo")}
-                            </span>
-                          </div>
-
-                          <h3 className="text-base sm:text-[17px] font-bold text-primary mb-2 leading-snug">
-                            {asgn.title}
-                          </h3>
-
-                          <p className="text-sm text-secondary line-clamp-3 leading-relaxed mb-4">
-                            {asgn.description
-                              .replace(/###|\*\*|`/g, "")
-                              .slice(0, 150)}
-                            ...
-                          </p>
-                        </div>
-
-                        <div className="pt-3.5 border-t border-grid flex items-center justify-between font-mono text-xs">
-                          <span className="text-muted text-xs font-medium">
-                            {asgn.testCases.length} test cases
-                          </span>
-                          <button
-                            onClick={() => navigate(`/workspace/${asgn.id}`)}
-                            className={`neo-btn px-3.5 py-1.5 font-bold text-xs sm:text-sm transition-colors ${
-                              isPassed
-                                ? "bg-surface border-success text-success hover:bg-success hover:text-black"
-                                : "bg-brand border-brand text-white hover:opacity-95"
-                            }`}
-                          >
-                            {isPassed
-                              ? t("↻ Xem code", "↻ Review")
-                              : t("▶ Làm bài", "▶ Solve")}
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* VIEW MODE 2: ALL EXERCISES GROUPED BY LESSON (BÀI 16 -> BÀI 31) */}
-        {activeSectionTab === "all_exercises" && (
-          <section className="space-y-6">
-            {PYTHON_CURRICULUM_LESSONS.map((lesson) => {
-              const lessonAsgns = getExercisesForLesson(lesson.id);
-              const passedCount = lessonAsgns.filter(
-                (a) => userSubmissions[a.id]?.status === "passed"
-              ).length;
-              const quizStats = getQuizStatsForLesson(lesson.id);
-              const codePercent =
-                lessonAsgns.length > 0
-                  ? Math.round((passedCount / lessonAsgns.length) * 100)
-                  : 0;
-
-              return (
-                <div
-                  key={lesson.id}
-                  className="neo-box bg-surface overflow-hidden"
-                >
-                  {/* Lesson Group Header */}
-                  <div className="p-4 bg-subtle border-b border-grid flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span className="px-2.5 py-1 bg-brand text-white font-mono text-xs font-semibold">
-                        {lesson.code}
-                      </span>
-                      <div>
-                        <h3 className="text-base font-bold text-primary">
-                          {lang === "vi" ? lesson.titleVi : lesson.titleEn}
-                        </h3>
-                        <p className="text-xs text-secondary">
-                          {lang === "vi" ? lesson.summaryVi : lesson.summaryEn}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
-                      <div className="flex items-center gap-2 px-2.5 py-1 bg-canvas border border-grid text-secondary">
-                        <span>
-                          {t("Code:", "Code:")}{" "}
-                          <strong className="text-success">{passedCount}</strong>/
-                          {lessonAsgns.length}
+                      {totalQuizCount > 0 && (
+                        <span className="text-secondary">
+                          TN{" "}
+                          <strong className="text-brand-text tabular-nums">
+                            {totalQuizAnswered}/{totalQuizCount}
+                          </strong>
                         </span>
-                        <div className="w-14 h-1.5 bg-subtle border border-grid rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-success transition-all duration-300"
-                            style={{ width: `${codePercent}%` }}
-                          />
-                        </div>
-                        {quizStats.total > 0 && (
-                          <>
-                            <span className="text-grid-strong">|</span>
-                            <span>
-                              {t("TN:", "Quiz:")}{" "}
-                              <strong className="text-brand">
-                                {quizStats.answered}/{quizStats.total}
-                              </strong>
-                            </span>
-                          </>
-                        )}
-                      </div>
-                      <button
-                        onClick={() => {
-                          setSelectedLessonId(lesson.id);
-                          setActiveSectionTab("curriculum");
-                        }}
-                        className="px-3 py-1 bg-canvas border border-grid text-primary hover:border-brand hover:text-brand transition-colors"
-                      >
-                        📖 {t("Đọc lý thuyết bài này", "Read lesson theory")}
-                      </button>
+                      )}
+                    </div>
+                    <div className="w-full h-1 bg-subtle overflow-hidden">
+                      <div
+                        className="h-full bg-success transition-all duration-300"
+                        style={{ width: `${overallCodePercent}%` }}
+                      />
                     </div>
                   </div>
 
-                  {/* Exercises Grid for this Lesson */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 bg-grid gap-[1px]">
-                    {lessonAsgns.map((asgn) => {
-                      const sub = userSubmissions[asgn.id];
-                      const isPassed = sub?.status === "passed";
-                      const isAttempted = Boolean(sub);
+                  {/* Ultra-Clean Lesson List */}
+                  <nav
+                    aria-label={t("Danh sách bài học", "Lesson list")}
+                    className="flex-1 overflow-y-auto divide-y divide-grid"
+                  >
+                    {PYTHON_CURRICULUM_LESSONS.map((lesson, idx) => {
+                      const isSelected = lesson.id === activeLesson.id;
+                      const lessonAsgns = getExercisesForLesson(lesson.id);
+                      const passedInLesson = lessonAsgns.filter(
+                        (a) => userSubmissions[a.id]?.status === "passed"
+                      ).length;
+                      const allDone =
+                        lessonAsgns.length > 0 &&
+                        passedInLesson === lessonAsgns.length;
+                      const quizStats = getQuizStatsForLesson(lesson.id);
+                      const totalItems = lessonAsgns.length + quizStats.total;
+                      const doneItems = passedInLesson + quizStats.answered;
+                      const lessonPercent =
+                        totalItems > 0
+                          ? Math.round((doneItems / totalItems) * 100)
+                          : 0;
+                      const codeNum =
+                        lesson.code.replace(/[^0-9]/g, "") ||
+                        String(idx + 16);
 
                       return (
-                        <div
-                          key={asgn.id}
-                          className="bg-surface p-5 flex flex-col justify-between hover:bg-subtle/40 transition-colors"
+                        <button
+                          key={lesson.id}
+                          type="button"
+                          onClick={() => selectLesson(lesson.id)}
+                          className={`w-full text-left px-3.5 py-2.5 transition-colors flex flex-col gap-1 border-l-2 ${
+                            isSelected
+                              ? "bg-subtle border-l-brand"
+                              : "bg-surface hover:bg-subtle border-l-transparent"
+                          }`}
                         >
-                          <div>
-                            <div className="flex items-center justify-between gap-2 font-mono text-xs mb-2">
-                              <span
-                                className={`px-2 py-0.5 border text-[11px] ${
-                                  asgn.difficulty === "Beginner"
-                                    ? "border-success/40 text-success bg-success/10"
-                                    : asgn.difficulty === "Intermediate"
-                                    ? "border-warn/40 text-warn bg-warn/10"
-                                    : "border-brand/40 text-brand bg-brand/10"
-                                }`}
-                              >
-                                {getDifficultyLabel(asgn.difficulty)}
-                              </span>
-
-                              <span
-                                className={`px-2 py-0.5 border text-[11px] font-semibold ${
-                                  isPassed
-                                    ? "border-success bg-success/10 text-success"
-                                    : isAttempted
-                                    ? "border-warn bg-warn/10 text-warn"
-                                    : "border-grid bg-canvas text-muted"
-                                }`}
-                              >
-                                {isPassed
-                                  ? t("✓ ĐẠT 100%", "✓ Passed")
-                                  : isAttempted
-                                  ? t("◐ Đang làm", "◐ In progress")
-                                  : t("○ Chưa làm", "○ Todo")}
-                              </span>
-                            </div>
-
-                            <h4 className="text-sm font-bold text-primary mb-2">
-                              {asgn.title}
-                            </h4>
-
-                            <p className="text-xs text-secondary line-clamp-2 mb-4">
-                              {asgn.description
-                                .replace(/###|\*\*|`/g, "")
-                                .slice(0, 140)}
-                              ...
-                            </p>
-                          </div>
-
-                          <div className="pt-3 border-t border-grid flex items-center justify-between font-mono text-xs">
-                            <span className="text-muted text-[11px]">
-                              {asgn.testCases.length} bộ test tự động
-                            </span>
-                            <button
-                              onClick={() => navigate(`/workspace/${asgn.id}`)}
-                              className="px-3 py-1.5 bg-brand text-white font-semibold hover:opacity-90 transition-opacity"
+                          <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                            <span
+                              className={`font-bold tabular-nums ${
+                                isSelected ? "text-brand-text" : "text-muted"
+                              }`}
                             >
-                              ▶ {t("Mở IDE làm bài", "Open in IDE")}
-                            </button>
+                              {codeNum}
+                            </span>
+                            <span
+                              className={`tabular-nums inline-flex items-center gap-0.5 ${
+                                allDone
+                                  ? "text-success font-semibold"
+                                  : passedInLesson > 0
+                                  ? "text-primary font-medium"
+                                  : "text-muted"
+                              }`}
+                            >
+                              {allDone ? (
+                                <Check size={12} strokeWidth={2.25} />
+                              ) : (
+                                `${passedInLesson}/${lessonAsgns.length}`
+                              )}
+                            </span>
                           </div>
-                        </div>
+
+                          <div
+                            className={`text-[13px] leading-snug line-clamp-2 ${
+                              isSelected
+                                ? "font-bold text-primary"
+                                : "font-medium text-primary"
+                            }`}
+                          >
+                            {lang === "vi" ? lesson.titleVi : lesson.titleEn}
+                          </div>
+
+                          <div className="h-[2px] w-full bg-subtle mt-1 overflow-hidden">
+                            <div
+                              className={`h-full transition-all duration-300 ${
+                                allDone ? "bg-success" : "bg-brand"
+                              }`}
+                              style={{ width: `${lessonPercent}%` }}
+                            />
+                          </div>
+                        </button>
                       );
                     })}
+                  </nav>
+                </aside>
+              )}
+
+              {/* RIGHT EDITORIAL CANVAS */}
+              <div className="flex-1 min-w-0 flex flex-col bg-transparent">
+                {/* 1. UNIFIED LESSON MASTHEAD (translucent over Cutting Mat) */}
+                <header
+                  className="relative px-5 sm:px-8 py-5 sm:py-6 border-b border-grid-strong"
+                  style={{
+                    backgroundColor:
+                      "color-mix(in srgb, var(--surface-base) 52%, transparent)",
+                  }}
+                >
+                  <CornerCrosshairs />
+
+                  {/* Meta eyebrow row */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                      {!sidebarOpen && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={toggleSidebar}
+                            className="hidden lg:inline-flex items-center gap-1.5 h-7 px-2.5 bg-surface border border-grid-strong text-primary hover:border-brand hover:text-brand-text font-semibold transition-colors"
+                            title={t("Hiện mục lục", "Show lesson index")}
+                          >
+                            <PanelLeftOpen size={13} strokeWidth={1.6} />
+                            <span>{t("Mục lục", "Index")}</span>
+                          </button>
+                          <select
+                            value={activeLesson.id}
+                            onChange={(e) => selectLesson(e.target.value)}
+                            aria-label={t("Chọn nhanh bài học", "Quick jump lesson")}
+                            className="hidden lg:block h-7 px-2 bg-surface border border-grid-strong text-primary text-[11px] font-sans font-medium focus:outline-none focus:border-brand"
+                          >
+                            {PYTHON_CURRICULUM_LESSONS.map((l) => (
+                              <option key={l.id} value={l.id}>
+                                {l.code} — {lang === "vi" ? l.titleVi : l.titleEn}
+                              </option>
+                            ))}
+                          </select>
+                        </>
+                      )}
+                      <span className="px-2 py-0.5 bg-brand text-white font-bold uppercase tracking-[0.06em]">
+                        {activeLesson.code}
+                      </span>
+                      <span className="text-muted uppercase tracking-[0.08em] tabular-nums">
+                        {t("Chuyên đề", "Module")} {activeLessonNumber} /{" "}
+                        {totalLessonsLabel}
+                      </span>
+                      {!sidebarOpen && (
+                        <button
+                          type="button"
+                          onClick={() => setActiveSectionTab("all_exercises")}
+                          className="hidden lg:inline-flex items-center gap-1 h-7 px-2.5 bg-surface border border-grid-strong text-secondary hover:text-primary font-semibold transition-colors"
+                        >
+                          <span>
+                            {t(
+                              `Kho ${assignments.length} bài tập`,
+                              `${assignments.length} Tasks`
+                            )}
+                          </span>
+                        </button>
+                      )}
+                    </div>
                   </div>
+
+                  {/* Title + concise 1-line summary + controls */}
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div className="min-w-0 max-w-3xl">
+                      <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] leading-tight text-primary">
+                        {lang === "vi"
+                          ? activeLesson.titleVi
+                          : activeLesson.titleEn}
+                      </h1>
+                      <p className="text-sm text-secondary mt-1.5 leading-relaxed line-clamp-2">
+                        {lang === "vi"
+                          ? activeLesson.summaryVi
+                          : activeLesson.summaryEn}
+                      </p>
+                    </div>
+
+                    <div className="hidden lg:flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        disabled={activeLessonIndex <= 0}
+                        onClick={() =>
+                          activeLessonIndex > 0 &&
+                          selectLesson(
+                            PYTHON_CURRICULUM_LESSONS[activeLessonIndex - 1].id
+                          )
+                        }
+                        title={t("Bài trước", "Previous lesson")}
+                        aria-label={t("Bài trước", "Previous lesson")}
+                        className="h-9 w-9 bg-surface border border-grid-strong text-primary hover:bg-subtle disabled:opacity-35 grid place-items-center transition-colors"
+                      >
+                        <ChevronLeft size={16} strokeWidth={1.75} />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={
+                          activeLessonIndex >=
+                          PYTHON_CURRICULUM_LESSONS.length - 1
+                        }
+                        onClick={() =>
+                          activeLessonIndex <
+                            PYTHON_CURRICULUM_LESSONS.length - 1 &&
+                          selectLesson(
+                            PYTHON_CURRICULUM_LESSONS[activeLessonIndex + 1].id
+                          )
+                        }
+                        title={t("Bài tiếp theo", "Next lesson")}
+                        aria-label={t("Bài tiếp theo", "Next lesson")}
+                        className="h-9 w-9 bg-surface border border-grid-strong text-primary hover:bg-subtle disabled:opacity-35 grid place-items-center transition-colors"
+                      >
+                        <ChevronRight size={16} strokeWidth={1.75} />
+                      </button>
+                      <Link
+                        to={
+                          activeLessonExercises[0]
+                            ? `/workspace/${activeLessonExercises[0].id}`
+                            : "/workspace"
+                        }
+                        className="btn btn-primary btn-sm h-9 px-3.5"
+                      >
+                        <Play size={13} strokeWidth={1.75} />
+                        <span>{t("Mở IDE", "Open IDE")}</span>
+                      </Link>
+                    </div>
+                  </div>
+                </header>
+
+                {/* 2. STICKY LESSON SUB-TABS (DESKTOP) */}
+                <div
+                  role="tablist"
+                  aria-label={t("Nội dung bài học", "Lesson sections")}
+                  className="hidden lg:flex items-center border-b border-grid-strong backdrop-blur-[2px] sticky top-0 z-10 font-mono text-xs"
+                  style={{
+                    backgroundColor:
+                      "color-mix(in srgb, var(--surface-elevated) 95%, transparent)",
+                  }}
+                >
+                  {lessonTabs.map((tab, idx) => {
+                    const Icon = tab.icon;
+                    const isActive = activeLessonTab === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        role="tab"
+                        aria-selected={isActive}
+                        type="button"
+                        onClick={() => switchLessonTab(tab.id)}
+                        className={`h-11 px-5 flex items-center gap-2 uppercase tracking-[0.05em] transition-colors ${
+                          idx > 0 ? "border-l border-grid" : ""
+                        } ${
+                          isActive
+                            ? "bg-primary text-ink-inverse font-semibold"
+                            : "bg-surface text-secondary hover:text-primary hover:bg-subtle"
+                        }`}
+                      >
+                        <span
+                          className={`text-[10px] tabular-nums ${
+                            isActive ? "opacity-75" : "text-muted"
+                          }`}
+                        >
+                          {tab.index}
+                        </span>
+                        <Icon size={14} strokeWidth={1.65} />
+                        <span>{tab.label}</span>
+                        {tab.meta && (
+                          <span
+                            className={`text-[11px] tabular-nums px-1.5 py-0.5 border ${
+                              isActive
+                                ? "border-white/25 text-ink-inverse"
+                                : "border-grid bg-subtle text-primary"
+                            }`}
+                          >
+                            {tab.meta}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                  <div className="flex-1" />
+                  <span className="px-4 font-mono text-[10px] text-muted uppercase tracking-[0.1em] tabular-nums">
+                    REF // PY10-{lessonCodeDigits}
+                  </span>
                 </div>
-              );
-            })}
+
+                {/* 3. FOCUSED READING BODY */}
+                <div
+                  id="lesson-reading-body"
+                  className="flex-1 min-w-0 scroll-mt-24 lg:scroll-mt-12"
+                  style={{
+                    backgroundColor:
+                      "color-mix(in srgb, var(--surface-elevated) 92%, transparent)",
+                  }}
+                >
+                  {/* TAB 01: THEORY */}
+                  {activeLessonTab === "theory" && (
+                    <div className="px-5 sm:px-8 lg:px-10 py-6 sm:py-8 space-y-9">
+                      {/* Key Takeaways — flat exposed hairline grid */}
+                      <section aria-labelledby="heading-takeaways">
+                        <div
+                          id="heading-takeaways"
+                          className="eyebrow mb-3"
+                        >
+                          <span className="eyebrow-dot" />
+                          <span>
+                            {t("Trọng tâm cần nhớ", "Key takeaways")}
+                          </span>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 bg-grid gap-[1px] border border-grid">
+                          {activeLesson.keyPointsVi.map(
+                            (pt: string, i: number) => (
+                              <div
+                                key={i}
+                                className="bg-subtle p-4 text-sm text-primary leading-relaxed flex items-start gap-3"
+                              >
+                                <span className="font-mono text-xs text-brand-text font-bold tabular-nums shrink-0 mt-0.5">
+                                  0{i + 1}.
+                                </span>
+                                <span>{pt}</span>
+                              </div>
+                            )
+                          )}
+                        </div>
+                      </section>
+
+                      {/* Detailed Theory Markdown — open canvas, comfortable measure */}
+                      <section aria-labelledby="heading-theory">
+                        <div id="heading-theory" className="eyebrow mb-4">
+                          <span className="font-mono text-[11px] font-bold text-primary">
+                            §
+                          </span>
+                          <span>
+                            {t("Nội dung bài học", "Lesson content")}
+                          </span>
+                        </div>
+                        <div className="max-w-[74ch]">
+                          <MarkdownRenderer
+                            content={
+                              lang === "vi"
+                                ? activeLesson.theoryMarkdownVi
+                                : activeLesson.theoryMarkdownEn
+                            }
+                          />
+                        </div>
+                      </section>
+
+                      {/* Code Example & Output — clean hairline split */}
+                      <section aria-labelledby="heading-sample">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                          <div
+                            id="heading-sample"
+                            className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary"
+                          >
+                            <Terminal size={14} strokeWidth={1.65} />
+                            <span>
+                              {t(
+                                "Ví dụ Python minh họa",
+                                "Python code example"
+                              )}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={handleCopySample}
+                            className="btn btn-secondary btn-sm h-8 px-3 font-mono text-[11px]"
+                          >
+                            {copiedSample ? (
+                              <>
+                                <Check size={13} strokeWidth={2} />
+                                <span>{t("Đã sao chép", "Copied")}</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy size={13} strokeWidth={1.65} />
+                                <span>{t("Sao chép code", "Copy code")}</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-12 bg-grid gap-[1px] border border-grid-strong font-mono text-sm">
+                          <div className="md:col-span-7 bg-canvas p-4 sm:p-5 overflow-x-auto">
+                            <div className="text-[11px] text-muted mb-2.5 pb-1.5 border-b border-grid flex items-center justify-between">
+                              <span>vi_du_{activeLesson.id}.py</span>
+                              <span>Python 3</span>
+                            </div>
+                            <pre className="text-primary text-xs sm:text-sm leading-relaxed whitespace-pre font-mono">
+                              {activeLesson.sampleCode}
+                            </pre>
+                          </div>
+                          <div className="md:col-span-5 bg-subtle p-4 sm:p-5 overflow-x-auto">
+                            <div className="text-[11px] text-success mb-2.5 pb-1.5 border-b border-grid font-semibold uppercase tracking-[0.06em]">
+                              {t("Output", "Console output")}
+                            </div>
+                            <pre className="text-success text-xs sm:text-sm leading-relaxed whitespace-pre-wrap font-mono">
+                              {activeLesson.sampleOutput.join("\n")}
+                            </pre>
+                          </div>
+                        </div>
+                      </section>
+
+                      {/* Next-Step Navigation Strip */}
+                      <section className="pt-6 border-t border-grid flex flex-wrap items-center justify-between gap-3">
+                        <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                          {t("Bước tiếp theo", "Next step")}
+                        </span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => switchLessonTab("quiz")}
+                            className="btn btn-secondary btn-sm h-9 px-3.5"
+                          >
+                            <ListChecks size={14} strokeWidth={1.65} />
+                            <span>
+                              {t(
+                                `Làm ${activeLessonQuizStats.total} câu trắc nghiệm`,
+                                `Take ${activeLessonQuizStats.total}-question quiz`
+                              )}
+                            </span>
+                            <ArrowRight size={13} strokeWidth={1.75} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => switchLessonTab("exercises")}
+                            className="btn btn-primary btn-sm h-9 px-3.5"
+                          >
+                            <Code2 size={14} strokeWidth={1.65} />
+                            <span>
+                              {t(
+                                `Thực hành ${activeLessonExercises.length} bài tập`,
+                                `Solve ${activeLessonExercises.length} exercises`
+                              )}
+                            </span>
+                            <ArrowRight size={13} strokeWidth={1.75} />
+                          </button>
+                        </div>
+                      </section>
+                    </div>
+                  )}
+
+                  {/* TAB 02: INTERACTIVE QUIZ */}
+                  {activeLessonTab === "quiz" && (
+                    <div className="bg-surface">
+                      <QuizSection
+                        lessonId={activeLesson.id}
+                        lessonCode={activeLesson.code}
+                      />
+                    </div>
+                  )}
+
+                  {/* TAB 03: LESSON EXERCISES */}
+                  {activeLessonTab === "exercises" && (
+                    <div className="p-5 sm:p-8 space-y-5">
+                      <div className="flex flex-wrap items-end justify-between gap-3">
+                        <div>
+                          <div className="eyebrow mb-1.5">
+                            <span className="eyebrow-dot" />
+                            <span>
+                              {t("Bài tập thực hành", "Practice exercises")} ·{" "}
+                              {activeLesson.code}
+                            </span>
+                          </div>
+                          <p className="text-sm text-secondary">
+                            {t(
+                              "Chọn một bài để mở trình soạn thảo Python và chấm điểm tự động.",
+                              "Select an exercise to open the Python IDE and run automated grading."
+                            )}
+                          </p>
+                        </div>
+                        <span className="font-mono text-xs tabular-nums px-2.5 py-1 bg-subtle border border-grid-strong text-primary font-semibold">
+                          {passedInActiveLesson}/{activeLessonExercises.length}{" "}
+                          {t("đã đạt", "passed")}
+                        </span>
+                      </div>
+
+                      {activeLessonExercises.length === 0 ? (
+                        <div className="border border-grid p-10 text-center text-sm text-muted">
+                          {t(
+                            "Chuyên đề này chưa có bài tập thực hành.",
+                            "No practice exercises for this lesson yet."
+                          )}
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-1 md:grid-cols-2 bg-grid gap-[1px] border border-grid-strong">
+                          {activeLessonExercises.map((asgn) => {
+                            const sub = userSubmissions[asgn.id];
+                            const isPassed = sub?.status === "passed";
+                            const isAttempted = Boolean(sub);
+
+                            return (
+                              <article
+                                key={asgn.id}
+                                className="bg-surface p-5 flex flex-col justify-between gap-4 hover:bg-subtle transition-colors"
+                              >
+                                <div>
+                                  <div className="flex items-center justify-between gap-2 font-mono text-[11px] mb-2.5">
+                                    <span
+                                      className={`px-2 py-0.5 border font-semibold ${
+                                        asgn.difficulty === "Beginner"
+                                          ? "border-success/40 text-success bg-success/10"
+                                          : asgn.difficulty === "Intermediate"
+                                          ? "border-warn/40 text-warn bg-warn/10"
+                                          : "border-brand/40 text-brand-text bg-brand/10"
+                                      }`}
+                                    >
+                                      {getDifficultyLabel(asgn.difficulty)}
+                                    </span>
+
+                                    <span
+                                      className={`px-2 py-0.5 border font-semibold ${
+                                        isPassed
+                                          ? "border-success/60 bg-success/10 text-success"
+                                          : isAttempted
+                                          ? "border-warn/60 bg-warn/10 text-warn"
+                                          : "border-grid bg-subtle text-muted"
+                                      }`}
+                                    >
+                                      {isPassed
+                                        ? t("Đã đạt", "Passed")
+                                        : isAttempted
+                                        ? t("Đang làm", "In progress")
+                                        : t("Chưa làm", "Todo")}
+                                    </span>
+                                  </div>
+
+                                  <h3 className="text-base font-bold text-primary leading-snug mb-1.5">
+                                    {asgn.title}
+                                  </h3>
+
+                                  <p className="text-xs sm:text-sm text-secondary line-clamp-2 leading-relaxed">
+                                    {asgn.description
+                                      .replace(/###|\*\*|`/g, "")
+                                      .trim()}
+                                  </p>
+                                </div>
+
+                                <div className="pt-3 border-t border-grid flex items-center justify-between gap-2 font-mono text-xs">
+                                  <span className="text-muted text-[11px] tabular-nums">
+                                    {asgn.testCases.length} test cases
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      navigate(`/workspace/${asgn.id}`)
+                                    }
+                                    className={
+                                      isPassed
+                                        ? "btn btn-secondary btn-sm h-8 px-3"
+                                        : "btn btn-primary btn-sm h-8 px-3"
+                                    }
+                                  >
+                                    {isPassed ? (
+                                      <>
+                                        <RotateCcw size={12} strokeWidth={1.75} />
+                                        <span>{t("Xem code", "Review")}</span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Play size={12} strokeWidth={1.75} />
+                                        <span>{t("Làm bài", "Solve")}</span>
+                                      </>
+                                    )}
+                                  </button>
+                                </div>
+                              </article>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+
+        {/* ============================================================
+            VIEW MODE 2: SEARCHABLE CATALOG OF ALL 145 EXERCISES
+            ============================================================ */}
+        {activeSectionTab === "all_exercises" && (
+          <section className="space-y-6">
+            {/* Clean Filter Toolbar */}
+            <div
+              className="relative border border-grid-strong border-t-primary p-4 sm:p-5 space-y-4"
+              style={{
+                backgroundColor:
+                  "color-mix(in srgb, var(--surface-elevated) 92%, transparent)",
+              }}
+            >
+              <CornerCrosshairs />
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="grid grid-cols-2 border border-grid-strong bg-subtle font-mono text-[11px] w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => setActiveSectionTab("curriculum")}
+                    className="py-2 px-3.5 font-semibold uppercase tracking-[0.04em] text-secondary hover:text-primary hover:bg-surface transition-colors text-center"
+                  >
+                    01 {t("Bài học", "Lessons")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveSectionTab("all_exercises")}
+                    className="py-2 px-3.5 font-semibold uppercase tracking-[0.04em] border-l border-grid-strong bg-primary text-ink-inverse text-center"
+                  >
+                    02 {assignments.length} {t("Bài tập", "Tasks")}
+                  </button>
+                </div>
+
+                <div className="font-mono text-xs tabular-nums flex items-center gap-3 text-secondary">
+                  <span>
+                    {t("Hiển thị", "Showing")}{" "}
+                    <strong className="text-primary">
+                      {totalFilteredExercises}
+                    </strong>
+                    /{assignments.length}
+                  </span>
+                  <span className="text-grid-strong">|</span>
+                  <span>
+                    {t("Đã đạt", "Passed")}{" "}
+                    <strong className="text-success">
+                      {passedTotalCount}
+                    </strong>
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <div className="sm:col-span-6 relative">
+                  <Search
+                    size={14}
+                    strokeWidth={1.65}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none"
+                  />
+                  <input
+                    type="text"
+                    value={allExSearch}
+                    onChange={(e) => setAllExSearch(e.target.value)}
+                    placeholder={t(
+                      "Tìm tên bài hoặc mã bài (VD: 19.6)...",
+                      "Search title or ID (e.g. 19.6)..."
+                    )}
+                    className="w-full h-9 pl-9 pr-3 bg-canvas border border-grid-strong text-primary text-xs focus:outline-none focus:border-brand"
+                  />
+                </div>
+                <div className="sm:col-span-4">
+                  <select
+                    value={allExLessonFilter}
+                    onChange={(e) => setAllExLessonFilter(e.target.value)}
+                    aria-label={t("Lọc theo chuyên đề", "Filter by lesson")}
+                    className="w-full h-9 px-2.5 bg-canvas border border-grid-strong text-primary text-xs font-medium focus:outline-none focus:border-brand"
+                  >
+                    <option value="ALL">
+                      {t(
+                        `Tất cả ${PYTHON_CURRICULUM_LESSONS.length} chuyên đề (Bài 16 → 31)`,
+                        `All ${PYTHON_CURRICULUM_LESSONS.length} modules (16 → 31)`
+                      )}
+                    </option>
+                    {PYTHON_CURRICULUM_LESSONS.map((l) => (
+                      <option key={l.id} value={l.id}>
+                        {l.code} — {lang === "vi" ? l.titleVi : l.titleEn}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="sm:col-span-2 flex items-center">
+                  <button
+                    type="button"
+                    disabled={!hasCatalogFilter}
+                    onClick={() => {
+                      setAllExSearch("");
+                      setAllExLessonFilter("ALL");
+                    }}
+                    className="w-full h-9 border border-grid-strong bg-subtle text-xs font-mono font-semibold text-secondary hover:text-primary hover:bg-canvas disabled:opacity-40 transition-colors"
+                  >
+                    {t("Xóa lọc", "Clear")}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {filteredCatalogLessons.length === 0 ? (
+              <div
+                className="border border-grid-strong border-t-primary p-12 text-center text-sm text-muted"
+                style={{
+                  backgroundColor:
+                    "color-mix(in srgb, var(--surface-elevated) 92%, transparent)",
+                }}
+              >
+                {t(
+                  "Không tìm thấy bài tập phù hợp với từ khóa.",
+                  "No exercises match your search filter."
+                )}
+              </div>
+            ) : (
+              filteredCatalogLessons.map(({ lesson, exercises }) => {
+                const passedCount = exercises.filter(
+                  (a) => userSubmissions[a.id]?.status === "passed"
+                ).length;
+                const quizStats = getQuizStatsForLesson(lesson.id);
+                const codePercent =
+                  exercises.length > 0
+                    ? Math.round((passedCount / exercises.length) * 100)
+                    : 0;
+
+                return (
+                  <div
+                    key={lesson.id}
+                    className="border border-grid-strong border-t-primary"
+                    style={{
+                      backgroundColor:
+                        "color-mix(in srgb, var(--surface-elevated) 92%, transparent)",
+                    }}
+                  >
+                    {/* Group Header */}
+                    <div className="p-4 bg-subtle border-b border-grid-strong flex flex-wrap items-center justify-between gap-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span className="px-2 py-0.5 bg-brand text-white font-mono text-[11px] font-bold shrink-0">
+                          {lesson.code}
+                        </span>
+                        <h3 className="text-sm sm:text-base font-bold text-primary truncate">
+                          {lang === "vi" ? lesson.titleVi : lesson.titleEn}
+                        </h3>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                        <div className="flex items-center gap-2 px-2.5 py-1 bg-canvas border border-grid text-secondary">
+                          <span className="tabular-nums">
+                            Code{" "}
+                            <strong className="text-success">
+                              {passedCount}
+                            </strong>
+                            /{exercises.length}
+                          </span>
+                          <div className="w-12 h-1 bg-subtle overflow-hidden">
+                            <div
+                              className="h-full bg-success transition-all duration-300"
+                              style={{ width: `${codePercent}%` }}
+                            />
+                          </div>
+                          {quizStats.total > 0 && (
+                            <>
+                              <span className="text-grid-strong">|</span>
+                              <span className="tabular-nums">
+                                TN{" "}
+                                <strong className="text-brand-text">
+                                  {quizStats.answered}/{quizStats.total}
+                                </strong>
+                              </span>
+                            </>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            selectLesson(lesson.id);
+                            setActiveLessonTab("theory");
+                            setActiveSectionTab("curriculum");
+                          }}
+                          className="btn btn-secondary btn-sm h-7 px-2.5 font-mono text-[11px]"
+                        >
+                          <BookOpen size={12} strokeWidth={1.65} />
+                          <span>{t("Đọc lý thuyết", "Theory")}</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Exercises Hairline Grid */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 bg-grid gap-[1px]">
+                      {exercises.map((asgn) => {
+                        const sub = userSubmissions[asgn.id];
+                        const isPassed = sub?.status === "passed";
+                        const isAttempted = Boolean(sub);
+
+                        return (
+                          <article
+                            key={asgn.id}
+                            className="bg-surface p-4 sm:p-5 flex flex-col justify-between gap-3 hover:bg-subtle transition-colors"
+                          >
+                            <div>
+                              <div className="flex items-center justify-between gap-2 font-mono text-[11px] mb-2">
+                                <span
+                                  className={`px-2 py-0.5 border font-semibold ${
+                                    asgn.difficulty === "Beginner"
+                                      ? "border-success/40 text-success bg-success/10"
+                                      : asgn.difficulty === "Intermediate"
+                                      ? "border-warn/40 text-warn bg-warn/10"
+                                      : "border-brand/40 text-brand-text bg-brand/10"
+                                  }`}
+                                >
+                                  {getDifficultyLabel(asgn.difficulty)}
+                                </span>
+
+                                <span
+                                  className={`px-2 py-0.5 border font-semibold ${
+                                    isPassed
+                                      ? "border-success/60 bg-success/10 text-success"
+                                      : isAttempted
+                                      ? "border-warn/60 bg-warn/10 text-warn"
+                                      : "border-grid bg-subtle text-muted"
+                                  }`}
+                                >
+                                  {isPassed
+                                    ? t("Đã đạt", "Passed")
+                                    : isAttempted
+                                    ? t("Đang làm", "In progress")
+                                    : t("Chưa làm", "Todo")}
+                                </span>
+                              </div>
+
+                              <h4 className="text-sm font-bold text-primary mb-1.5 leading-snug">
+                                {asgn.title}
+                              </h4>
+
+                              <p className="text-xs text-secondary line-clamp-2 leading-relaxed">
+                                {asgn.description
+                                  .replace(/###|\*\*|`/g, "")
+                                  .trim()}
+                              </p>
+                            </div>
+
+                            <div className="pt-3 border-t border-grid flex items-center justify-between font-mono text-[11px]">
+                              <span className="text-muted tabular-nums">
+                                {asgn.testCases.length} test cases
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  navigate(`/workspace/${asgn.id}`)
+                                }
+                                className={
+                                  isPassed
+                                    ? "btn btn-secondary btn-sm h-7 px-2.5 text-[11px]"
+                                    : "btn btn-primary btn-sm h-7 px-2.5 text-[11px]"
+                                }
+                              >
+                                <Play size={11} strokeWidth={1.75} />
+                                <span>
+                                  {isPassed
+                                    ? t("Xem code", "Review")
+                                    : t("Mở IDE", "Solve")}
+                                </span>
+                              </button>
+                            </div>
+                          </article>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </section>
         )}
       </main>
 
-      <footer className="h-9 bg-surface border-t border-grid px-4 flex items-center justify-between font-mono text-[11px] text-secondary shrink-0">
-        <span>
-          {t(
-            "Chương trình Tin học 10: bài 16 đến bài 31 (know.md)",
-            "Tin hoc 10 curriculum: lessons 16 to 31"
-          )}
+      <footer
+        className="relative z-10 h-9 backdrop-blur-[2px] border-t border-grid-strong px-4 flex items-center justify-end font-mono text-[11px] text-secondary shrink-0"
+        style={{
+          backgroundColor:
+            "color-mix(in srgb, var(--surface-elevated) 90%, transparent)",
+        }}
+      >
+        <span className="text-brand-text font-semibold">
+          cocode.site · dctrng
         </span>
-        <span className="hidden sm:inline">
-          {PYTHON_CURRICULUM_LESSONS.length} {t("Bài học", "Lessons")} //{" "}
-          {assignments.length} {t("Bài tập thực hành", "Practice exercises")}
-        </span>
-        <span className="text-brand">CHROMA BENTO DESIGN SYSTEM</span>
       </footer>
 
       <PythonCheatSheetModal

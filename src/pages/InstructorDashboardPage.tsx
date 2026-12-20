@@ -70,6 +70,10 @@ import {
   UserProfile,
 } from "../types/ide";
 import { TopNavigationBar } from "../components/layout/TopNavigationBar";
+import {
+  CornerCrosshairs,
+  CuttingMatBackdrop,
+} from "../components/ui/AtelierPrimitives";
 import { MarkdownRenderer } from "../components/ui/MarkdownRenderer";
 import { FirebaseConfigModal } from "../components/ui/FirebaseConfigModal";
 import { activeConfig, isFirebaseConfigured } from "../firebase/config";
@@ -1090,16 +1094,27 @@ export const InstructorDashboardPage: React.FC = () => {
   }, [studentList, studentClassFilter, studentSearch]);
 
   return (
-    <div className="min-h-screen bg-background text-primary flex flex-col">
-      <TopNavigationBar
-        breadcrumb={t("Quản trị", "Instructor")}
-        engineState={engineState}
-        engineStatusText={t("Bàn làm việc giáo viên", "Instructor studio")}
-      />
+    <div className="relative min-h-screen text-primary flex flex-col">
+      <CuttingMatBackdrop stamp="ATELIER · COCOCODE · ADMIN · 12×7" />
 
-      <BentoSection className="max-w-screen-2xl flex-1 w-full py-4 sm:py-6 pb-20 md:pb-6 space-y-5 sm:space-y-6">
+      <div className="relative z-20">
+        <TopNavigationBar
+          breadcrumb={t("Quản trị", "Instructor")}
+          engineState={engineState}
+          engineStatusText={t("Bàn làm việc giáo viên", "Instructor studio")}
+        />
+      </div>
+
+      <BentoSection className="relative z-10 max-w-[1260px] flex-1 w-full px-4 sm:px-8 lg:px-12 py-6 sm:py-8 pb-20 md:pb-10 space-y-5 sm:space-y-6">
         {/* TEACHER ACTION HEADER */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 card bg-surface">
+        <div
+          className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 sm:p-6 border border-grid-strong border-t-primary"
+          style={{
+            backgroundColor:
+              "color-mix(in srgb, var(--surface-base) 56%, transparent)",
+          }}
+        >
+          <CornerCrosshairs />
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold tracking-tight text-primary">
@@ -1518,7 +1533,7 @@ export const InstructorDashboardPage: React.FC = () => {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="bg-subtle/80 border-b border-grid text-secondary text-xs">
+                    <tr className="bg-subtle border-b border-grid text-secondary text-xs">
                       <th className="px-4 py-3 font-semibold min-w-[120px]">
                         {t("Mã & Bài học", "Code & Lesson")}
                       </th>
@@ -1577,7 +1592,7 @@ export const InstructorDashboardPage: React.FC = () => {
                         return (
                           <tr
                             key={item.id}
-                            className="hover:bg-subtle/50 transition-colors"
+                            className="hover:bg-subtle transition-colors"
                           >
                             <td className="px-4 py-3">
                               <div className="font-mono text-xs text-primary font-bold">
@@ -1933,7 +1948,7 @@ export const InstructorDashboardPage: React.FC = () => {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-sm">
                       <thead>
-                        <tr className="bg-subtle/80 border-b border-grid text-secondary text-xs">
+                        <tr className="bg-subtle border-b border-grid text-secondary text-xs">
                           <th className="px-4 py-3 font-semibold">
                             <button
                               type="button"
@@ -2011,7 +2026,7 @@ export const InstructorDashboardPage: React.FC = () => {
                             return (
                               <tr
                                 key={stu.uid}
-                                className="hover:bg-subtle/50 transition-colors"
+                                className="hover:bg-subtle transition-colors"
                               >
                                 <td className="px-4 py-3">
                                   <div className="font-semibold text-primary">
@@ -2086,7 +2101,7 @@ export const InstructorDashboardPage: React.FC = () => {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-sm">
                       <thead>
-                        <tr className="bg-subtle/80 border-b border-grid text-secondary text-xs">
+                        <tr className="bg-subtle border-b border-grid text-secondary text-xs">
                           <th className="px-4 py-3 font-semibold sticky left-0 z-10 bg-subtle border-r border-grid min-w-[180px]">
                             <button
                               type="button"
@@ -2140,7 +2155,7 @@ export const InstructorDashboardPage: React.FC = () => {
                           return (
                             <tr
                               key={stu.uid}
-                              className="hover:bg-subtle/50 transition-colors"
+                              className="hover:bg-subtle transition-colors"
                             >
                               <td className="px-4 py-2.5 sticky left-0 z-10 bg-surface border-r border-grid">
                                 <div className="font-semibold text-primary truncate max-w-[180px]">
@@ -2227,7 +2242,7 @@ export const InstructorDashboardPage: React.FC = () => {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
-                      <tr className="bg-subtle/80 border-b border-grid text-secondary text-xs">
+                      <tr className="bg-subtle border-b border-grid text-secondary text-xs">
                         <th className="px-4 py-3 font-semibold">
                           {t("Thời gian", "Timestamp")}
                         </th>
@@ -2270,7 +2285,7 @@ export const InstructorDashboardPage: React.FC = () => {
                           return (
                             <tr
                               key={sub.id}
-                              className="hover:bg-subtle/50 transition-colors"
+                              className="hover:bg-subtle transition-colors"
                             >
                               <td className="px-4 py-3 text-xs text-muted tabular-nums">
                                 {new Date(sub.updatedAt).toLocaleDateString(
@@ -2519,7 +2534,7 @@ export const InstructorDashboardPage: React.FC = () => {
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-sm">
                   <thead>
-                    <tr className="bg-subtle/80 border-b border-grid text-secondary text-xs">
+                    <tr className="bg-subtle border-b border-grid text-secondary text-xs">
                       <th className="px-4 py-3 font-semibold">
                         {t("Họ và tên", "Full Name")}
                       </th>
@@ -2556,7 +2571,7 @@ export const InstructorDashboardPage: React.FC = () => {
                         return (
                           <tr
                             key={stu.uid}
-                            className="hover:bg-subtle/50 transition-colors"
+                            className="hover:bg-subtle transition-colors"
                           >
                             <td className="px-4 py-3">
                               <div className="font-semibold text-primary">
@@ -2929,7 +2944,7 @@ export const InstructorDashboardPage: React.FC = () => {
                 {testCases.map((tc, idx) => (
                   <div
                     key={idx}
-                    className="p-3 border border-grid rounded-control bg-subtle/40 space-y-2"
+                    className="p-3 border border-grid rounded-control bg-subtle space-y-2"
                   >
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-primary">
@@ -3022,7 +3037,7 @@ export const InstructorDashboardPage: React.FC = () => {
       >
         {inspectedStudentProfile && (
           <div className="space-y-4 text-sm">
-            <div className="grid grid-cols-2 gap-3 p-3 bg-subtle/50 rounded-control text-xs">
+            <div className="grid grid-cols-2 gap-3 p-3 bg-subtle rounded-control text-xs">
               <div>
                 <span className="text-muted block">Tài khoản:</span>
                 <span className="font-bold text-primary">

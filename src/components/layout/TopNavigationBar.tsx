@@ -50,12 +50,18 @@ export const TopNavigationBar: React.FC<TopNavigationBarProps> = () => {
     `h-[52px] px-3.5 inline-flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] border-r border-grid transition-colors relative ${
       active
         ? "bg-subtle text-primary after:content-[''] after:absolute after:bottom-0 after:inset-x-0 after:h-[2px] after:bg-brand"
-        : "text-secondary hover:text-primary hover:bg-subtle/60"
+        : "text-secondary hover:text-primary hover:bg-subtle"
     }`;
 
   return (
     <>
-      <header className="no-print h-[52px] bg-surface border-b border-grid-strong px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3 select-none shrink-0 z-30">
+      <header
+        className="no-print h-[52px] backdrop-blur-[2px] border-b border-grid-strong px-3 sm:px-5 flex items-center justify-between gap-2 sm:gap-3 select-none shrink-0 z-30"
+        style={{
+          backgroundColor:
+            "color-mix(in srgb, var(--surface-elevated) 92%, transparent)",
+        }}
+      >
         <div className="flex items-center min-w-0 h-full">
           <Link
             to="/"

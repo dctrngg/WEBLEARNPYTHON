@@ -33,7 +33,10 @@ import { MarkdownRenderer } from "../components/ui/MarkdownRenderer";
 import { SectionBadge } from "../components/ui/BentoPrimitives";
 import { PythonCheatSheetModal } from "../components/ui/PythonCheatSheetModal";
 import { Modal, useToast } from "../components/ui/Primitives";
-import { CornerCrosshairs } from "../components/ui/AtelierPrimitives";
+import {
+  CornerCrosshairs,
+  CuttingMatBackdrop,
+} from "../components/ui/AtelierPrimitives";
 import {
   parseAndTranslatePythonError,
   TranslatedError,
@@ -1268,29 +1271,33 @@ export const StudentWorkspacePage: React.FC = () => {
   };
 
   return (
-    <div className="h-[100dvh] min-h-[480px] w-full overflow-hidden flex flex-col bg-background text-primary pb-[60px] md:pb-0">
+    <div className="relative h-[100dvh] min-h-[480px] w-full overflow-hidden flex flex-col text-primary pb-[60px] md:pb-0">
+      <CuttingMatBackdrop stamp="ATELIER · COCOCODE · IDE · 12×7" />
+
       {/* 1. Student-Friendly Top Status Bar */}
-      <TopNavigationBar
-        breadcrumb={t(
-          "Học Python trực tuyến",
-          "Learn Python online"
-        )}
-        engineState={engineState}
-        engineStatusText={statusMessage}
-        syncStatus={syncBadge || t("✓ Đã lưu tự động", "✓ Auto-saved")}
-        studentProgressText={t(
-          `HOÀN THÀNH: ${completedCount}/${assignments.length} BÀI`,
-          `COMPLETED: ${completedCount}/${assignments.length}`
-        )}
-        onOpenCheatSheet={() => setCheatSheetOpen(true)}
-      />
+      <div className="relative z-20 shrink-0">
+        <TopNavigationBar
+          breadcrumb={t(
+            "Học Python trực tuyến",
+            "Learn Python online"
+          )}
+          engineState={engineState}
+          engineStatusText={statusMessage}
+          syncStatus={syncBadge || t("✓ Đã lưu tự động", "✓ Auto-saved")}
+          studentProgressText={t(
+            `HOÀN THÀNH: ${completedCount}/${assignments.length} BÀI`,
+            `COMPLETED: ${completedCount}/${assignments.length}`
+          )}
+          onOpenCheatSheet={() => setCheatSheetOpen(true)}
+        />
+      </div>
 
       {/* Compact Viewport Tab Switcher (< 1024px: Mobile / Tablet / 1366 split) */}
       {isCompactViewport && (
         <div
           role="tablist"
           aria-label={t("Chuyển vùng làm việc", "Switch workspace pane")}
-          className="px-2 py-1.5 bg-subtle border-b border-grid grid grid-cols-3 gap-1 shrink-0"
+          className="relative z-10 px-2 py-1.5 bg-subtle border-b border-grid grid grid-cols-3 gap-1 shrink-0"
         >
           {(
             [
@@ -1334,12 +1341,13 @@ export const StudentWorkspacePage: React.FC = () => {
         </div>
       )}
 
-      {/* 2. Main Full-Viewport 3-Pane Split Layout */}
-      <div className="flex-1 min-h-0 overflow-hidden bg-grid">
-        <PanelGroup
-          direction="horizontal"
-          className="h-full w-full"
-        >
+      {/* 2. Main Full-Viewport 3-Pane Split Layout framed over Cutting Mat */}
+      <div className="relative z-10 flex-1 min-h-0 overflow-hidden lg:p-3 flex flex-col">
+        <div className="flex-1 min-h-0 overflow-hidden bg-grid border border-grid-strong border-t-primary">
+          <PanelGroup
+            direction="horizontal"
+            className="h-full w-full"
+          >
           {/* LEFT PANE: Exercise Selector + Problem Specification */}
           {showProblemPanel && (
             <>
@@ -2068,7 +2076,7 @@ export const StudentWorkspacePage: React.FC = () => {
                 {activeBottomTab === "TEST_CASES" && (
                   <div className="flex-1 overflow-y-auto p-4 font-mono text-xs bg-terminal">
                     {!testResults ? (
-                      <div className="h-full flex flex-col items-center justify-center text-center p-6 border border-grid bg-subtle/50">
+                      <div className="h-full flex flex-col items-center justify-center text-center p-6 border border-grid bg-subtle">
                         <div className="text-brand text-base mb-2">[◆]</div>
                         <div className="text-primary font-semibold mb-1">
                           {t(
@@ -2237,7 +2245,7 @@ export const StudentWorkspacePage: React.FC = () => {
                                       className={`grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-grid ${
                                         dl.status === "equal"
                                           ? "opacity-75"
-                                          : "bg-subtle/20"
+                                          : "bg-canvas"
                                       }`}
                                     >
                                       {/* Expected line */}
@@ -2589,7 +2597,7 @@ export const StudentWorkspacePage: React.FC = () => {
                 {activeBottomTab === "TRACER" && (
                   <div className="flex-1 overflow-y-auto p-4 font-mono text-xs bg-terminal flex flex-col">
                     {!isTracing || traceSteps.length === 0 ? (
-                      <div className="flex-1 flex flex-col items-center justify-center text-center p-8 border border-grid bg-subtle/40">
+                      <div className="flex-1 flex flex-col items-center justify-center text-center p-8 border border-grid bg-subtle">
                         <div className="text-amber-500 text-3xl mb-3">🔍</div>
                         <div className="text-primary font-bold text-sm mb-1">
                           {t(
@@ -2758,7 +2766,7 @@ export const StudentWorkspacePage: React.FC = () => {
                                 return (
                                   <table className="w-full text-left border-collapse">
                                     <thead>
-                                      <tr className="border-b border-grid bg-subtle/50 text-[10px] text-muted">
+                                      <tr className="border-b border-grid bg-subtle text-[10px] text-muted">
                                         <th className="px-3 py-1.5">Tên biến</th>
                                         <th className="px-3 py-1.5">Kiểu (Type)</th>
                                         <th className="px-3 py-1.5">Giá trị hiện thời (Value)</th>
@@ -2776,7 +2784,7 @@ export const StudentWorkspacePage: React.FC = () => {
                                             className={`transition-colors ${
                                               isChanged
                                                 ? "bg-amber-500/10 font-semibold"
-                                                : "hover:bg-subtle/40"
+                                                : "hover:bg-subtle"
                                             }`}
                                           >
                                             <td className="px-3 py-2 text-primary font-bold">
@@ -2851,6 +2859,7 @@ export const StudentWorkspacePage: React.FC = () => {
           </Panel>
       )}
         </PanelGroup>
+        </div>
       </div>
 
       {/* Student Python Function Reference Modal */}
@@ -3078,7 +3087,7 @@ export const StudentWorkspacePage: React.FC = () => {
                     className={`w-full text-left px-4 py-3 transition-colors flex items-start justify-between gap-3 ${
                       isSelected
                         ? "bg-subtle border-l-2 border-l-brand"
-                        : "bg-surface hover:bg-subtle/70"
+                        : "bg-surface hover:bg-subtle"
                     }`}
                   >
                     <div className="flex items-start gap-2.5 min-w-0">
