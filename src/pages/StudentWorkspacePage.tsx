@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Editor, { OnMount } from "@monaco-editor/react";
 import {
@@ -48,15 +48,27 @@ import {
 } from "../services/outputDiff";
 import { getProgressiveHints } from "../services/assignmentHints";
 import {
+  detectInputPromptIssue,
+  lintPythonLive,
+  LiveLintDiagnostic,
+  normalizePythonFormatting,
+  stripInputPrompts,
+} from "../services/pythonCodeHelpers";
+import {
+  AlertTriangle,
+  AlignLeft,
   ArrowRight,
   BookOpen,
   Code2,
+  Download,
   Eraser,
+  FileCode2,
   Lightbulb,
   ListChecks,
   Loader2,
   Maximize2,
   Minimize2,
+  NotebookPen,
   Play,
   RefreshCw,
   RotateCcw,
@@ -70,6 +82,9 @@ import {
 } from "lucide-react";
 
 const GLYPHS = ["◇", "◆", "●", "◐", "▣", "◊"];
+const SCRATCHPAD_LS_KEY = "cococode_python_scratchpad_v1";
+const DEFAULT_SCRATCHPAD_CODE =
+  "# Nháp Python tự do (chỉ lưu trên máy, không ảnh hưởng bài nộp)\n# Ví dụ: thử phép chia lấy nguyên, cắt chuỗi, list...\nprint(7 // 2, 7 % 2)\n";
 
 function computeCodeHash(str: string): string {
   let hash = 0;
@@ -213,6 +228,46 @@ export const StudentWorkspacePage: React.FC = () => {
   const [antiPasteEnabled, setAntiPasteEnabled] = useState<boolean>(true);
   const antiPasteRef = useRef<boolean>(true);
 
+  // Feature 5: Scratchpad (nháp Python song song, lưu localStorage)
+  const [activeEditorTab, setActiveEditorTab] = useState<"EXERCISE" | "SCRATCHPAD">(
+    "EXERCISE"
+  );
+  const [scratchpadCode, setScratchpadCode] = useState<string>(() => {
+    try {
+      const saved = localStorage.getItem(SCRATCHPAD_LS_KEY);
+      return saved !== null ? saved : DEFAULT_SCRATCHPAD_CODE;
+    } catch {
+      return DEFAULT_SCRATCHPAD_CODE;
+    }
+  });
+
+  // Feature 2: Custom multi-line preset input inside Console
+  const [customInputOpen, setCustomInputOpen] = useState<boolean>(false);
+  const [customInputText, setCustomInputText] = useState<string>("");
+
+  // Feature 4: Live static linter diagnostics
+  const [liveLintIssues, setLiveLintIssues] = useState<LiveLintDiagnostic[]>([]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SCRATCHPAD_LS_KEY, scratchpadCode);
+    } catch {}
+  }, [scratchpadCode]);
+
+  const activeEditorCode =
+    activeEditorTab === "SCRATCHPAD" ? scratchpadCode : code;
+
+  // Feature 1: Detect input("prompt") calls that pollute stdout during auto-grading
+  const inputPromptIssue = useMemo(() => {
+    if (
+      activeEditorTab !== "EXERCISE" ||
+      (selectedAssignment?.testCases.length || 0) === 0
+    ) {
+      return null;
+    }
+    return detectInputPromptIssue(code);
+  }, [activeEditorTab, code, selectedAssignment?.testCases.length]);
+
   useEffect(() => {
     antiPasteRef.current = antiPasteEnabled;
   }, [antiPasteEnabled]);
@@ -242,6 +297,12 @@ export const StudentWorkspacePage: React.FC = () => {
   const monacoRef = useRef<any>(null);
   const editorCleanupRef = useRef<(() => void) | null>(null);
   const handleRunCodeRef = useRef<() => void>(() => {});
+  const handleManualSaveRef = useRef<() => void>(() => {});
+  const handleSubmitAndGradeRef = useRef<() => void>(() => {});
+  const activeEditorTabRef = useRef<"EXERCISE" | "SCRATCHPAD">(activeEditorTab);
+  activeEditorTabRef.current = activeEditorTab;
+  const scratchpadCodeRef = useRef<string>(scratchpadCode);
+  scratchpadCodeRef.current = scratchpadCode;
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const consoleEndRef = useRef<HTMLDivElement | null>(null);
   const stdinInputRef = useRef<HTMLInputElement | null>(null);
@@ -258,6 +319,55 @@ export const StudentWorkspacePage: React.FC = () => {
   const userSubmissionsMapRef = useRef<Record<string, Submission>>(userSubmissionsMap);
   userSubmissionsMapRef.current = userSubmissionsMap;
   const lastPasteToastRef = useRef<number>(0);
+
+  // Feature 4: Debounced live static Python linter -> Monaco markers
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const issues = lintPythonLive(activeEditorCode);
+      setLiveLintIssues(issues);
+
+      const monaco = monacoRef.current;
+      const model = editorRef.current?.getModel?.();
+      if (!monaco || !model) return;
+
+      const markers = issues.map((issue) => ({
+        startLineNumber: issue.line,
+        startColumn: issue.col,
+        endLineNumber: issue.line,
+        endColumn: Math.max(issue.col + 1, issue.endCol),
+        severity:
+          issue.severity === "error"
+            ? monaco.MarkerSeverity.Error
+            : monaco.MarkerSeverity.Warning,
+        message: lang === "vi" ? issue.messageVi : issue.messageEn,
+        source: "CocoCode Lint",
+      }));
+      monaco.editor.setModelMarkers(model, "cococode-live-lint", markers);
+    }, 380);
+
+    return () => window.clearTimeout(timer);
+  }, [activeEditorCode, lang]);
+
+  // Feature 3: Global IDE keyboard shortcuts (Ctrl/Cmd+S, Ctrl/Cmd+Shift+Enter)
+  useEffect(() => {
+    const onGlobalKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      const key = e.key.toLowerCase();
+      if (key === "s" && !e.shiftKey) {
+        e.preventDefault();
+        handleManualSaveRef.current();
+      } else if (key === "enter" && e.shiftKey) {
+        e.preventDefault();
+        if (activeEditorTabRef.current === "EXERCISE") {
+          handleSubmitAndGradeRef.current();
+        } else {
+          handleRunCodeRef.current();
+        }
+      }
+    };
+    window.addEventListener("keydown", onGlobalKeyDown);
+    return () => window.removeEventListener("keydown", onGlobalKeyDown);
+  }, []);
 
   // Cleanup Monaco editor listeners on unmount
   useEffect(() => {
@@ -768,7 +878,10 @@ export const StudentWorkspacePage: React.FC = () => {
     }
   };
 
-  const handleRunCode = () => {
+  const handleRunWithInput = (
+    inputOverride?: string,
+    forceExerciseTab: boolean = false
+  ) => {
     handleStopTracing();
     setTranslatedError(null);
     clearEditorErrorMarkers();
@@ -777,13 +890,104 @@ export const StudentWorkspacePage: React.FC = () => {
     if (isCompactViewport) {
       setMobileActivePane("OUTPUT");
     }
-    runCode(editorRef.current ? editorRef.current.getValue() : codeRef.current);
+
+    const useExercise = forceExerciseTab || activeEditorTabRef.current === "EXERCISE";
+    if (forceExerciseTab && activeEditorTabRef.current !== "EXERCISE") {
+      setActiveEditorTab("EXERCISE");
+    }
+    const targetCode = useExercise
+      ? activeEditorTabRef.current === "EXERCISE" && editorRef.current
+        ? editorRef.current.getValue()
+        : codeRef.current
+      : activeEditorTabRef.current === "SCRATCHPAD" && editorRef.current
+      ? editorRef.current.getValue()
+      : scratchpadCodeRef.current;
+
+    const effectiveInput =
+      inputOverride !== undefined
+        ? inputOverride
+        : customInputOpen && customInputText.length > 0
+        ? customInputText
+        : undefined;
+
+    runCode(targetCode, effectiveInput);
+  };
+
+  const handleRunCode = () => {
+    handleRunWithInput();
   };
   handleRunCodeRef.current = handleRunCode;
+
+  // Feature 1: Strip prompt text from input("...") in 1 click
+  const handleFixInputPrompts = () => {
+    const cleaned = stripInputPrompts(code);
+    if (cleaned === code) return;
+    setCode(cleaned);
+    pushToast(
+      t(
+        "✓ Đã xóa chữ trong input(...) thành input() chuẩn chấm tự động.",
+        "✓ Replaced input(\"...\") with clean input()."
+      ),
+      "success"
+    );
+  };
+
+  // Feature 4: Normalize indentation, trailing spaces & curly quotes
+  const handleFormatCode = () => {
+    const current = activeEditorTab === "SCRATCHPAD" ? scratchpadCode : code;
+    const { code: formatted, changes } = normalizePythonFormatting(current);
+    if (formatted === current) {
+      pushToast(
+        t(
+          "Code đã gọn gàng (4 dấu cách, không có ký tự lạ).",
+          "Code formatting is already clean."
+        ),
+        "info"
+      );
+      return;
+    }
+    if (activeEditorTab === "SCRATCHPAD") {
+      setScratchpadCode(formatted);
+    } else {
+      setCode(formatted);
+    }
+    pushToast(
+      t(
+        `✓ Đã chuẩn hóa: ${changes.join(", ")}.`,
+        `✓ Formatted: ${changes.join(", ")}.`
+      ),
+      "success"
+    );
+  };
+
+  // Feature 3: Download active code as a local .py file
+  const handleDownloadPy = () => {
+    const content = activeEditorTab === "SCRATCHPAD" ? scratchpadCode : code;
+    const rawName =
+      activeEditorTab === "SCRATCHPAD"
+        ? "nhap_python"
+        : (selectedAssignment?.id || "bai_lam").replace(/[^a-zA-Z0-9_-]+/g, "_");
+    const blob = new Blob([content], { type: "text/x-python;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `${rawName}.py`;
+    link.click();
+    URL.revokeObjectURL(url);
+    pushToast(
+      t(`Đã tải xuống tệp ${rawName}.py`, `Downloaded ${rawName}.py`),
+      "success"
+    );
+  };
 
   const handleResetCode = () => {
     handleStopTracing();
     setTranslatedError(null);
+    if (activeEditorTab === "SCRATCHPAD") {
+      setScratchpadCode(DEFAULT_SCRATCHPAD_CODE);
+      pushToast(t("Đã đặt lại tab nháp.", "Scratchpad reset."), "info");
+      return;
+    }
     if (!selectedAssignment) return;
     setCode(selectedAssignment.starterCode);
     setTestResults(null);
@@ -791,10 +995,24 @@ export const StudentWorkspacePage: React.FC = () => {
   };
 
   const handleManualSave = async () => {
+    if (activeEditorTabRef.current === "SCRATCHPAD") {
+      try {
+        localStorage.setItem(SCRATCHPAD_LS_KEY, scratchpadCodeRef.current);
+      } catch {}
+      pushToast(
+        t(
+          "✓ Nháp nhap.py đã được lưu tự động trên máy.",
+          "✓ Scratchpad saved locally."
+        ),
+        "info"
+      );
+      return;
+    }
     if (autoSaveTimerRef.current) {
       clearTimeout(autoSaveTimerRef.current);
     }
-    if (computeCodeHash(code) === lastSyncedHashRef.current) {
+    const latestCode = codeRef.current;
+    if (computeCodeHash(latestCode) === lastSyncedHashRef.current) {
       setSyncBadge(
         t("✓ Đã đồng bộ sẵn với Cloud", "✓ Already synced with Cloud")
       );
@@ -807,7 +1025,10 @@ export const StudentWorkspacePage: React.FC = () => {
       );
       return;
     }
-    await persistCodeToCloud(code);
+    await persistCodeToCloud(latestCode);
+  };
+  handleManualSaveRef.current = () => {
+    void handleManualSave();
   };
 
   const handleRefreshAssignments = async () => {
@@ -921,6 +1142,9 @@ export const StudentWorkspacePage: React.FC = () => {
       totalCount,
       targetAsgn
     );
+  };
+  handleSubmitAndGradeRef.current = () => {
+    void handleSubmitAndGrade();
   };
 
   const handleStdinSubmit = (e: React.FormEvent) => {
@@ -1184,6 +1408,23 @@ export const StudentWorkspacePage: React.FC = () => {
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
       handleRunCodeRef.current();
     });
+
+    // Feature 3: Intercept Ctrl+S / Cmd+S to save code instead of browser Save Webpage dialog
+    editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS, () => {
+      handleManualSaveRef.current();
+    });
+
+    // Feature 3: Ctrl+Shift+Enter / Cmd+Shift+Enter to submit & auto-grade
+    editor.addCommand(
+      monaco.KeyMod.CtrlCmd | monaco.KeyMod.Shift | monaco.KeyCode.Enter,
+      () => {
+        if (activeEditorTabRef.current === "EXERCISE") {
+          handleSubmitAndGradeRef.current();
+        } else {
+          handleRunCodeRef.current();
+        }
+      }
+    );
   };
 
   const filteredAssignments = assignments.filter((a) => {
@@ -1452,18 +1693,38 @@ export const StudentWorkspacePage: React.FC = () => {
                         key={i}
                         className="neo-box-sm bg-subtle font-mono text-xs overflow-hidden"
                       >
-                        <div className="px-3 py-1.5 border-b border-grid flex items-center justify-between text-[11px] text-secondary bg-surface">
+                        <div className="px-3 py-1.5 border-b border-grid flex flex-wrap items-center justify-between gap-2 text-[11px] text-secondary bg-surface">
                           <span className="font-semibold text-primary">
                             {t(`Ví dụ mẫu #${i + 1}`, `Example #${i + 1}`)}
                           </span>
-                          <button
-                            onClick={() => {
-                              navigator.clipboard.writeText(tc.input);
-                            }}
-                            className="text-brand hover:underline"
-                          >
-                            {t("Sao chép input", "Copy input")}
-                          </button>
+                          <div className="flex items-center gap-2.5">
+                            <button
+                              type="button"
+                              disabled={engineState === "initializing"}
+                              onClick={() => handleRunWithInput(tc.input, true)}
+                              className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 hover:underline font-semibold disabled:opacity-40"
+                              title={t(
+                                "Chạy thử bài làm với dữ liệu ví dụ này",
+                                "Run your code with this sample input"
+                              )}
+                            >
+                              <Play size={10} fill="currentColor" />
+                              <span>{t("Chạy thử", "Try it")}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard.writeText(tc.input);
+                                pushToast(
+                                  t("Đã sao chép input mẫu.", "Copied sample input."),
+                                  "info"
+                                );
+                              }}
+                              className="text-brand hover:underline"
+                            >
+                              {t("Sao chép input", "Copy input")}
+                            </button>
+                          </div>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 bg-grid gap-[1px]">
                           <div className="bg-surface p-3">
@@ -1625,9 +1886,62 @@ export const StudentWorkspacePage: React.FC = () => {
                       </button>
                     )}
 
-                    <span className="px-2.5 py-1 bg-subtle border border-grid text-primary font-semibold hidden md:inline shrink-0">
-                      🐍 bai_lam.py
-                    </span>
+                    {/* Feature 5: File Tabs (bai_lam.py | nhap.py) */}
+                    <div
+                      role="tablist"
+                      aria-label={t("Chọn tệp code", "Switch editor file")}
+                      className="inline-flex items-center border border-grid-strong bg-subtle shrink-0"
+                    >
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeEditorTab === "EXERCISE"}
+                        onClick={() => setActiveEditorTab("EXERCISE")}
+                        className={`px-2.5 py-1 inline-flex items-center gap-1.5 text-[11px] font-semibold transition-colors ${
+                          activeEditorTab === "EXERCISE"
+                            ? "bg-primary text-ink-inverse"
+                            : "text-secondary hover:text-primary hover:bg-surface"
+                        }`}
+                      >
+                        <FileCode2 size={12} />
+                        <span>bai_lam.py</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={activeEditorTab === "SCRATCHPAD"}
+                        onClick={() => setActiveEditorTab("SCRATCHPAD")}
+                        title={t(
+                          "Nháp Python tự do (không ảnh hưởng bài nộp)",
+                          "Python scratchpad (local only)"
+                        )}
+                        className={`px-2.5 py-1 border-l border-grid-strong inline-flex items-center gap-1.5 text-[11px] font-semibold transition-colors ${
+                          activeEditorTab === "SCRATCHPAD"
+                            ? "bg-primary text-ink-inverse"
+                            : "text-secondary hover:text-primary hover:bg-surface"
+                        }`}
+                      >
+                        <NotebookPen size={12} />
+                        <span>{t("nhap.py", "scratch.py")}</span>
+                      </button>
+                    </div>
+
+                    {/* Feature 4: Live lint count indicator */}
+                    {liveLintIssues.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => handleJumpToLine(liveLintIssues[0].line)}
+                        title={
+                          lang === "vi"
+                            ? `Dòng ${liveLintIssues[0].line}: ${liveLintIssues[0].messageVi}`
+                            : `Line ${liveLintIssues[0].line}: ${liveLintIssues[0].messageEn}`
+                        }
+                        className="px-2 py-1 border border-amber-500/50 bg-amber-500/10 text-amber-600 dark:text-amber-400 font-semibold text-[11px] inline-flex items-center gap-1 shrink-0 tabular-nums hover:bg-amber-500/20 transition-colors"
+                      >
+                        <AlertTriangle size={12} />
+                        <span>{liveLintIssues.length}</span>
+                      </button>
+                    )}
 
                     {/* Bộ công cụ Zoom / Chỉnh cỡ chữ */}
                     <div className="flex items-center border border-grid bg-subtle shrink-0">
@@ -1688,9 +2002,23 @@ export const StudentWorkspacePage: React.FC = () => {
 
                     <button
                       onClick={handleSubmitAndGrade}
-                      disabled={isGrading || engineState === "initializing"}
-                      title={t("Nộp bài và chấm điểm tự động", "Submit and auto-grade")}
-                      className="btn btn-sm btn-primary"
+                      disabled={
+                        isGrading ||
+                        engineState === "initializing" ||
+                        activeEditorTab === "SCRATCHPAD"
+                      }
+                      title={
+                        activeEditorTab === "SCRATCHPAD"
+                          ? t(
+                              "Chuyển về bai_lam.py để nộp bài chấm điểm",
+                              "Switch to bai_lam.py to submit"
+                            )
+                          : t(
+                              "Nộp bài và chấm điểm tự động (Ctrl+Shift+Enter)",
+                              "Submit and auto-grade (Ctrl+Shift+Enter)"
+                            )
+                      }
+                      className="btn btn-sm btn-primary disabled:opacity-45"
                     >
                       {isGrading ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
                       <span>{isGrading ? t("Đang chấm...", "Grading...") : t("Nộp bài", "Submit")}</span>
@@ -1738,8 +2066,33 @@ export const StudentWorkspacePage: React.FC = () => {
                     </button>
 
                     <button
+                      type="button"
+                      onClick={handleFormatCode}
+                      title={t(
+                        "Chuẩn hóa thụt lề (Tab → 4 dấu cách, đổi ngoặc cong)",
+                        "Format indentation (tabs to 4 spaces, fix curly quotes)"
+                      )}
+                      aria-label={t("Thụt lề", "Format")}
+                      className="btn btn-sm btn-ghost"
+                    >
+                      <AlignLeft size={14} />
+                      <span className="hidden xl:inline">{t("Thụt lề", "Format")}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleDownloadPy}
+                      title={t("Tải code về máy (.py)", "Download .py file")}
+                      aria-label={t("Tải .py", "Download .py")}
+                      className="btn btn-sm btn-ghost"
+                    >
+                      <Download size={14} />
+                      <span className="hidden xl:inline">.py</span>
+                    </button>
+
+                    <button
                       onClick={handleManualSave}
-                      title={t("Lưu bài làm", "Save code")}
+                      title={t("Lưu bài làm (Ctrl+S)", "Save code (Ctrl+S)")}
                       aria-label={t("Lưu", "Save")}
                       className="btn btn-sm btn-ghost"
                     >
@@ -1748,6 +2101,28 @@ export const StudentWorkspacePage: React.FC = () => {
                     </button>
                   </div>
                 </div>
+
+                {/* Feature 1: Auto-warning banner for input("prompt") breaking auto-grading */}
+                {inputPromptIssue && (
+                  <div className="px-3 py-1.5 bg-amber-500/10 border-b border-amber-500/40 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] shrink-0">
+                    <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400 min-w-0">
+                      <AlertTriangle size={13} className="shrink-0" />
+                      <span className="leading-snug">
+                        {t(
+                          `Phát hiện input("...") ở dòng ${inputPromptIssue.lines.join(", ")} — dễ làm sai kết quả khi chấm tự động.`,
+                          `Detected input("...") on line(s) ${inputPromptIssue.lines.join(", ")} — may fail auto-grading.`
+                        )}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleFixInputPrompts}
+                      className="px-2.5 py-0.5 bg-amber-500 text-black font-bold hover:opacity-90 transition-opacity shrink-0"
+                    >
+                      {t("Sửa thành input()", "Fix to input()")}
+                    </button>
+                  </div>
+                )}
 
                 {/* Monaco Editor Surface with Active IntelliSense & Parameter Hints */}
                 <div
@@ -1758,9 +2133,13 @@ export const StudentWorkspacePage: React.FC = () => {
                     height="100%"
                     language="python"
                     theme={monacoThemeName}
-                    value={code}
+                    value={activeEditorCode}
                     onChange={(val) => {
-                      setCode(val ?? "");
+                      if (activeEditorTab === "SCRATCHPAD") {
+                        setScratchpadCode(val ?? "");
+                      } else {
+                        setCode(val ?? "");
+                      }
                       if (errorDecorationsRef.current.length > 0) {
                         clearEditorErrorMarkers();
                       }
@@ -1920,12 +2299,29 @@ export const StudentWorkspacePage: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-2 text-[11px] text-muted shrink-0">
-                    <span className="hidden lg:inline">
+                    <span className="hidden xl:inline">
                       {t(
-                        "Gõ lệnh tự gợi ý hàm • Ctrl+Enter để chạy",
-                        "Function hints enabled • Ctrl+Enter to run"
+                        "Ctrl+S lưu • Ctrl+Enter chạy • Ctrl+Shift+Enter nộp",
+                        "Ctrl+S save • Ctrl+Enter run • Ctrl+Shift+Enter submit"
                       )}
                     </span>
+                    {activeBottomTab === "CONSOLE" && (
+                      <button
+                        type="button"
+                        onClick={() => setCustomInputOpen((prev) => !prev)}
+                        className={`btn btn-sm h-8 font-mono text-[11px] ${
+                          customInputOpen || customInputText.trim().length > 0
+                            ? "bg-brand-soft text-brand-text border border-brand"
+                            : "btn-ghost"
+                        }`}
+                        title={t(
+                          "Mở ô nhập nhiều dòng Input sẵn để tái sử dụng mỗi lần Chạy",
+                          "Open multi-line preset stdin input"
+                        )}
+                      >
+                        {t("Input sẵn", "Preset input")}
+                      </button>
+                    )}
                     <button onClick={clearConsole} className="btn btn-ghost btn-sm h-8">
                       <Eraser size={14} />
                       {t("Xoá màn hình", "Clear")}
@@ -1936,6 +2332,47 @@ export const StudentWorkspacePage: React.FC = () => {
                 {/* Tab 1: Interactive Console Output + Stdin Input Prompt */}
                 {activeBottomTab === "CONSOLE" && (
                   <div className="flex-1 overflow-y-auto p-4 font-code text-[13px] leading-relaxed space-y-1 bg-terminal">
+                    {/* Feature 2: Multi-line Preset Custom Input Box */}
+                    {customInputOpen && (
+                      <div className="mb-3 p-2.5 bg-subtle border border-grid-strong font-mono text-xs space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-primary font-semibold text-[11px]">
+                            {t(
+                              "Input sẵn (mỗi dòng tương ứng 1 lệnh input())",
+                              "Preset stdin (one line per input() call)"
+                            )}
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            {customInputText.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => setCustomInputText("")}
+                                className="px-2 py-0.5 border border-grid bg-surface text-muted hover:text-primary text-[11px]"
+                              >
+                                {t("Xóa", "Clear")}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              disabled={engineState === "initializing"}
+                              onClick={() => handleRunWithInput(customInputText)}
+                              className="px-2.5 py-0.5 bg-emerald-600 text-white font-semibold hover:opacity-90 disabled:opacity-40 inline-flex items-center gap-1 text-[11px]"
+                            >
+                              <Play size={10} fill="currentColor" />
+                              <span>{t("Chạy với Input này", "Run with input")}</span>
+                            </button>
+                          </div>
+                        </div>
+                        <textarea
+                          rows={3}
+                          value={customInputText}
+                          onChange={(e) => setCustomInputText(e.target.value)}
+                          placeholder={t("VD:\n5\n10", "e.g.\n5\n10")}
+                          className="w-full p-2 bg-surface border border-grid text-primary font-mono text-xs focus:outline-none focus:border-brand resize-y"
+                        />
+                      </div>
+                    )}
+
                     {/* Feature 4: Friendly Error Translator Banner */}
                     {translatedError && (
                       <div className="mb-4 p-3.5 bg-danger-soft border border-danger/30 font-sans animate-in fade-in duration-200">

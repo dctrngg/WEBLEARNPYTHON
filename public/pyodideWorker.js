@@ -772,7 +772,7 @@ self.onmessage = async (event) => {
 
     activeSession = {
       code: msg.code || "",
-      inputs: [],
+      inputs: Array.isArray(msg.inputs) ? [...msg.inputs] : [],
       emittedStdoutLen: 0,
       startTime: performance.now(),
       seed: Math.floor(Math.random() * 2 ** 31),

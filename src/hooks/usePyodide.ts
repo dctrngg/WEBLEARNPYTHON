@@ -235,7 +235,7 @@ export function usePyodide() {
   }, [spawnWorker]);
 
   const runCode = useCallback(
-    (code: string) => {
+    (code: string, presetInput?: string) => {
       if (testSessionRef.current) {
         const prev = testSessionRef.current;
         testSessionRef.current = null;
@@ -244,21 +244,37 @@ export function usePyodide() {
       if (!workerRef.current) {
         spawnWorker();
       }
-      setInputPrompt(null);
-      setLastStdoutText("");
-      setConsoleLogs([
+      let inputs: string[] = [];
+      const initialLogs: ConsoleEntry[] = [
         {
           id: `exec-${Date.now()}`,
           type: "system",
           text: "$ python3 solution.py",
           timestamp: nowStamp(),
         },
-      ]);
+      ];
+      if (presetInput !== undefined && presetInput.length > 0) {
+        const normalized = presetInput.replace(/\r\n/g, "\n");
+        const trimmedTrailing = normalized.endsWith("\n")
+          ? normalized.slice(0, -1)
+          : normalized;
+        inputs = trimmedTrailing.split("\n");
+        initialLogs.push({
+          id: `stdin-preset-${Date.now()}`,
+          type: "stdin-echo",
+          text: `[input sẵn] ${inputs.join(" | ")}`,
+          timestamp: nowStamp(),
+        });
+      }
+      setInputPrompt(null);
+      setLastStdoutText("");
+      setConsoleLogs(initialLogs);
       setEngineState("running");
       setStatusMessage("EXECUTING PYTHON BYTECODE...");
       workerRef.current?.postMessage({
         type: "RUN_CODE",
         code,
+        inputs,
       });
     },
     [spawnWorker]
