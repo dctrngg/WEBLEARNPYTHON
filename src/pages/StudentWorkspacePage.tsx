@@ -435,13 +435,13 @@ export const StudentWorkspacePage: React.FC = () => {
       localStorage.setItem(SCRATCHPAD_LS_KEY, sample.code);
     } catch {}
     setActiveEditorTab("SCRATCHPAD");
-    setCustomInputText(sample.sampleInput);
-    setCustomInputOpen(true);
+    setCustomInputText("");
+    setCustomInputOpen(false);
     setActiveBottomTab("CONSOLE");
     pushToast(
       t(
-        `Đã nạp bài mẫu "${sample.titleVi}" vào tab nhap.py kèm Input sẵn. Bấm "Chạy thử" để xem kết quả!`,
-        `Loaded "${sample.titleEn}" into scratch.py with preset input.`
+        `Đã nạp bài mẫu "${sample.titleVi}" vào tab nhap.py. Bấm "Chạy thử" rồi tự nhập dữ liệu ở Console!`,
+        `Loaded "${sample.titleEn}" into scratch.py. Click Run and enter input in the Console!`
       ),
       "success"
     );

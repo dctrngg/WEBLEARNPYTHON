@@ -1626,19 +1626,6 @@ export const BlueprintPage: React.FC = () => {
                       </pre>
                     </div>
                   </div>
-
-                  {/* Sample Input Preview */}
-                  <div>
-                    <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-secondary mb-2">
-                      {t(
-                        "Dữ liệu nhập mẫu (đã nạp sẵn khi bấm Chạy thử trong IDE)",
-                        "Sample stdin input (auto-loaded in IDE)"
-                      )}
-                    </div>
-                    <pre className="p-3.5 border border-grid bg-subtle font-mono text-xs text-primary whitespace-pre-wrap">
-                      {activeSample.sampleInput}
-                    </pre>
-                  </div>
                 </div>
               </div>
             </div>
