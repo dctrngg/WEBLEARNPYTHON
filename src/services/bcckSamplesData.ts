@@ -96,59 +96,69 @@ for i in range(1, so_lan + 1):
     id: "quan-ly-hoc-sinh",
     index: "02",
     filename: "quan_ly_hoc_sinh.py",
-    titleVi: "Quản lý Học sinh Mini (Menu 1–3)",
-    titleEn: "Mini Student Manager (Menu 1–3)",
+    titleVi: "Quản lý Học sinh Mini (Menu 1–2)",
+    titleEn: "Mini Student Manager (Menu 1–2)",
     summaryVi:
-      "Chọn 1 để xếp loại học lực, 2 để xét học bổng, 3 để tính điểm trung bình nhiều bạn bằng vòng lặp for.",
+      "Nhập 1 để tính điểm trung bình bằng vòng lặp for, nhập 2 để xếp loại học lực bằng if / elif / else.",
     summaryEn:
-      "Press 1 to classify a grade, 2 to check scholarship eligibility, or 3 to average multiple students using for.",
+      "Enter 1 to compute an average with a for loop, or 2 to classify performance using if / elif / else.",
     concepts: ["print()", "biến", "input()", "if chon == 1", "for"],
     presentationTipsVi: [
       {
-        title: "Menu 3 chức năng gọn gàng",
-        detail: "Người dùng chỉ cần nhập 1, 2 hoặc 3 để chọn đúng tính năng muốn dùng.",
+        title: "Menu 2 lựa chọn ngắn gọn",
+        detail: "Người dùng chỉ cần nhập 1 hoặc 2 để chọn đúng chức năng.",
       },
       {
         title: "Biến chon & ép kiểu float()",
         detail: "Dùng int() cho lựa chọn menu, float() cho điểm số có phần thập phân như 8.5.",
       },
       {
-        title: "Xếp loại & học bổng với if/elif/else",
-        detail: "So sánh ngưỡng điểm (≥8.0 Giỏi, ≥6.5 Khá, ≥5.0 TB) và điều kiện học bổng.",
+        title: "Vòng lặp for tính trung bình",
+        detail: "Ở chức năng 1, cộng dồn tong điểm của n môn rồi chia n để ra điểm trung bình.",
       },
       {
-        title: "Vòng lặp for tính trung bình",
-        detail: "Ở chức năng 3, cộng dồn tong vào biến rồi chia n để ra điểm trung bình chung.",
+        title: "Xếp loại với if / elif / else",
+        detail: "Ở chức năng 2, so sánh điểm với các mốc ≥8.0 Giỏi, ≥6.5 Khá, ≥5.0 Trung bình.",
       },
     ],
     presentationTipsEn: [
       {
-        title: "Clean 3-option menu",
-        detail: "Enter 1, 2, or 3 to jump straight into a feature.",
+        title: "Simple 2-option menu",
+        detail: "Enter 1 or 2 to pick a task immediately.",
       },
       {
         title: "int() & float() casting",
-        detail: "Use int() for menu choices and float() for decimal grades like 8.5.",
+        detail: "Use int() for menu choices and float() for decimal scores like 8.5.",
       },
       {
-        title: "if / elif / else rules",
-        detail: "Classify scores and evaluate scholarship eligibility.",
+        title: "for loop average",
+        detail: "Option 1 sums n subject scores and divides by n.",
       },
       {
-        title: "for loop accumulator",
-        detail: "Sum student scores inside option 3 and divide by n for the class average.",
+        title: "if / elif / else classification",
+        detail: "Option 2 checks thresholds (≥8.0, ≥6.5, ≥5.0) to classify performance.",
       },
     ],
-    sampleInput: "3\n2\nAn\n8.5\nBình\n7.5",
-    code: `# BÀI MẪU 02: QUẢN LÝ HỌC SINH MINI (MENU 1 - 3)
+    sampleInput: "1\n3\n8\n7.5\n9",
+    code: `# BÀI MẪU 02: QUẢN LÝ HỌC SINH MINI (MENU 1 - 2)
 print("=== QUẢN LÝ HỌC SINH MINI ===")
-print("1. Xếp loại 1 học sinh")
-print("2. Xét học bổng")
-print("3. Tính ĐTB nhiều học sinh")
+print("1. Tính điểm trung bình")
+print("2. Xếp loại học lực")
 
-chon = int(input("Chọn chức năng (1-3): "))
+chon = int(input("Chọn chức năng (1-2): "))
 
 if chon == 1:
+    n = int(input("Nhập số môn học: "))
+    tong = 0.0
+    for i in range(1, n + 1):
+        diem = float(input("Nhập điểm môn thứ " + str(i) + ": "))
+        tong = tong + diem
+    if n > 0:
+        print("Điểm trung bình:", round(tong / n, 2))
+    else:
+        print("Số môn phải lớn hơn 0!")
+
+elif chon == 2:
     ten = input("Nhập tên học sinh: ")
     diem = float(input("Nhập điểm trung bình: "))
     if diem >= 8.0:
@@ -160,26 +170,8 @@ if chon == 1:
     else:
         print(ten, "-> Xếp loại: Chưa đạt")
 
-elif chon == 2:
-    ten = input("Nhập tên học sinh: ")
-    diem = float(input("Nhập điểm trung bình: "))
-    if diem >= 8.5:
-        print(ten, "-> Đạt học bổng!")
-    else:
-        print(ten, "-> Chưa đủ điều kiện học bổng.")
-
-elif chon == 3:
-    n = int(input("Nhập số lượng học sinh: "))
-    tong = 0.0
-    for i in range(1, n + 1):
-        ten = input("Tên bạn thứ " + str(i) + ": ")
-        diem = float(input("Điểm của " + ten + ": "))
-        tong = tong + diem
-    if n > 0:
-        print("Điểm trung bình cả nhóm:", round(tong / n, 2))
-
 else:
-    print("Lựa chọn không hợp lệ! Hãy nhập từ 1 đến 3.")
+    print("Lựa chọn không hợp lệ! Hãy nhập 1 hoặc 2.")
 `,
   },
   {
