@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   BookOpen,
   Code2,
+  FolderCode,
   LayoutDashboard,
   LogOut,
 } from "lucide-react";
@@ -38,8 +39,12 @@ export const TopNavigationBar: React.FC<TopNavigationBarProps> = () => {
   const navigate = useNavigate();
 
   const isAdmin = user?.role === "instructor";
+  const isSamplesRoute =
+    (location.pathname === "/" || location.pathname.startsWith("/blueprint")) &&
+    location.search.includes("tab=samples");
   const isBlueprintRoute =
-    location.pathname === "/" || location.pathname.startsWith("/blueprint");
+    (location.pathname === "/" || location.pathname.startsWith("/blueprint")) &&
+    !isSamplesRoute;
 
   const handleLogout = async () => {
     await logout();
@@ -96,6 +101,11 @@ export const TopNavigationBar: React.FC<TopNavigationBarProps> = () => {
               <Code2 size={14} className="shrink-0" />
               <span>{t("Luyện code", "Practice")}</span>
             </NavLink>
+            <Link to="/?tab=samples" className={navItem(isSamplesRoute)}>
+              <span className="text-brand-text text-[10px]">03</span>
+              <FolderCode size={14} className="shrink-0" />
+              <span>{t("Bài mẫu", "Samples")}</span>
+            </Link>
             {isAdmin && (
               <NavLink
                 to="/admin"
@@ -103,7 +113,7 @@ export const TopNavigationBar: React.FC<TopNavigationBarProps> = () => {
                   navItem(isActive || location.pathname.startsWith("/instructor"))
                 }
               >
-                <span className="text-brand-text text-[10px]">03</span>
+                <span className="text-brand-text text-[10px]">04</span>
                 <LayoutDashboard size={14} className="shrink-0" />
                 <span>{t("Quản lý lớp", "Teacher")}</span>
               </NavLink>
@@ -176,7 +186,7 @@ export const TopNavigationBar: React.FC<TopNavigationBarProps> = () => {
       >
         <div
           className={`grid divide-x divide-grid ${
-            isAdmin ? "grid-cols-3" : "grid-cols-2"
+            isAdmin ? "grid-cols-4" : "grid-cols-3"
           }`}
         >
           <Link
@@ -203,6 +213,17 @@ export const TopNavigationBar: React.FC<TopNavigationBarProps> = () => {
             <Code2 size={16} className="shrink-0" />
             <span>{t("Luyện code", "Practice")}</span>
           </NavLink>
+          <Link
+            to="/?tab=samples"
+            className={`flex flex-col items-center justify-center gap-0.5 py-2 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors relative ${
+              isSamplesRoute
+                ? "text-primary bg-subtle before:content-[''] before:absolute before:top-0 before:inset-x-0 before:h-[2px] before:bg-brand"
+                : "text-secondary hover:text-primary"
+            }`}
+          >
+            <FolderCode size={16} className="shrink-0" />
+            <span>{t("Bài mẫu", "Samples")}</span>
+          </Link>
           {isAdmin && (
             <NavLink
               to="/admin"

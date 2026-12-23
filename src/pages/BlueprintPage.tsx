@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   BookOpen,
@@ -8,6 +8,8 @@ import {
   ChevronRight,
   Code2,
   Copy,
+  Download,
+  FolderCode,
   ListChecks,
   type LucideIcon,
   PanelLeftClose,
@@ -49,13 +51,19 @@ import {
   QUIZ_PROGRESS_EVENT,
 } from "../services/quizProgressStorage";
 import { Assignment, Submission } from "../types/ide";
+import {
+  BCCK_MINI_PROJECTS,
+  BcckSampleProject,
+} from "../services/bcckSamplesData";
 
 type LessonTab = "theory" | "quiz" | "exercises";
+type SectionTab = "curriculum" | "all_exercises" | "bcck_samples";
 
 export const BlueprintPage: React.FC = () => {
   const { user } = useAuth();
   const { lang, t } = useLanguage();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [selectedLessonId, setSelectedLessonId] = useState<string>(
     PYTHON_CURRICULUM_LESSONS[0].id
@@ -65,14 +73,61 @@ export const BlueprintPage: React.FC = () => {
     Record<string, Submission>
   >({});
   const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
-  const [activeSectionTab, setActiveSectionTab] = useState<
-    "curriculum" | "all_exercises"
-  >("curriculum");
+  const [activeSectionTab, setActiveSectionTab] = useState<SectionTab>(() =>
+    searchParams.get("tab") === "samples" ? "bcck_samples" : "curriculum"
+  );
+  const [selectedSampleId, setSelectedSampleId] = useState<string>(
+    BCCK_MINI_PROJECTS[0].id
+  );
+  const [copiedBcckSample, setCopiedBcckSample] = useState(false);
   const [activeLessonTab, setActiveLessonTab] = useState<LessonTab>("theory");
   const [allExSearch, setAllExSearch] = useState("");
   const [allExLessonFilter, setAllExLessonFilter] = useState("ALL");
   const [copiedSample, setCopiedSample] = useState(false);
   const [quizProgressTick, setQuizProgressTick] = useState(0);
+
+  useEffect(() => {
+    const tabParam = searchParams.get("tab");
+    if (tabParam === "samples") {
+      setActiveSectionTab("bcck_samples");
+    } else if (!tabParam) {
+      setActiveSectionTab((prev) =>
+        prev === "bcck_samples" ? "curriculum" : prev
+      );
+    }
+  }, [searchParams]);
+
+  const switchSectionTab = (next: SectionTab) => {
+    setActiveSectionTab(next);
+    if (next === "bcck_samples") {
+      setSearchParams({ tab: "samples" }, { replace: true });
+    } else if (searchParams.get("tab")) {
+      setSearchParams({}, { replace: true });
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const activeSample: BcckSampleProject =
+    BCCK_MINI_PROJECTS.find((s) => s.id === selectedSampleId) ||
+    BCCK_MINI_PROJECTS[0];
+
+  const handleCopyBcckSample = () => {
+    navigator.clipboard.writeText(activeSample.code);
+    setCopiedBcckSample(true);
+    setTimeout(() => setCopiedBcckSample(false), 1800);
+  };
+
+  const handleDownloadBcckSample = () => {
+    const blob = new Blob([activeSample.code], {
+      type: "text/x-python;charset=utf-8",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = activeSample.filename;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(() => {
     try {
       const saved = localStorage.getItem("chroma_py_curriculum_sidebar");
@@ -280,20 +335,27 @@ export const BlueprintPage: React.FC = () => {
             <div className="lg:hidden sticky top-0 z-20 -mx-3 mb-3 px-3 py-2 bg-surface border-b border-grid-strong space-y-2">
               {/* Row 1: Mode switcher + compact progress + IDE */}
               <div className="flex items-center justify-between gap-2">
-                <div className="grid grid-cols-2 border border-grid-strong bg-subtle font-mono text-[11px] flex-1 min-w-0">
+                <div className="grid grid-cols-3 border border-grid-strong bg-subtle font-mono text-[10px] flex-1 min-w-0">
                   <button
                     type="button"
-                    onClick={() => setActiveSectionTab("curriculum")}
-                    className="px-2 py-1.5 font-semibold uppercase tracking-[0.04em] bg-primary text-ink-inverse truncate"
+                    onClick={() => switchSectionTab("curriculum")}
+                    className="px-1.5 py-1.5 font-semibold uppercase tracking-[0.03em] bg-primary text-ink-inverse truncate"
                   >
-                    01 {t("Bài học", "Lessons")}
+                    01 {t("Học", "Learn")}
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveSectionTab("all_exercises")}
-                    className="px-2 py-1.5 font-semibold uppercase tracking-[0.04em] border-l border-grid-strong text-secondary truncate"
+                    onClick={() => switchSectionTab("all_exercises")}
+                    className="px-1.5 py-1.5 font-semibold uppercase tracking-[0.03em] border-l border-grid-strong text-secondary truncate"
                   >
-                    02 {assignments.length} {t("Bài", "Tasks")}
+                    02 {assignments.length}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => switchSectionTab("bcck_samples")}
+                    className="px-1.5 py-1.5 font-semibold uppercase tracking-[0.03em] border-l border-grid-strong text-secondary truncate"
+                  >
+                    03 {t("Mẫu", "Demo")}
                   </button>
                 </div>
                 <span className="font-mono text-[11px] tabular-nums text-success font-semibold shrink-0">
@@ -423,20 +485,27 @@ export const BlueprintPage: React.FC = () => {
                   </div>
 
                   {/* Mode Switcher */}
-                  <div className="grid grid-cols-2 border-b border-grid-strong bg-subtle font-mono text-[11px] shrink-0">
+                  <div className="grid grid-cols-3 border-b border-grid-strong bg-subtle font-mono text-[10px] shrink-0">
                     <button
                       type="button"
-                      onClick={() => setActiveSectionTab("curriculum")}
-                      className="py-2 px-2 font-semibold uppercase tracking-[0.04em] bg-primary text-ink-inverse text-center"
+                      onClick={() => switchSectionTab("curriculum")}
+                      className="py-2 px-1 font-semibold uppercase tracking-[0.03em] bg-primary text-ink-inverse text-center truncate"
                     >
-                      01 {t("Bài học", "Lessons")}
+                      01 {t("Học", "Learn")}
                     </button>
                     <button
                       type="button"
-                      onClick={() => setActiveSectionTab("all_exercises")}
-                      className="py-2 px-2 font-semibold uppercase tracking-[0.04em] border-l border-grid-strong text-secondary hover:text-primary hover:bg-surface transition-colors text-center"
+                      onClick={() => switchSectionTab("all_exercises")}
+                      className="py-2 px-1 font-semibold uppercase tracking-[0.03em] border-l border-grid-strong text-secondary hover:text-primary hover:bg-surface transition-colors text-center truncate"
                     >
-                      02 {assignments.length} {t("Bài", "Tasks")}
+                      02 {assignments.length}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => switchSectionTab("bcck_samples")}
+                      className="py-2 px-1 font-semibold uppercase tracking-[0.03em] border-l border-grid-strong text-secondary hover:text-primary hover:bg-surface transition-colors text-center truncate"
+                    >
+                      03 {t("Mẫu", "Demo")}
                     </button>
                   </div>
 
@@ -1045,20 +1114,27 @@ export const BlueprintPage: React.FC = () => {
             >
               <CornerCrosshairs />
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="grid grid-cols-2 border border-grid-strong bg-subtle font-mono text-[11px] w-full sm:w-auto">
+                <div className="grid grid-cols-3 border border-grid-strong bg-subtle font-mono text-[11px] w-full sm:w-auto">
                   <button
                     type="button"
-                    onClick={() => setActiveSectionTab("curriculum")}
-                    className="py-2 px-3.5 font-semibold uppercase tracking-[0.04em] text-secondary hover:text-primary hover:bg-surface transition-colors text-center"
+                    onClick={() => switchSectionTab("curriculum")}
+                    className="py-2 px-3 font-semibold uppercase tracking-[0.04em] text-secondary hover:text-primary hover:bg-surface transition-colors text-center truncate"
                   >
                     01 {t("Bài học", "Lessons")}
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveSectionTab("all_exercises")}
-                    className="py-2 px-3.5 font-semibold uppercase tracking-[0.04em] border-l border-grid-strong bg-primary text-ink-inverse text-center"
+                    onClick={() => switchSectionTab("all_exercises")}
+                    className="py-2 px-3 font-semibold uppercase tracking-[0.04em] border-l border-grid-strong bg-primary text-ink-inverse text-center truncate"
                   >
                     02 {assignments.length} {t("Bài tập", "Tasks")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => switchSectionTab("bcck_samples")}
+                    className="py-2 px-3 font-semibold uppercase tracking-[0.04em] border-l border-grid-strong text-secondary hover:text-primary hover:bg-surface transition-colors text-center truncate"
+                  >
+                    03 {t("Mẫu BCCK", "Samples")}
                   </button>
                 </div>
 
@@ -1305,6 +1381,267 @@ export const BlueprintPage: React.FC = () => {
                 );
               })
             )}
+          </section>
+        )}
+
+        {/* ============================================================
+            VIEW MODE 3: 5 BCCK PYTHON MINI-PROJECT SAMPLES (0 FIREBASE COST)
+            ============================================================ */}
+        {activeSectionTab === "bcck_samples" && (
+          <section className="space-y-5">
+            {/* Compact Top Mode Switcher */}
+            <div
+              className="relative border border-grid-strong border-t-primary p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3"
+              style={{
+                backgroundColor:
+                  "color-mix(in srgb, var(--surface-elevated) 92%, transparent)",
+              }}
+            >
+              <CornerCrosshairs />
+              <div className="grid grid-cols-3 border border-grid-strong bg-subtle font-mono text-[11px] w-full sm:w-auto">
+                <button
+                  type="button"
+                  onClick={() => switchSectionTab("curriculum")}
+                  className="py-2 px-3 font-semibold uppercase tracking-[0.04em] text-secondary hover:text-primary hover:bg-surface transition-colors text-center truncate"
+                >
+                  01 {t("Bài học", "Lessons")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchSectionTab("all_exercises")}
+                  className="py-2 px-3 font-semibold uppercase tracking-[0.04em] border-l border-grid-strong text-secondary hover:text-primary hover:bg-surface transition-colors text-center truncate"
+                >
+                  02 {assignments.length} {t("Bài tập", "Tasks")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchSectionTab("bcck_samples")}
+                  className="py-2 px-3 font-semibold uppercase tracking-[0.04em] border-l border-grid-strong bg-primary text-ink-inverse text-center truncate"
+                >
+                  03 {t("Mẫu BCCK", "Samples")}
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2 font-mono text-[11px] text-secondary">
+                <FolderCode size={14} className="text-brand-text shrink-0" />
+                <span>
+                  {t(
+                    `${BCCK_MINI_PROJECTS.length} ứng dụng Python mini · print(), biến, if, for`,
+                    `${BCCK_MINI_PROJECTS.length} mini Python projects · print(), vars, if, for`
+                  )}
+                </span>
+              </div>
+            </div>
+
+            {/* 2-Column Sample Explorer */}
+            <div className="border border-grid-strong border-t-primary bg-transparent flex flex-col lg:flex-row">
+              {/* Left Index of 5 Mini-Projects */}
+              <aside
+                className="lg:w-[300px] shrink-0 border-b lg:border-b-0 lg:border-r border-grid-strong divide-y divide-grid backdrop-blur-[2px]"
+                style={{
+                  backgroundColor:
+                    "color-mix(in srgb, var(--surface-elevated) 92%, transparent)",
+                }}
+              >
+                <div className="px-4 py-2.5 bg-subtle font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-secondary">
+                  {t("Danh sách 5 bài mẫu BCCK", "5 BCCK Mini Projects")}
+                </div>
+                {BCCK_MINI_PROJECTS.map((proj) => {
+                  const isSel = proj.id === activeSample.id;
+                  return (
+                    <button
+                      key={proj.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedSampleId(proj.id);
+                        setCopiedBcckSample(false);
+                      }}
+                      className={`w-full text-left p-4 transition-colors border-l-2 space-y-1 ${
+                        isSel
+                          ? "bg-subtle border-l-brand"
+                          : "bg-surface hover:bg-subtle border-l-transparent"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                        <span
+                          className={`font-bold tabular-nums ${
+                            isSel ? "text-brand-text" : "text-muted"
+                          }`}
+                        >
+                          {proj.index}
+                        </span>
+                        <span className="text-[10px] text-muted truncate">
+                          {proj.filename}
+                        </span>
+                      </div>
+                      <div className="text-sm font-bold text-primary leading-snug">
+                        {lang === "vi" ? proj.titleVi : proj.titleEn}
+                      </div>
+                      <p className="text-xs text-secondary line-clamp-2 leading-relaxed">
+                        {lang === "vi" ? proj.summaryVi : proj.summaryEn}
+                      </p>
+                    </button>
+                  );
+                })}
+              </aside>
+
+              {/* Right Active Sample Detail Sheet */}
+              <div className="flex-1 min-w-0 flex flex-col">
+                {/* Masthead */}
+                <header
+                  className="relative p-5 sm:p-7 border-b border-grid-strong space-y-4"
+                  style={{
+                    backgroundColor:
+                      "color-mix(in srgb, var(--surface-base) 56%, transparent)",
+                  }}
+                >
+                  <CornerCrosshairs />
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                    <span className="px-2 py-0.5 bg-brand text-white font-bold uppercase tracking-[0.06em]">
+                      {t("Bài mẫu BCCK", "BCCK Sample")} · {activeSample.index} /{" "}
+                      {String(BCCK_MINI_PROJECTS.length).padStart(2, "0")}
+                    </span>
+                    <span className="px-2 py-0.5 border border-grid-strong bg-surface text-primary font-semibold">
+                      {activeSample.filename}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-primary">
+                      {lang === "vi" ? activeSample.titleVi : activeSample.titleEn}
+                    </h2>
+                    <p className="text-sm text-secondary mt-1.5 leading-relaxed max-w-2xl">
+                      {lang === "vi"
+                        ? activeSample.summaryVi
+                        : activeSample.summaryEn}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+                    {activeSample.concepts.map((c) => (
+                      <span
+                        key={c}
+                        className="px-2 py-0.5 border border-grid bg-surface text-secondary"
+                      >
+                        {c}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate(`/workspace?sample=${activeSample.id}`)
+                      }
+                      className="btn btn-primary btn-sm h-9 px-4"
+                    >
+                      <Play size={13} fill="currentColor" />
+                      <span>
+                        {t("Chạy thử trong IDE", "Open & Run in IDE")}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCopyBcckSample}
+                      className="btn btn-secondary btn-sm h-9 px-3.5 font-mono text-xs"
+                    >
+                      {copiedBcckSample ? (
+                        <>
+                          <Check size={13} strokeWidth={2} />
+                          <span>{t("Đã sao chép", "Copied")}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={13} />
+                          <span>{t("Sao chép code", "Copy code")}</span>
+                        </>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadBcckSample}
+                      className="btn btn-secondary btn-sm h-9 px-3.5 font-mono text-xs"
+                    >
+                      <Download size={13} />
+                      <span>{t("Tải .py", "Download .py")}</span>
+                    </button>
+                  </div>
+                </header>
+
+                {/* Code + Input + Presentation Tips */}
+                <div
+                  className="p-5 sm:p-7 space-y-6"
+                  style={{
+                    backgroundColor:
+                      "color-mix(in srgb, var(--surface-elevated) 92%, transparent)",
+                  }}
+                >
+                  {/* Presentation Tips Grid */}
+                  <div>
+                    <div className="eyebrow mb-3">
+                      <span className="eyebrow-dot" />
+                      <span>
+                        {t(
+                          "4 ý chính để học sinh thuyết trình BCCK",
+                          "4 key points for project presentation"
+                        )}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 bg-grid gap-[1px] border border-grid">
+                      {(lang === "vi"
+                        ? activeSample.presentationTipsVi
+                        : activeSample.presentationTipsEn
+                      ).map((tip, i) => (
+                        <div key={tip.title} className="bg-subtle p-3.5 flex gap-2.5">
+                          <span className="font-mono text-xs font-bold text-brand-text shrink-0">
+                            0{i + 1}.
+                          </span>
+                          <div className="text-xs leading-relaxed">
+                            <div className="font-bold text-primary mb-0.5">
+                              {tip.title}
+                            </div>
+                            <p className="text-secondary">{tip.detail}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Full Python Source Code */}
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-secondary">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Terminal size={13} />
+                        <span>{activeSample.filename} · Python 3</span>
+                      </span>
+                      <span className="tabular-nums text-muted">
+                        {activeSample.code.trim().split("\n").length}{" "}
+                        {t("dòng", "lines")}
+                      </span>
+                    </div>
+                    <div className="border border-grid-strong bg-canvas overflow-x-auto">
+                      <pre className="p-4 sm:p-5 font-mono text-xs sm:text-[13px] leading-relaxed text-primary whitespace-pre">
+                        {activeSample.code}
+                      </pre>
+                    </div>
+                  </div>
+
+                  {/* Sample Input Preview */}
+                  <div>
+                    <div className="font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-secondary mb-2">
+                      {t(
+                        "Dữ liệu nhập mẫu (đã nạp sẵn khi bấm Chạy thử trong IDE)",
+                        "Sample stdin input (auto-loaded in IDE)"
+                      )}
+                    </div>
+                    <pre className="p-3.5 border border-grid bg-subtle font-mono text-xs text-primary whitespace-pre-wrap">
+                      {activeSample.sampleInput}
+                    </pre>
+                  </div>
+                </div>
+              </div>
+            </div>
           </section>
         )}
       </main>

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import Editor, { OnMount } from "@monaco-editor/react";
 import {
   Panel,
@@ -47,6 +47,7 @@ import {
   visualizeWhitespace,
 } from "../services/outputDiff";
 import { getProgressiveHints } from "../services/assignmentHints";
+import { BCCK_MINI_PROJECTS } from "../services/bcckSamplesData";
 import {
   detectInputPromptIssue,
   lintPythonLive,
@@ -97,6 +98,7 @@ function computeCodeHash(str: string): string {
 
 export const StudentWorkspacePage: React.FC = () => {
   const { assignmentId } = useParams<{ assignmentId?: string }>();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { surface } = useTheme();
@@ -420,6 +422,31 @@ export const StudentWorkspacePage: React.FC = () => {
       mounted = false;
     };
   }, [user]);
+
+  // Load BCCK mini-project into Scratchpad when opened via /workspace?sample=<id>
+  useEffect(() => {
+    const sampleId = searchParams.get("sample");
+    if (!sampleId) return;
+    const sample = BCCK_MINI_PROJECTS.find((s) => s.id === sampleId);
+    if (!sample) return;
+
+    setScratchpadCode(sample.code);
+    try {
+      localStorage.setItem(SCRATCHPAD_LS_KEY, sample.code);
+    } catch {}
+    setActiveEditorTab("SCRATCHPAD");
+    setCustomInputText(sample.sampleInput);
+    setCustomInputOpen(true);
+    setActiveBottomTab("CONSOLE");
+    pushToast(
+      t(
+        `Đã nạp bài mẫu "${sample.titleVi}" vào tab nhap.py kèm Input sẵn. Bấm "Chạy thử" để xem kết quả!`,
+        `Loaded "${sample.titleEn}" into scratch.py with preset input.`
+      ),
+      "success"
+    );
+    setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   // Sync selectedAssignment when URL assignmentId changes (zero Firestore reads)
   useEffect(() => {
