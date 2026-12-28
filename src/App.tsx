@@ -24,6 +24,11 @@ const InstructorDashboardPage = React.lazy(() =>
 const BlueprintPage = React.lazy(() =>
   import("./pages/BlueprintPage").then((m) => ({ default: m.BlueprintPage }))
 );
+const ScoreLookupPage = React.lazy(() =>
+  import("./pages/ScoreLookupPage").then((m) => ({
+    default: m.ScoreLookupPage,
+  }))
+);
 
 const PageLoader: React.FC = () => (
   <div className="min-h-screen bg-background text-primary flex flex-col items-center justify-center font-mono text-xs gap-3 swiss-square-grid-bg">
@@ -99,6 +104,10 @@ export const App: React.FC = () => {
 
                   {/* Public Authentication Screen */}
                   <Route path="/login" element={<LoginPage />} />
+
+                  {/* Static HK1 Score & Graded-Sheet Lookup (0 Firebase reads) */}
+                  <Route path="/tra-cuu" element={<ScoreLookupPage />} />
+                  <Route path="/tra-cuu-hk1" element={<ScoreLookupPage />} />
 
                   {/* Fallback Redirect */}
                   <Route path="*" element={<Navigate to="/" replace />} />

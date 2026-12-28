@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Editor from "@monaco-editor/react";
 import {
   ArrowUpRight,
@@ -16,6 +16,7 @@ import {
   Download,
   Eye,
   EyeOff,
+  FileSearch,
   FileSpreadsheet,
   HelpCircle,
   LoaderCircle,
@@ -91,8 +92,15 @@ import {
   useToast,
 } from "../components/ui/Primitives";
 import { QuizManagerTab } from "../components/admin/QuizManagerTab";
+import { Hk1ScoresManagerTab } from "../components/admin/Hk1ScoresManagerTab";
 
-type AdminTab = "ASSIGNMENTS" | "QUIZZES" | "SUBMISSIONS" | "OVERVIEW" | "STUDENTS";
+type AdminTab =
+  | "ASSIGNMENTS"
+  | "QUIZZES"
+  | "SUBMISSIONS"
+  | "HK1_SCORES"
+  | "OVERVIEW"
+  | "STUDENTS";
 
 const KNOWN_STANDARD_CLASSES = GRADE_10_CLASSES.filter((c) => c !== "Lớp khác");
 
@@ -169,6 +177,11 @@ const TAB_META: Record<AdminTab, { vi: string; en: string; icon: any }> = {
     en: "Gradebook & Submissions",
     icon: FileSpreadsheet,
   },
+  HK1_SCORES: {
+    vi: "Điểm thi HK1",
+    en: "HK1 Exam Scores",
+    icon: FileSearch,
+  },
   OVERVIEW: {
     vi: "Tổng quan Lớp học",
     en: "Class Overview",
@@ -194,8 +207,17 @@ export const InstructorDashboardPage: React.FC = () => {
   const { lang, t } = useLanguage();
   const { engineState, runTests } = usePyodide();
   const { pushToast } = useToast();
+  const [searchParams] = useSearchParams();
 
-  const [activeTab, setActiveTab] = useState<AdminTab>("ASSIGNMENTS");
+  const [activeTab, setActiveTab] = useState<AdminTab>(() =>
+    searchParams.get("tab") === "hk1" ? "HK1_SCORES" : "ASSIGNMENTS"
+  );
+
+  useEffect(() => {
+    if (searchParams.get("tab") === "hk1") {
+      setActiveTab("HK1_SCORES");
+    }
+  }, [searchParams]);
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [submissions, setSubmissions] = useState<Submission[]>([]);
   const [users, setUsers] = useState<UserProfile[]>([]);
@@ -1384,6 +1406,7 @@ export const InstructorDashboardPage: React.FC = () => {
               "ASSIGNMENTS",
               "QUIZZES",
               "SUBMISSIONS",
+              "HK1_SCORES",
               "OVERVIEW",
               "STUDENTS",
             ] as AdminTab[]
@@ -2641,6 +2664,9 @@ export const InstructorDashboardPage: React.FC = () => {
 
         {/* TAB 5: QUIZ & ANSWER MANAGER (1-DOC BUNDLED OVERRIDES) */}
         {activeTab === "QUIZZES" && <QuizManagerTab />}
+
+        {/* TAB 6: HK1 EXAM SCORES & GRADED SHEETS (FULL INSTRUCTOR ACCESS) */}
+        {activeTab === "HK1_SCORES" && <Hk1ScoresManagerTab />}
       </BentoSection>
 
       {/* ===================================================================

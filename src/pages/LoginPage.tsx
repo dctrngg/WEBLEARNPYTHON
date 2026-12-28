@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
   BookOpen,
@@ -138,6 +138,12 @@ export const LoginPage: React.FC = () => {
           </div>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2">
+          <Link
+            to="/tra-cuu"
+            className="h-8 px-2.5 border border-grid-strong bg-brand text-accent-contrast hover:opacity-90 font-mono text-[10px] font-semibold tracking-wider uppercase inline-flex items-center gap-1 transition-opacity shrink-0"
+          >
+            <span>Tra cứu HK1</span>
+          </Link>
           <SurfaceSwitcher />
           <button
             type="button"

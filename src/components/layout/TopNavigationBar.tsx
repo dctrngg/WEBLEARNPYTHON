@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import {
   BookOpen,
   Code2,
+  FileSearch,
   FolderCode,
   LayoutDashboard,
   LogOut,
@@ -122,6 +123,20 @@ export const TopNavigationBar: React.FC<TopNavigationBarProps> = () => {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <Link
+            to={isAdmin ? "/admin?tab=hk1" : "/tra-cuu"}
+            className="h-8 px-2.5 border border-grid-strong bg-surface hover:bg-subtle font-mono text-[10px] font-semibold tracking-wider uppercase inline-flex items-center gap-1 transition-colors shrink-0"
+            title={
+              isAdmin
+                ? t("Xem toàn bộ điểm thi HK1", "View all HK1 exam scores")
+                : t("Tra cứu điểm thi HK1", "HK1 exam score lookup")
+            }
+          >
+            <FileSearch size={13} className="shrink-0" />
+            <span className="hidden sm:inline">
+              {t("Điểm HK1", "HK1 Scores")}
+            </span>
+          </Link>
           <SurfaceSwitcher />
 
           <button
