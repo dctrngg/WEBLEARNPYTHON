@@ -33,6 +33,3 @@ Thumbs.db
 *.sln
 *.sw?
 
-# Local student score lookup data & graded sheet images (never push plaintext student data to public repo)
-public/tra-cuu-hk1/
-
