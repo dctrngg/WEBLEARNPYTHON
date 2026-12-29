@@ -7,6 +7,7 @@ import {
   FolderCode,
   LayoutDashboard,
   LogOut,
+  Sparkles,
 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import { useLanguage } from "../../contexts/LanguageContext";
@@ -123,6 +124,14 @@ export const TopNavigationBar: React.FC<TopNavigationBarProps> = () => {
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <Link
+            to="/ai"
+            className="h-8 px-2.5 border border-grid-strong bg-surface hover:bg-subtle font-mono text-[10px] font-semibold tracking-wider uppercase inline-flex items-center gap-1 transition-colors shrink-0"
+            title={t("Mở AI Study Hub", "Open AI Study Hub")}
+          >
+            <Sparkles size={13} className="shrink-0 text-brand-text" />
+            <span className="hidden sm:inline">AI Hub</span>
+          </Link>
           <Link
             to={isAdmin ? "/admin?tab=hk1" : "/tra-cuu"}
             className="h-8 px-2.5 border border-grid-strong bg-surface hover:bg-subtle font-mono text-[10px] font-semibold tracking-wider uppercase inline-flex items-center gap-1 transition-colors shrink-0"

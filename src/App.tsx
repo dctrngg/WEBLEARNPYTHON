@@ -29,6 +29,11 @@ const ScoreLookupPage = React.lazy(() =>
     default: m.ScoreLookupPage,
   }))
 );
+const AiStudyHubPage = React.lazy(() =>
+  import("./pages/AiStudyHubPage").then((m) => ({
+    default: m.AiStudyHubPage,
+  }))
+);
 
 const PageLoader: React.FC = () => (
   <div className="min-h-screen bg-background text-primary flex flex-col items-center justify-center font-mono text-xs gap-3 swiss-square-grid-bg">
@@ -41,6 +46,11 @@ const PageLoader: React.FC = () => (
 
 export const App: React.FC = () => {
   useEffect(() => {
+    // Skip heavy Pyodide WASM download on lightweight public pages (saves 4G data on phones)
+    const path = window.location.pathname;
+    if (path.startsWith("/ai") || path.startsWith("/tra-cuu")) {
+      return;
+    }
     // Start pre-warming CPython WebAssembly runtime in background
     preloadPyodide();
   }, []);
@@ -108,6 +118,10 @@ export const App: React.FC = () => {
                   {/* Static HK1 Score & Graded-Sheet Lookup (0 Firebase reads) */}
                   <Route path="/tra-cuu" element={<ScoreLookupPage />} />
                   <Route path="/tra-cuu-hk1" element={<ScoreLookupPage />} />
+
+                  {/* Public AI Study Hub (0 login, 0 Firebase reads, Google Sheets CMS) */}
+                  <Route path="/ai" element={<AiStudyHubPage />} />
+                  <Route path="/ai-hub" element={<AiStudyHubPage />} />
 
                   {/* Fallback Redirect */}
                   <Route path="*" element={<Navigate to="/" replace />} />

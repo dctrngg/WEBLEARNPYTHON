@@ -1,0 +1,127 @@
+﻿id,title,tool_id,category,subjects,grades,template,var_hints,tips,featured
+nlm-study-guide,Soạn đề cương ôn tập trọng tâm từ nguồn PDF,notebooklm,notebooklm,Tất cả,"10, 11, 12","Dựa HOÀN TOÀN trên các tài liệu tôi đã tải lên về môn {{mon_hoc}} lớp {{lop}} (chủ đề: ""{{chu_de}}""), hãy soạn một đề cương ôn tập phục vụ mục tiêu {{muc_tieu}} gồm 4 phần:
+1. Sơ đồ ý chính (tối đa 5–7 mục lớn, mỗi mục 2–3 gạch đầu dòng súc tích).
+2. Danh sách định nghĩa / công thức / mốc sự kiện bắt buộc phải nhớ (kèm trích dẫn số trang hoặc mục nguồn).
+3. Những điểm dễ nhầm lẫn hoặc hay bị hỏi bẫy trong đề thi.
+4. 5 câu hỏi tự kiểm tra mức độ hiểu bản chất (đặt đáp án ở cuối cùng).
+
+Nếu thông tin nào không có trong tài liệu, hãy ghi rõ ""Không có trong nguồn"".",chu_de: VD: Hàm số lượng giác; muc_tieu: VD: Ôn thi giữa kỳ,Tải lên đồng thời SGK PDF + đề cương trường để NotebookLM tổng hợp sát đề thi thật nhất.,TRUE
+nlm-feynman-tutor,Giải thích bài khó theo phong cách dễ hiểu (Feynman),notebooklm,notebooklm,"Toán, Vật lí, Hóa học, Sinh học, Tin học","10, 11, 12","Dựa trên tài liệu môn {{mon_hoc}} lớp {{lop}} đã tải lên, hãy giải thích phần ""{{chu_de}}"" như thể đang giảng cho một học sinh mới học lần đầu:
+- Mở đầu bằng 1 ví dụ đời sống gần gũi.
+- Trình bày bản chất khái niệm bằng ngôn ngữ đơn giản, tránh lạm dụng thuật ngữ khó mà chưa giải thích.
+- Chỉ ra mối liên hệ giữa phần này với kiến thức bài trước trong tài liệu.
+- Kết thúc bằng 1 câu hỏi nhanh để kiểm tra xem tôi đã thực sự hiểu chưa.","chu_de: VD: Định luật bảo toàn cơ năng, Con trỏ trong lập trình","Sau khi AI hỏi lại, hãy tự trả lời bằng lời của mình để AI sửa chỗ còn hiểu sai.",TRUE
+nlm-audio-prompt,Tạo kịch bản Audio Overview tiếng Việt dễ ôn trước giờ ngủ,notebooklm,notebooklm,"Lịch sử, Địa lí, Ngữ văn, Sinh học, GDKT&PL","10, 11, 12","Hãy tạo bản hướng dẫn cho Audio Overview (bằng tiếng Việt) tập trung vào chủ đề ""{{chu_de}}"" môn {{mon_hoc}} lớp {{lop}}.
+Yêu cầu:
+- Trình bày như cuộc trò chuyện sinh động giữa 2 người bạn học cùng lớp đang ôn thi {{muc_tieu}}.
+- Nhấn mạnh nguyên nhân – diễn biến – ý nghĩa (hoặc mối quan hệ nhân quả) thay vì đọc thuộc lòng.
+- Nhắc lại 3 ý ""từ khóa vàng"" ở cuối cuộc trò chuyện để dễ ghi nhớ.",chu_de: VD: Cách mạng tháng Tám năm 1945; muc_tieu: VD: Kiểm tra 15 phút,"Dán nội dung này vào mục ""Customize"" trước khi bấm tạo Audio Overview trong NotebookLM.",FALSE
+nlm-compare-table,Lập bảng so sánh 2 khái niệm dễ nhầm lẫn,notebooklm,notebooklm,Tất cả,"10, 11, 12","Từ tài liệu {{mon_hoc}} lớp {{lop}} đã tải lên, hãy lập bảng so sánh chi tiết hai nội dung: ""{{chu_de}}"" gồm các tiêu chí:
+- Khái niệm / Bản chất
+- Đặc điểm nhận biết
+- Công thức / Ví dụ tiêu biểu
+- Lỗi sai học sinh hay mắc khi làm bài phân biệt
+Sau bảng, hãy tóm tắt 1 mẹo nhớ nhanh để không bao giờ nhầm hai phần này.",chu_de: VD: Nguyên phân và Giảm phân / Hoán vị và Chỉnh hợp,"Rất hữu ích cho Sinh học, Hóa học, Vật lí, Lịch sử và Ngữ pháp tiếng Anh.",FALSE
+nlm-glossary-extract,Trích xuất từ khóa & thuật ngữ cốt lõi kèm ví dụ,notebooklm,notebooklm,"Tiếng Anh, Sinh học, Địa lí, Tin học, GDKT&PL","10, 11, 12","Hãy quét toàn bộ tài liệu về ""{{chu_de}}"" môn {{mon_hoc}} lớp {{lop}} và trích xuất tối đa 15 thuật ngữ/từ khóa quan trọng nhất thành bảng 4 cột:
+| Thuật ngữ | Định nghĩa ngắn (dưới 20 từ) | Ví dụ thực tế | Trích dẫn nguồn |
+Ưu tiên các khái niệm xuất hiện lặp lại nhiều lần hoặc được nhấn mạnh.","chu_de: VD: Hệ sinh thái, Cấu trúc mạng máy tính",Bạn có thể copy bảng này sang tab Luyện tập để biến thành thẻ Flashcard ôn nhanh.,FALSE
+pdf-executive-summary,Tóm tắt file PDF dài thành bản ghi nhớ 1 trang,chatpdf,pdf,Tất cả,"10, 11, 12","Hãy tóm tắt file PDF môn {{mon_hoc}} lớp {{lop}} (chủ đề: ""{{chu_de}}"") thành một bản ghi nhớ ngắn gọn vừa đủ 1 trang A4:
+1. Mục tiêu chính của tài liệu (3 câu).
+2. 5–7 luận điểm / kiến thức quan trọng nhất, ghi kèm số trang tương ứng.
+3. Mọi công thức, số liệu thống kê hoặc mốc thời gian quan trọng có trong file.
+4. 3 câu hỏi mở để tôi tự nghiên cứu thêm sau khi đọc xong.",chu_de: VD: Chuyên đề Biến đổi khí hậu toàn cầu,Luôn kiểm tra lại số liệu và công thức bằng cách đối chiếu đúng số trang AI trích dẫn.,TRUE
+pdf-english-reading,Phân tích bài đọc Tiếng Anh dài (PDF / ảnh đề),chatpdf,pdf,Tiếng Anh,"10, 11, 12","Hãy phân tích bài đọc Tiếng Anh trong file PDF này cho học sinh lớp {{lop}} (mục tiêu: {{muc_tieu}}):
+1. Tóm tắt ý chính của từng đoạn văn (mỗi đoạn 1 câu tiếng Việt).
+2. Lọc ra 10–12 từ vựng học thuật (B1–B2) quan trọng trong bài: Từ vựng | Từ loại | Nghĩa sát ngữ cảnh | Câu ví dụ mới.
+3. Chỉ ra 3 câu cấu trúc ngữ pháp khó (mệnh đề quan hệ, đảo ngữ, câu bị động...) và phân tích cách dịch.
+4. Giải thích lý do đáp án đúng nếu trong file có sẵn câu hỏi đọc hiểu.",muc_tieu: VD: Ôn thi Tốt nghiệp THPT / Luyện đọc hiểu,Học từ vựng theo ngữ cảnh bài đọc giúp nhớ lâu hơn học danh sách rời rạc.,FALSE
+pdf-math-solution-guide,Phân tích đề bài & bóc tách dạng toán từ file PDF,gemini,pdf,"Toán, Vật lí, Hóa học","10, 11, 12","Dựa trên file PDF chuyên đề {{mon_hoc}} lớp {{lop}} về ""{{chu_de}}"", hãy phân loại các bài tập có trong tài liệu thành từng DẠNG BÀI:
+Với mỗi dạng, trình bày:
+- Dấu hiệu nhận biết nhanh khi đọc đề.
+- Phương pháp giải chuẩn (từng bước 1, 2, 3).
+- 1 ví dụ điển hình trích từ file (giải chi tiết, ghi rõ công thức áp dụng).
+- Bẫy tính toán hoặc điều kiện xác định thường bị quên.","chu_de: VD: Ứng dụng đạo hàm, Phản ứng oxi hóa - khử","Nếu file có nhiều hình vẽ đồ thị/mạch điện, nên chụp riêng câu hỏi đó gửi cho Gemini để đọc chính xác hơn.",FALSE
+pdf-literature-analysis,Phân tích tài liệu / bài nghị luận Ngữ văn từ PDF,notebooklm,pdf,Ngữ văn,"10, 11, 12","Từ tài liệu PDF về tác phẩm/chủ đề ""{{chu_de}}"" môn Ngữ văn lớp {{lop}}, hãy giúp tôi lập bảng phân tích phục vụ mục tiêu {{muc_tieu}}:
+1. Hoàn cảnh sáng tác & thông điệp trung tâm (có trích dẫn dẫn chứng cụ thể trong nguồn).
+2. Các luận điểm nghệ thuật / hình tượng nhân vật nổi bật.
+3. 5 dẫn chứng đắt giá (câu thơ, chi tiết, nhận định phê bình) dễ đưa vào bài nghị luận.
+4. Gợi ý cách mở bài và kết bài ấn tượng, KHÔNG viết hộ cả bài văn.","chu_de: VD: Tây Tiến, Truyện ngắn hiện đại Việt Nam","Dùng AI để hệ thống ý và dẫn chứng, sau đó tự diễn đạt bằng văn phong riêng của bạn.",FALSE
+pdf-fact-check,Kiểm chứng số liệu & đối chiếu thông tin với nguồn uy tín,perplexity,pdf,"Lịch sử, Địa lí, GDKT&PL, Sinh học","10, 11, 12","Hãy giúp tôi kiểm chứng (fact-check) tính chính xác của các thông tin/số liệu sau liên quan đến môn {{mon_hoc}} lớp {{lop}} (chủ đề: ""{{chu_de}}""):
+
+{{noi_dung}}
+
+Yêu cầu:
+- Đánh giá từng ý: [Đúng] / [Cần kiểm tra lại] / [Sai hoặc lỗi thời].
+- Cung cấp link nguồn chính thống (SGK mới, cơ quan nhà nước, báo cáo quốc tế) để tôi đối chiếu.",noi_dung: Dán 2-5 câu hoặc số liệu AI khác vừa tạo ra để kiểm chứng,Bắt buộc chạy bước này trước khi đưa số liệu Địa lí / Lịch sử vào bài thuyết trình.,FALSE
+outline-chapter-checklist,Lập đề cương ôn tập dạng checklist để tick tiến độ,gemini,outline,Tất cả,"10, 11, 12","Hãy lập danh sách đề cương ôn tập môn {{mon_hoc}} lớp {{lop}} cho chủ đề ""{{chu_de}}"" hướng tới mục tiêu {{muc_tieu}} trong thời gian {{thoi_gian}}.
+
+Chỉ trả về danh sách các đầu việc cụ thể dạng gạch đầu dòng ngắn gọn (mỗi dòng bắt đầu bằng ""- "" và ghi rõ hành động, VD: ""- Ôn lại định nghĩa và 3 tính chất cơ bản của..."").
+Sắp xếp từ kiến thức nền tảng đến luyện đề tổng hợp.",thoi_gian: VD: 3 ngày trước kỳ thi; chu_de: VD: Chương 2 Đại số,"Sau khi AI tạo xong, bấm Copy rồi dán thẳng vào mục ""Dán nhanh đề cương từ AI"" ở trang Góc tập trung!",TRUE
+outline-study-schedule,Lập thời khóa biểu ôn thi cá nhân không bị quá tải,chatgpt,outline,Tất cả,"10, 11, 12","Tôi là học sinh lớp {{lop}}, cần lập kế hoạch ôn tập môn {{mon_hoc}} (chủ đề: ""{{chu_de}}"") trong khoảng thời gian {{thoi_gian}} để đạt mục tiêu {{muc_tieu}}.
+Các phần tôi đang yếu hoặc hay làm sai:
+{{noi_dung}}
+
+Hãy thiết kế lịch học chia theo từng phiên Pomodoro (25 phút học / 5 phút nghỉ), xen kẽ giữa đọc hiểu lý thuyết và tự làm bài tập/luyện Flashcard. Trình bày dưới dạng bảng gọn gàng.",noi_dung: VD: Yếu phần hình không gian và giải phương trình lượng giác,Lên lịch vừa sức sẽ dễ duy trì hơn là nhồi 4–5 tiếng liên tục.,FALSE
+outline-slide-structure,Soạn dàn ý slide thuyết trình nhóm chuẩn 7–10 trang,gamma,outline,"Lịch sử, Địa lí, Ngữ văn, Sinh học, GDKT&PL, Tin học","10, 11, 12","Hãy lập dàn ý slide thuyết trình môn {{mon_hoc}} lớp {{lop}} về chủ đề ""{{chu_de}}"", thời lượng trình bày {{thoi_gian}}, đối tượng nghe là {{doi_tuong}}.
+Với MỖI slide (tổng 8–10 slide), ghi rõ:
+- Tiêu đề slide (dưới 8 từ, thu hút).
+- Tối đa 3–4 gạch đầu dòng ngắn gọn (không viết cả đoạn văn dài lên slide).
+- Gợi ý hình ảnh / sơ đồ minh họa phù hợp.
+- 1–2 câu ghi chú lời dẫn cho người thuyết trình.",thoi_gian: VD: 7 phút; doi_tuong: VD: Các bạn cùng lớp,"Sau khi có dàn ý này, bạn có thể tạo ảnh ở Canva/Bing Image Creator hoặc dán vào Gamma/Napkin AI.",FALSE
+outline-mindmap-napkin,Chuyển kiến thức rời rạc thành cấu trúc sơ đồ tư duy,napkin-ai,outline,Tất cả,"10, 11, 12","Hãy tổ chức lại toàn bộ kiến thức về ""{{chu_de}}"" môn {{mon_hoc}} lớp {{lop}} thành cấu trúc cây phân cấp (tối đa 3 tầng: Chủ đề trung tâm → Nhánh chính → Ý phụ ngắn gọn dưới 8 từ/ý) để tôi vẽ sơ đồ tư duy hoặc dán vào Napkin AI.
+
+Nội dung tham khảo (nếu có):
+{{noi_dung}}","noi_dung: Có thể để trống nếu là bài học SGK phổ biến, hoặc dán ghi chú của bạn",Dán kết quả đầu ra vào Napkin AI để tự động sinh hình sơ đồ đẹp chèn vào vở ôn hoặc slide.,FALSE
+outline-essay-skeleton,Gợi ý dàn ý Nghị luận xã hội / Văn học có phản biện,chatgpt,outline,"Ngữ văn, GDKT&PL","10, 11, 12","Đóng vai giáo viên Ngữ văn lớp {{lop}}. Hãy gợi ý 2 hướng lập dàn ý KHÁC NHAU cho đề bài: ""{{chu_de}}"" (mục tiêu: {{muc_tieu}}).
+Mỗi hướng gồm: Mở bài (ý tưởng dẫn dắt) – Thân bài (luận điểm chính + gợi ý dẫn chứng thực tế + ý phản biện/mở rộng) – Kết bài.
+QUAN TRỌNG: Không viết thành bài văn hoàn chỉnh. Chỉ lập dàn ý và đặt 2 câu hỏi để tôi tự suy nghĩ góc nhìn cá nhân.",chu_de: VD: Vai trò của tư duy phản biện trong thời đại AI,Hãy tự chọn ý hay nhất và viết bằng trải nghiệm thật để bài văn có chiều sâu.,FALSE
+img-concept-illustration,Tạo prompt vẽ ảnh minh họa khái niệm học tập (chuẩn slide),canva-ai,image,"Sinh học, Địa lí, Vật lí, Hóa học, Tin học","10, 11, 12","Hãy viết cho tôi 3 prompt tạo hình ảnh bằng tiếng Anh (ngắn gọn, rõ ràng, phù hợp Canva AI / Bing Image Creator / Gemini) để minh họa khái niệm ""{{chu_de}}"" môn {{mon_hoc}} lớp {{lop}}.
+Yêu cầu hình ảnh:
+- Phong cách: {{phong_cach}}.
+- Không chứa chữ nhỏ bị lỗi font (clean visual, no cluttered text).
+- Bố cục cân đối, chừa khoảng trống để tôi dễ chèn tiêu đề tiếng Việt lên slide (tỉ lệ 16:9).
+Kèm 1 dòng dịch nghĩa tiếng Việt bên dưới mỗi prompt để tôi dễ chọn.","chu_de: VD: Chu trình nước trong tự nhiên, Mạng nơ-ron nhân tạo",Luôn dùng prompt tiếng Anh không chứa chữ dài để tránh AI vẽ sai chính tả tiếng Việt.,TRUE
+img-history-scene,Tạo ảnh bối cảnh Lịch sử / Tác phẩm Văn học cho bài thuyết trình,bing-image,image,"Lịch sử, Ngữ văn, Địa lí","10, 11, 12","Viết 2 prompt tạo hình ảnh tiếng Anh giàu cảm xúc để minh họa bối cảnh ""{{chu_de}}"" (môn {{mon_hoc}} lớp {{lop}}) theo phong cách {{phong_cach}}.
+Lưu ý bắt buộc:
+- Mô tả đúng trang phục, kiến trúc, bối cảnh thiên nhiên đặc trưng của thời kỳ/vùng miền đó.
+- Không thêm yếu tố hiện đại sai niên đại (no modern cars, no smartphones, no neon signs).
+- Không có chữ trong ảnh (no text, no watermark).","chu_de: VD: Phố cổ Hội An thế kỷ XVII, Khung cảnh núi rừng Tây Bắc trong Tây Tiến","Khi dùng ảnh minh họa Lịch sử, nên ghi chú rõ ""Hình ảnh minh họa tái hiện bởi AI"" ở góc slide.",FALSE
+img-poster-visual,Tạo hình nền poster tuyên truyền / hoạt động ngoại khóa,canva-ai,image,Tất cả,"10, 11, 12","Hãy thiết kế mô tả hình nền poster (tiếng Anh để dán vào Canva AI / Gemini) cho sự kiện học sinh THPT về chủ đề: ""{{chu_de}}"".
+- Phong cách: {{phong_cach}}, tươi sáng, năng động, phù hợp tuổi học sinh.
+- Bố cục tối giản ở trung tâm để dễ đặt tiêu đề tiếng Việt lớn rõ ràng.
+- Gợi ý thêm bộ 3 mã màu (hex) phối chữ nổi bật trên nền ảnh đó.","chu_de: VD: Ngày hội STEM cấp trường, Sử dụng mạng xã hội an toàn",Dùng ảnh không chữ + tự gõ chữ tiếng Việt trong Canva giúp poster sắc nét 100%.,FALSE
+img-english-vocab-comic,Tạo tranh minh họa giúp ghi nhớ từ vựng / thành ngữ Tiếng Anh,gemini,image,Tiếng Anh,"10, 11, 12","Tôi muốn tạo một bức tranh minh họa hài hước, dễ nhớ cho từ vựng / thành ngữ tiếng Anh: ""{{chu_de}}"" (trình độ lớp {{lop}}).
+Hãy tạo trực tiếp hình ảnh (hoặc viết prompt tiếng Anh rõ nét) theo phong cách {{phong_cach}}, thể hiện tình huống đời thường để nhìn vào là nhớ ngay nghĩa của cụm từ. Không ghi đoạn văn dài trong ảnh.",chu_de: VD: break the ice / procrastination,Cách học bằng hình ảnh (Dual Coding) giúp tăng khả năng nhớ từ vựng khó.,FALSE
+exam-quiz-export,Sinh bộ trắc nghiệm dán thẳng vào web luyện tập chấm điểm,gemini,exam,Tất cả,"10, 11, 12","Bạn là giáo viên {{mon_hoc}} lớp {{lop}}. Dựa trên tài liệu tôi cung cấp (hoặc SGK mới), hãy tạo đúng {{so_cau}} câu hỏi trắc nghiệm khách quan về chủ đề ""{{chu_de}}"" ở mức độ {{do_kho}}.
+
+YÊU CẦU ĐỊNH DẠNG BẮT BUỘC (không thêm lời chào):
+Câu 1: [Nội dung câu hỏi]
+A. [Phương án A]
+B. [Phương án B]
+C. [Phương án C]
+D. [Phương án D]
+Đáp án: [A/B/C/D]
+Giải thích: [Giải thích ngắn gọn 1-2 câu]
+
+Tiếp tục đánh số đến Câu {{so_cau}}.",so_cau: VD: 10; do_kho: VD: Nhận biết - Thông hiểu,"Copy toàn bộ kết quả AI trả lời rồi dán sang tab ""Luyện tập"" để làm bài có chấm điểm ngay!",TRUE
+exam-flashcard-export,Sinh bộ Flashcard Hỏi–Đáp dán thẳng vào web tự lật thẻ,notebooklm,exam,Tất cả,"10, 11, 12","Từ nguồn tài liệu môn {{mon_hoc}} lớp {{lop}} về ""{{chu_de}}"", hãy tạo đúng {{so_cau}} thẻ Flashcard súc tích để tôi ôn nhanh trước giờ kiểm tra ({{muc_tieu}}).
+
+YÊU CẦU ĐỊNH DẠNG BẮT BUỘC (không thêm lời mở đầu):
+Hỏi: [Câu hỏi, khái niệm hoặc công thức cần nhớ]
+Đáp: [Câu trả lời ngắn gọn, chính xác]
+Gợi ý: [Mẹo nhớ nhanh nếu có]
+
+Mỗi thẻ cách nhau 1 dòng trống.",so_cau: VD: 10; muc_tieu: VD: Kiểm tra miệng 5 phút,"Dán trực tiếp vào tab ""Luyện tập"" (chế độ Flashcard) để lật thẻ bằng phím Space.",FALSE
+exam-socratic-check,Luyện trả lời vấn đáp & kiểm tra lỗ hổng kiến thức,chatgpt,exam,Tất cả,"10, 11, 12","Hãy đóng vai giáo viên {{mon_hoc}} lớp {{lop}} đang kiểm tra miệng tôi về chủ đề ""{{chu_de}}"" (mục tiêu: {{muc_tieu}}).
+Quy tắc:
+- Hỏi tôi TỪNG CÂU MỘT (từ dễ đến khó), không đưa đáp án trước.
+- Chờ tôi trả lời xong thì nhận xét điểm đúng, chỉ ra chỗ thiếu/hiểu sai và chấm điểm /10.
+- Sau 5 câu, tổng kết những phần tôi cần ôn lại kỹ nhất.","chu_de: VD: Quang hợp ở thực vật, Vòng lặp trong Python",Đây là cách học chủ động (Active Recall) hiệu quả hơn nhiều so với chỉ đọc lại vở.,FALSE
+exam-error-review,Phân tích câu làm sai & tạo bài tập tương tự để không lặp lỗi,gemini,exam,"Toán, Vật lí, Hóa học, Tiếng Anh, Tin học","10, 11, 12","Tôi đang làm bài môn {{mon_hoc}} lớp {{lop}} về ""{{chu_de}}"" nhưng làm sai hoặc chưa chắc chắn câu này:
+
+{{noi_dung}}
+
+Hãy giúp tôi:
+1. Chỉ rõ bản chất lỗi sai tôi thường mắc phải ở dạng bài này.
+2. Hướng dẫn cách giải ngắn gọn, dễ hiểu nhất.
+3. Tạo thêm 2 bài tập tương tự (KHÔNG đưa đáp án ngay) để tôi tự làm lại kiểm chứng.",noi_dung: Dán đề bài và cách làm sai của bạn,Sửa được 1 lỗi sai hiểu sâu đáng giá hơn làm thêm 10 câu quen tay.,FALSE

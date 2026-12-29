@@ -9,6 +9,7 @@ import {
   EyeOff,
   Loader2,
   RotateCcw,
+  Sparkles,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -126,23 +127,33 @@ export const LoginPage: React.FC = () => {
             "color-mix(in srgb, var(--surface-elevated) 92%, transparent)",
         }}
       >
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 shrink-0">
           <AtelierBrandGlyph size="md" />
           <div className="flex flex-col leading-none">
-            <span className="font-display font-bold text-[15px] tracking-[-0.02em] uppercase">
+            <span className="font-display font-bold text-[14px] sm:text-[15px] tracking-[-0.02em] uppercase">
               CocoCode
             </span>
-            <span className="font-mono text-[9.5px] tracking-[0.1em] uppercase text-muted mt-0.5">
+            <span className="hidden sm:block font-mono text-[9.5px] tracking-[0.1em] uppercase text-muted mt-0.5">
               PY10 · ATELIER
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <Link
+            to="/ai"
+            className="h-8 px-2 sm:px-2.5 border border-grid-strong bg-surface hover:bg-subtle font-mono text-[10px] font-semibold tracking-wider uppercase inline-flex items-center gap-1 transition-colors shrink-0"
+            title="Mở AI Study Hub (không cần đăng nhập)"
+          >
+            <Sparkles size={12} className="shrink-0 text-brand-text" />
+            <span className="sm:hidden">AI</span>
+            <span className="hidden sm:inline">AI Hub</span>
+          </Link>
           <Link
             to="/tra-cuu"
-            className="h-8 px-2.5 border border-grid-strong bg-brand text-accent-contrast hover:opacity-90 font-mono text-[10px] font-semibold tracking-wider uppercase inline-flex items-center gap-1 transition-opacity shrink-0"
+            className="h-8 px-2 sm:px-2.5 border border-grid-strong bg-brand text-accent-contrast hover:opacity-90 font-mono text-[10px] font-semibold tracking-wider uppercase inline-flex items-center gap-1 transition-opacity shrink-0"
           >
-            <span>Tra cứu HK1</span>
+            <span className="sm:hidden">HK1</span>
+            <span className="hidden sm:inline">Tra cứu HK1</span>
           </Link>
           <SurfaceSwitcher />
           <button
