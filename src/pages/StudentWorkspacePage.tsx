@@ -80,6 +80,7 @@ import {
   Sparkles,
   Square,
   TerminalSquare,
+  Upload,
 } from "lucide-react";
 
 const GLYPHS = ["◇", "◆", "●", "◐", "▣", "◊"];
@@ -305,6 +306,7 @@ export const StudentWorkspacePage: React.FC = () => {
   activeEditorTabRef.current = activeEditorTab;
   const scratchpadCodeRef = useRef<string>(scratchpadCode);
   scratchpadCodeRef.current = scratchpadCode;
+  const sandboxFileInputRef = useRef<HTMLInputElement | null>(null);
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const consoleEndRef = useRef<HTMLDivElement | null>(null);
   const stdinInputRef = useRef<HTMLInputElement | null>(null);
@@ -1005,6 +1007,67 @@ export const StudentWorkspacePage: React.FC = () => {
       t(`Đã tải xuống tệp ${rawName}.py`, `Downloaded ${rawName}.py`),
       "success"
     );
+  };
+
+  // Upload a local .py file into the Python sandbox (nhap.py)
+  const handleUploadPyToSandbox = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    // Reset input value so uploading the same file again still triggers onChange
+    e.target.value = "";
+    if (!file) return;
+
+    const lowerName = file.name.toLowerCase();
+    if (!lowerName.endsWith(".py") && !lowerName.endsWith(".txt")) {
+      pushToast(
+        t(
+          "Vui lòng chọn tệp Python có đuôi .py",
+          "Please select a .py Python file"
+        ),
+        "danger"
+      );
+      return;
+    }
+
+    if (file.size > 512 * 1024) {
+      pushToast(
+        t(
+          "Tệp quá lớn (tối đa 512 KB).",
+          "File is too large (max 512 KB)."
+        ),
+        "danger"
+      );
+      return;
+    }
+
+    try {
+      const rawText = await file.text();
+      const normalized = rawText
+        .replace(/^\uFEFF/, "")
+        .replace(/\r\n/g, "\n")
+        .replace(/\r/g, "\n");
+      handleStopTracing();
+      clearEditorErrorMarkers();
+      setTranslatedError(null);
+      setScratchpadCode(normalized);
+      try {
+        localStorage.setItem(SCRATCHPAD_LS_KEY, normalized);
+      } catch {}
+      setActiveEditorTab("SCRATCHPAD");
+      pushToast(
+        t(
+          `Đã tải tệp "${file.name}" vào nhap.py — bấm "Chạy thử" để chạy!`,
+          `Loaded "${file.name}" into scratch.py — click Run!`
+        ),
+        "success"
+      );
+    } catch {
+      pushToast(
+        t("Không thể đọc tệp đã chọn.", "Unable to read the selected file."),
+        "danger"
+      );
+    }
   };
 
   const handleResetCode = () => {
@@ -1952,6 +2015,30 @@ export const StudentWorkspacePage: React.FC = () => {
                         <span>{t("nhap.py", "scratch.py")}</span>
                       </button>
                     </div>
+
+                    {/* Hidden file input & Upload .py button for Sandbox (nhap.py) */}
+                    <input
+                      ref={sandboxFileInputRef}
+                      type="file"
+                      accept=".py,.txt,text/x-python,text/plain"
+                      onChange={handleUploadPyToSandbox}
+                      className="hidden"
+                      aria-hidden="true"
+                    />
+                    {activeEditorTab === "SCRATCHPAD" && (
+                      <button
+                        type="button"
+                        onClick={() => sandboxFileInputRef.current?.click()}
+                        title={t(
+                          "Tải tệp .py từ máy tính vào nhap.py để chạy thử",
+                          "Upload a local .py file into scratch.py"
+                        )}
+                        className="px-2.5 py-1 border border-brand bg-brand-soft text-brand-text hover:bg-brand hover:text-on-brand inline-flex items-center gap-1.5 text-[11px] font-semibold transition-colors shrink-0"
+                      >
+                        <Upload size={12} />
+                        <span>{t("Tải .py lên", "Upload .py")}</span>
+                      </button>
+                    )}
 
                     {/* Feature 4: Live lint count indicator */}
                     {liveLintIssues.length > 0 && (
